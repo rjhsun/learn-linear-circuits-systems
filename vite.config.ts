@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         lti: fileURLToPath(new URL('./lessons/lti-fundamentals/index.html', import.meta.url)),
+        renderers: fileURLToPath(new URL('./review/renderers/index.html', import.meta.url)),
       },
     },
   },

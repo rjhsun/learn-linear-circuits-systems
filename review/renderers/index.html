@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive review of the orthographic complex spectrum and helix renderers.">
+  <title>3D renderer review · Learn Linear Circuits &amp; Systems</title>
+  <link rel="stylesheet" href="/src/site.css">
+  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/renderers/review-page.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="none" stroke="currentColor" />
+          <path d="M4.5 16h4l2-6 3.4 10 3.2-12 2.4 8h4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+        <span>Learn Linear Circuits <span class="brand-tail">&amp; Systems</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Chapters"><a href="../../">Overview</a><a href="../../lessons/lti-fundamentals/">LTI fundamentals</a></nav>
+      <label class="theme-control">
+        <span class="screen-reader">Color theme</span>
+        <select data-appearance>
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Chapters"><a href="../../">Overview</a><a href="../../lessons/lti-fundamentals/">LTI fundamentals</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="lesson renderer-review">
+    <header class="reading-width review-intro">
+      <h1>3D renderer review</h1>
+      <nav class="review-jumps" aria-label="On this page">
+        <a href="#complex-spectrum">Complex spectrum</a>
+        <a href="#complex-helix">Complex helix</a>
+      </nav>
+    </header>
+
+    <section class="renderer-figure" id="complex-spectrum" aria-labelledby="spectrum-title">
+      <header class="renderer-heading">
+        <div>
+          <h2 id="spectrum-title">Complex spectrum</h2>
+          <p>See the size and phase of a frequency as a vector.</p>
+        </div>
+        <label class="example-control" for="spectrum-example">
+          Signal
+          <select id="spectrum-example">
+            <option value="sine">Sine</option>
+            <option value="cosine">Cosine</option>
+            <option value="complex">Complex exponential</option>
+            <option value="multiple">Three real tones</option>
+            <option value="pulse">Rectangular pulse</option>
+            <option value="zero">Zero weight</option>
+          </select>
+        </label>
+      </header>
+      <div class="renderer-grid">
+        <div class="scene-column">
+          <div class="control-row plot-views" id="spectrum-views" role="group" aria-label="Spectrum view">
+            <button type="button" data-spectrum-view="complex" aria-pressed="true">Complex</button>
+            <button type="button" data-spectrum-view="magnitude" aria-pressed="false">Magnitude</button>
+            <button type="button" data-spectrum-view="phase" aria-pressed="false">Phase</button>
+          </div>
+          <svg class="scene" data-spectrum-view="complex" role="img" tabindex="0"
+            aria-label="Complex spectrum plot" aria-describedby="spectrum-gesture spectrum-meaning"></svg>
+            <div class="control-row camera-presets" role="group" aria-label="Spectrum camera">
+              <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+              <button type="button" data-view="real" aria-pressed="false">Real</button>
+              <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+              <button type="button" data-view="end" aria-pressed="false">End-on</button>
+            </div>
+            <p class="gesture-note" id="spectrum-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>
+        </div>
+        <div class="inspector">
+          <h3>Inspect a frequency</h3>
+          <div class="control-row frequency-choices" id="spectral-lines" role="group" aria-label="Signed frequency"></div>
+          <div class="scene-slider" id="spectral-probe-control" hidden>
+            <label for="spectral-probe">Frequency ω</label>
+            <input id="spectral-probe" type="range" min="-24" max="24" step="0.01" value="0">
+          </div>
+          <p class="readout" id="spectrum-readout"></p>
+          <p class="scene-note" id="spectrum-state"></p>
+          <details>
+            <summary>Numerical details</summary>
+            <p id="spectrum-values"></p>
+          </details>
+          <div class="pulse-controls" id="pulse-controls" hidden>
+            <div class="scene-slider">
+              <div class="slider-label">
+                <label for="pulse-width">Pulse width</label>
+                <output for="pulse-width" aria-live="off">0.75 s</output>
+              </div>
+              <input id="pulse-width" type="range" min="0.4" max="1.2" step="0.01" value="0.75">
+            </div>
+            <label class="checkbox-label"><input id="pulse-delay" type="checkbox" checked> Delay the pulse</label>
+          </div>
+        </div>
+      </div>
+      <p class="figure-note" id="spectrum-meaning"></p>
+    </section>
+
+    <section class="renderer-figure" id="complex-helix" aria-labelledby="helix-title">
+      <header class="renderer-heading">
+        <div>
+          <h2 id="helix-title">Complex helix</h2>
+          <p>Follow a rotating complex number as time advances.</p>
+        </div>
+        <label class="example-control" for="helix-example">
+          Signal
+          <select id="helix-example">
+            <option value="positive">Positive rotation</option>
+            <option value="negative">Negative rotation</option>
+            <option value="cosine">Cosine sum</option>
+            <option value="sine">Sine sum</option>
+            <option value="laplace">Growth and decay</option>
+          </select>
+        </label>
+      </header>
+      <div class="renderer-grid">
+        <div class="scene-column">
+          <svg class="scene" role="img" tabindex="0" aria-label="Complex helix plot"
+            aria-describedby="helix-gesture helix-meaning"></svg>
+            <div class="control-row camera-presets" role="group" aria-label="Helix camera">
+              <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+              <button type="button" data-view="real" aria-pressed="false">Real</button>
+              <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+              <button type="button" data-view="end" aria-pressed="false">End-on</button>
+            </div>
+            <p class="gesture-note" id="helix-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>
+        </div>
+        <div class="inspector">
+          <div class="scene-slider">
+            <div class="slider-label">
+              <label for="helix-time">Time</label>
+              <output id="helix-time-value" for="helix-time" aria-live="off">0.44 s</output>
+            </div>
+            <input id="helix-time" type="range" min="0" max="3" step="0.01" value="0.44">
+          </div>
+          <button id="helix-play" class="primary-control" type="button">Play</button>
+          <div class="scene-slider">
+            <div class="slider-label">
+              <label for="helix-omega">Rotation speed |ω|</label>
+              <output id="helix-omega-value" for="helix-omega" aria-live="off">4.71 rad/s</output>
+            </div>
+            <input id="helix-omega" type="range" min="0.25" max="3" step="0.05" value="1.5">
+          </div>
+          <div id="sigma-controls" hidden>
+            <div class="scene-slider">
+              <div class="slider-label">
+                <label for="helix-sigma">Growth rate σ</label>
+                <output id="helix-sigma-value" for="helix-sigma" aria-live="off">−0.24 s⁻¹</output>
+              </div>
+              <input id="helix-sigma" type="range" min="-0.3" max="0.3" step="0.01" value="-0.24">
+            </div>
+            <div class="control-row mode-presets" role="group" aria-label="Growth and rotation examples">
+              <button id="pure-rotation" type="button">Pure rotation</button>
+              <button id="pure-exponential" type="button">Pure exponential</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="helix-key" id="helix-key" aria-label="Helix traces">
+        <li data-part="positive"><span class="swatch first"></span> Positive rotation</li>
+        <li data-part="negative" hidden><span class="swatch second"></span> Negative rotation</li>
+        <li data-part="sum" hidden><span class="swatch total"></span> Real sum</li>
+      </ul>
+      <p class="figure-note" id="helix-meaning"></p>
+    </section>
+  </main>
+</body>
+</html>
