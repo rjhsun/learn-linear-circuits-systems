@@ -57,9 +57,11 @@
           <span>Output</span>
         </div>
         <div class="experiment">
-          <h3 class="row-heading">First pulse</h3>
           <div class="pair">
-            <div class="signal-label"><span data-tex="x_1(t)">x₁(t)</span></div>
+            <div class="signal-label">
+              <h3 class="row-heading">First pulse</h3>
+              <span data-tex="x_1(t)">x₁(t)</span>
+            </div>
             <span class="flow" aria-hidden="true">→</span>
             <div class="signal-label"><span data-tex="y_1(t)">y₁(t)</span></div>
           <div class="plot" id="first-input" role="img" aria-label="First input. A rectangular pulse rises abruptly, stays level, then returns to zero.">
@@ -80,9 +82,11 @@
           </div>
         </div>
         <div class="experiment">
-          <h3 class="row-heading">Second pulse</h3>
           <div class="pair">
-            <div class="signal-label"><span data-tex="x_2(t)">x₂(t)</span></div>
+            <div class="signal-label">
+              <h3 class="row-heading">Second pulse</h3>
+              <span data-tex="x_2(t)">x₂(t)</span>
+            </div>
             <span class="flow" aria-hidden="true">→</span>
             <div class="signal-label"><span data-tex="y_2(t)">y₂(t)</span></div>
           <div class="plot" id="second-input" role="img" aria-label="Second input. A later trapezoidal pulse slopes up and back down.">
@@ -121,9 +125,11 @@
           <button class="reset" id="reset-weights" type="button">Reset</button>
         </fieldset>
         <div class="experiment">
-          <h3 class="row-heading">Weighted sum</h3>
           <div class="pair">
-            <div class="signal-label"><span data-tex="Ax_1(t)+Bx_2(t)">Ax₁(t) + Bx₂(t)</span></div>
+            <div class="signal-label">
+              <h3 class="row-heading">Weighted sum</h3>
+              <span data-tex="Ax_1(t)+Bx_2(t)">Ax₁(t) + Bx₂(t)</span>
+            </div>
             <span class="flow" aria-hidden="true">→</span>
             <div class="signal-label"><span data-tex="\mathcal{T}\{Ax_1+Bx_2\}(t)">Output of Ax₁ + Bx₂</span></div>
           <div class="plot" id="combined-input" role="img" aria-label="Combined input. The first and second pulses are added with weights A and B.">

@@ -107,8 +107,8 @@ button, select, input { font: inherit; }
 .mobile-nav { display: none; }
 
 .reading-width { width: min(100% - 3rem, 43rem); margin-inline: auto; }
-.lesson { padding-block: 3.35rem 1.7rem; }
-.lesson-intro { margin-bottom: 2rem; }
+.lesson { padding-block: clamp(1.75rem, 4svh, 2.75rem) 1.7rem; }
+.lesson-intro { margin-bottom: 1.5rem; }
 .chapter-label {
   margin: 0 0 0.55rem;
   font-size: 0.84rem;
@@ -131,16 +131,16 @@ h1 {
 
 .demo {
   --pair-gap: clamp(1.85rem, 5.8vw, 4.6rem);
-  --trace-height: 5.45rem;
+  --trace-height: clamp(6.5rem, 12.75svh, 9.75rem);
   width: min(100% - 3rem, 60rem);
-  padding: clamp(1rem, 3vw, 1.85rem);
+  padding: clamp(0.85rem, 2vw, 1.35rem) clamp(1rem, 3vw, 1.85rem);
   margin: 0 auto;
   border: 1px solid var(--stroke);
   border-radius: 0.55rem;
   background: var(--figure);
 }
 .figure-header {
-  padding-block-end: 1rem;
+  padding-block-end: 0.65rem;
   border-bottom: 1px solid var(--stroke);
 }
 .figure-header h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); letter-spacing: -0.022em; }
@@ -149,7 +149,7 @@ h1 {
   grid-template-columns: minmax(0, 1fr) var(--pair-gap) minmax(0, 1fr);
   align-items: center;
 }
-.column-headings { padding-block: 0.65rem 0.4rem; }
+.column-headings { padding-block: 0.5rem 0.25rem; }
 .column-headings > span {
   font-size: 0.76rem;
   color: var(--muted);
@@ -157,8 +157,16 @@ h1 {
 }
 .column-headings .system-label { text-align: center; }
 .experiment + .experiment { margin-top: 0.55rem; }
-.row-heading { margin: 0 0 0.15rem; font-size: 0.89rem; font-weight: 650; }
-.signal-label { padding-block: 0.13rem 0.28rem; font-size: 0.85rem; }
+.row-heading { margin: 0; font-size: 0.89rem; font-weight: 650; }
+.signal-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-self: end;
+  gap: 0.05rem 0.5rem;
+  padding-block: 0.13rem 0.28rem;
+  font-size: 0.85rem;
+}
 .signal-label .katex { font-size: 1em; }
 .signal-label:nth-child(3) { grid-column: 3; grid-row: 1; }
 .flow { grid-column: 2; grid-row: 2; text-align: center; color: var(--muted); }
@@ -199,7 +207,7 @@ h1 {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: clamp(0.7rem, 3vw, 1.8rem);
   min-width: 0;
-  margin: 1.1rem 0 0.85rem;
+  margin: 0.8rem 0 0.65rem;
   padding: 0.65rem 0.85rem 0.28rem;
   border: 1px solid var(--stroke);
   border-radius: 0.35rem;
@@ -316,9 +324,9 @@ h1 {
   }
   .mobile-nav nav a { display: flex; align-items: center; min-height: 2.6rem; }
   .reading-width, .demo { width: calc(100% - 1.5rem); }
-  .lesson { padding-top: 2.2rem; }
-  .lesson-intro { margin-bottom: 1.4rem; }
-  .demo { --trace-height: 4.35rem; --pair-gap: 2.05rem; padding: 0.72rem; }
+  .lesson { padding-top: 1.4rem; }
+  .lesson-intro { margin-bottom: 1.15rem; }
+  .demo { --trace-height: clamp(5.75rem, 13svh, 8rem); --pair-gap: 2.05rem; padding: 0.72rem; }
   .column-headings .system-label { visibility: hidden; }
   .signal-label { font-size: 0.76rem; }
   .weights { padding-inline: 0.47rem; }
