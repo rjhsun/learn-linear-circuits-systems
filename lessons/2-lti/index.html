@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four interactive lessons on sinusoidal steady state, LTI systems, signed spectra, and RC circuits.">
+  <title>What makes a system LTI? · Learn Linear Circuits and Systems</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('lti-theme');
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/lti.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lesson</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../../"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M2 12c3.4 0 3.4-6.5 6.7-6.5s3.4 13 6.7 13S18.7 12 22 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>Learn Linear Circuits and Systems</a>
+      <nav class="stepper" aria-label="Lessons"><a href="../../lessons/1-one-tone/"><b aria-hidden="true">1</b>One tone</a><a href="../../lessons/2-lti/" aria-current="page"><b aria-hidden="true">2</b>LTI</a><a href="../../lessons/3-signed-spectra/"><b aria-hidden="true">3</b>Spectra</a><a href="../../lessons/4-rc-low-pass/"><b aria-hidden="true">4</b>RC low-pass</a></nav>
+      <div class="segments theme-wide" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="system">System</button><span data-resolved></span>
+      </div>
+      <button type="button" class="theme-cycle" data-theme-cycle></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" data-lesson="2">
+    <header class="lesson-intro">
+      <p class="kicker">Lesson 2 of 4</p><h1>What makes a system LTI?</h1><p>Why do linearity and time invariance matter together?</p>
+    </header>
+    
+    <div class="lab">
+      <section class="scope" aria-label="Compare the two LTI test paths"><div class="panel-heading"><h2>Compare the two paths</h2></div>
+      <div class="block" id="block"></div><div class="block" id="block-second"></div><div class="plot" id="wave"></div><div class="change" id="change" aria-live="polite"></div>
+      <p class="note" id="scale-note" hidden></p></section>
+      <div class="side mobile-flow">
+        <section class="panel predict"><h2 class="kicker">Predict</h2><p>A fixed-gain system doubles its input. Delay the input by <code>0.25 ms</code>. Will the output move by exactly the same amount?</p>
+      <form id="prediction"><fieldset><legend class="sr-only">Does the output shift match?</legend><div class="options"><label><input type="radio" name="prediction" required value="yes">Yes, exactly</label><label><input type="radio" name="prediction" required value="no">No</label></div></fieldset><div><button class="primary">Apply and check</button></div></form>
+      <p class="feedback" id="feedback" role="status" hidden></p></section>
+        <section class="deck dock"><h2>System and test</h2><fieldset class="control-group" id="experiment" disabled>
+          <div class="select-row"><label for="system">System</label><select id="system">
+            <option value="gain">Fixed gain ×2</option><option value="unity">Unity</option><option value="delay">Pure delay · 0.25 ms</option><option value="multiply">Time-varying multiplier</option></select></div>
+          <div class="segments" id="tests" role="group" aria-label="Property to test">
+            <button type="button" data-test="shift" aria-pressed="true">Shift</button>
+            <button type="button" data-test="scale" aria-pressed="false">Scale</button>
+            <button type="button" data-test="add" aria-pressed="false">Add</button></div>
+          <div id="amount-row"><div class="range"><label for="amount">Input shift</label><output for="amount"></output>
+      <input id="amount" type="range" min="0" max="1" step="0.05" value="0.25"></div></div>
+          <div id="reference-row" hidden><div class="range"><label for="reference">Reference oscillator</label><output for="reference"></output>
+      <input id="reference" type="range" min="1.25" max="3.5" step="0.25" value="3"></div></div>
+        </fieldset></section>
+        <section class="panel"><h2>Check the comparison</h2><div class="metrics" id="metrics"></div><p id="interpretation" class="muted">Inputs start at 0 ms. Both paths begin at initial rest.</p>
+          <div id="products" hidden><h3>Sum and difference</h3><p id="sidebands"></p></div>
+        </section>
+        <section class="panel"><h2>Then try</h2><ul class="checklist"><li id="task-1">Compare scaling and addition.</li><li id="task-2">Compare both paths with a nonzero shift.</li><li id="task-3">Find a shift that the multiplier fails.</li></ul></section>
+      </div>
+    </div>
+    <div class="lab-footer">
+      <details><summary>Why does it work?</summary><p>Linearity means <code>S{ax₁ + bx₂} = aS{x₁} + bS{x₂}</code> under the same zero-state convention. Time invariance means <code>S{x(t − d)} = y(t − d)</code> for every input and shift.</p>
+    <p>The reference oscillator is prescribed in clock time. Multiplying the input by <code>cos(2πfₘt)</code> distributes over sums and scaling. Delaying the input alone leaves the reference oscillator fixed in time, so shifting and applying the system can yield different results.</p>
+    <p>After switch-on, the product of unit cosines is <code>½ cos(2π(f₁ − fₘ)t) + ½ cos(2π(f₁ + fₘ)t)</code>. Cosine is even, so the lower frequency is <code>|f₁ − fₘ|</code>.</p>
+    <p>For an LTI system, an all-time <code>eʲωᵗ</code> rotates at one rate. Each delayed copy differs by a constant factor <code>e⁻ʲωᵈ</code>, so a weighted sum of delayed copies keeps the same rotation rate whenever the convolution exists. This gives <code>H(jω)eʲωᵗ</code>.</p></details>
+      <nav class="lesson-next" aria-label="Previous and next">
+        <a href="../1-one-tone/">← One tone</a><a href="../3-signed-spectra/">Signed spectra and several tones →</a>
+      </nav>
+    </div>
+    <noscript><p class="note">Enable JavaScript to run the experiments.</p></noscript>
+  </main>
+  <footer class="site-footer">Learn Linear Circuits and Systems</footer>
+</body>
+</html>

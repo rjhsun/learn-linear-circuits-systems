@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four interactive lessons on sinusoidal steady state, LTI systems, signed spectra, and RC circuits.">
+  <title>One tone · Learn Linear Circuits and Systems</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('lti-theme');
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/one-tone.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lesson</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../../"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M2 12c3.4 0 3.4-6.5 6.7-6.5s3.4 13 6.7 13S18.7 12 22 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>Learn Linear Circuits and Systems</a>
+      <nav class="stepper" aria-label="Lessons"><a href="../../lessons/1-one-tone/" aria-current="page"><b aria-hidden="true">1</b>One tone</a><a href="../../lessons/2-lti/"><b aria-hidden="true">2</b>LTI</a><a href="../../lessons/3-signed-spectra/"><b aria-hidden="true">3</b>Spectra</a><a href="../../lessons/4-rc-low-pass/"><b aria-hidden="true">4</b>RC low-pass</a></nav>
+      <div class="segments theme-wide" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="system">System</button><span data-resolved></span>
+      </div>
+      <button type="button" class="theme-cycle" data-theme-cycle></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" data-lesson="1">
+    <header class="lesson-intro">
+      <p class="kicker">Lesson 1 of 4</p><h1>One tone</h1><p>What can a circuit change about a sinusoid?</p>
+    </header>
+    
+    <div class="lab">
+      <section class="scope" aria-label="One tone oscilloscope"><div class="panel-heading"><h2>Time-domain signals</h2></div>
+      <div class="block"><b>x(t) · 100 kHz</b> → <strong id="block"></strong> → <b id="block-out">y(t) = ?</b></div><div class="plot" id="wave"></div><div class="change" id="change" aria-live="polite"></div>
+      <p class="note" id="scale-note" hidden></p></section>
+      <div class="side mobile-flow">
+        <section class="panel predict"><h2 class="kicker">Predict</h2><p>Set a marker for the first output peak after zero with <code>gain 0.50</code> and <code>phase −90°</code>. Use the sliders or tap the hidden output lane.</p>
+      <form id="prediction"><div class="range"><label for="guess-time">Peak time</label><output for="guess-time"></output>
+      <input id="guess-time" type="range" min="0" max="9.5" step="0.5" value="2.5"></div><div class="range"><label for="guess-height">Peak height</label><output for="guess-height"></output>
+      <input id="guess-height" type="range" min="0" max="2" step="0.05" value="1"></div><div><button class="primary">Apply and check</button></div></form>
+      <p class="feedback" id="feedback" role="status" hidden></p></section>
+        <section class="deck dock"><h2>System controls</h2>
+          <fieldset class="control-group" id="experiment" disabled><div class="range"><label for="gain">Gain</label><output for="gain"></output>
+      <input id="gain" type="range" min="0" max="2" step="0.05" value="0.5"></div><div class="range"><label for="phase">Phase</label><output for="phase"></output>
+      <input id="phase" type="range" min="-180" max="180" step="15" value="-90"></div>
+            <div class="button-row"><button type="button" id="zero">Try gain 0</button><button type="button" id="reset">Reset settings</button></div>
+          </fieldset>
+        </section>
+        <section class="panel"><h2>Read the output</h2><div class="metrics" id="metrics"></div><p id="interpretation" class="muted">The input is already running. Its period is 10 µs.</p></section>
+        <section class="panel"><h2>Then try</h2><ul class="checklist"><li id="task-1">Commit a prediction.</li><li id="task-2">Move the output peak 2.5 µs earlier.</li><li id="task-3">Set gain to zero.</li></ul></section>
+      </div>
+    </div>
+    <div class="lab-footer">
+      <details><summary>Why does it work?</summary><p>With <code>x(t) = sin(2πft)</code>, gain <code>G ≥ 0</code> and phase <code>θ</code> give <code>y(t) = G sin(2πft + θ)</code>. The angular rate is still <code>2πf</code>.</p>
+    <p>A positive phase advances the wave. The equivalent time shift at this frequency is <code>Δt = −θ/(360°·f)</code> modulo one period. With <code>G = 0</code>, there is no output tone and its phase is undefined.</p></details>
+      <nav class="lesson-next" aria-label="Previous and next">
+        <a href="../../">← Home</a><a href="../2-lti/">What makes a system LTI? →</a>
+      </nav>
+    </div>
+    <noscript><p class="note">Enable JavaScript to run the experiments.</p></noscript>
+  </main>
+  <footer class="site-footer">Learn Linear Circuits and Systems</footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four interactive lessons on sinusoidal steady state, LTI systems, signed spectra, and RC circuits.">
+  <title>RC low-pass · Learn Linear Circuits and Systems</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('lti-theme');
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/rc.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lesson</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../../"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M2 12c3.4 0 3.4-6.5 6.7-6.5s3.4 13 6.7 13S18.7 12 22 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>Learn Linear Circuits and Systems</a>
+      <nav class="stepper" aria-label="Lessons"><a href="../../lessons/1-one-tone/"><b aria-hidden="true">1</b>One tone</a><a href="../../lessons/2-lti/"><b aria-hidden="true">2</b>LTI</a><a href="../../lessons/3-signed-spectra/"><b aria-hidden="true">3</b>Spectra</a><a href="../../lessons/4-rc-low-pass/" aria-current="page"><b aria-hidden="true">4</b>RC low-pass</a></nav>
+      <div class="segments theme-wide" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="system">System</button><span data-resolved></span>
+      </div>
+      <button type="button" class="theme-cycle" data-theme-cycle></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" data-lesson="4">
+    <header class="lesson-intro">
+      <p class="kicker">Lesson 4 of 4</p><h1>RC low-pass</h1><p>What does a real circuit do to those components?</p>
+    </header>
+    
+    <div class="lab rc">
+      <div class="plot-column mobile-flow">
+        <section class="scope" aria-label="RC voltage traces"><div class="panel-heading"><h2>Time-domain signals</h2></div>
+      <div class="circuit"><svg viewBox="0 0 155 63" role="img" aria-label="Input through series resistor R, output across shunt capacitor C">
+      <path d="M12 23H30l4-6 7 12 7-12 7 12 7-12 4 6h74M112 23v11M103 34h18m-18 6h18M112 40v12m-10 0h20m-17 4h14m-11 4h8"/>
+      <text x="7" y="15">in</text><text x="48" y="12">R</text><text x="125" y="41">C</text><text x="128" y="15">out</text>
+      <circle cx="8" cy="23" r="3"/><circle cx="144" cy="23" r="3"/></svg><span class="mono" id="block"></span></div><div class="plot" id="wave"></div><div class="change" id="change" aria-live="polite"></div>
+      <p class="note" id="scale-note" hidden></p></section>
+        <section class="panel" id="spectrum"></section>
+      </div>
+      <div class="side mobile-flow">
+        <section class="panel predict"><h2 class="kicker">Predict</h2><p>At <code>f = f<sub>c</sub></code>, predict the magnitude and phase of the capacitor’s response.</p>
+      <form id="prediction"><fieldset><legend class="sr-only">Response at cutoff</legend><div class="options"><label><input type="radio" name="prediction" required value="same">1 ∠ 0°</label><label><input type="radio" name="prediction" required value="cutoff">0.707 ∠ −45°</label><label><input type="radio" name="prediction" required value="quarter">0.5 ∠ −90°</label></div></fieldset><div><button class="primary">Apply and check</button></div></form>
+      <p class="feedback" id="feedback" role="status" hidden></p></section>
+        <section class="deck dock"><h2>Circuit settings</h2><fieldset class="control-group" id="experiment" disabled>
+          <div class="segments" id="timing" role="group" aria-label="Input timing">
+            <button type="button" data-timing="steady" aria-pressed="true">Already running</button>
+            <button type="button" data-timing="switched" aria-pressed="false">Switched on</button>
+            <button type="button" data-timing="step" aria-pressed="false">Unit step</button></div>
+          <div class="select-row" id="rc-signal"><label for="signal">Input</label><select id="signal">
+            <option value="tone">1 kHz cosine</option><option value="mix">Three-tone mixture</option></select>
+            <button type="button" id="cutoff">Set f at cutoff</button></div>
+          <div class="range"><label for="tau">Time constant τ</label><output for="tau"></output>
+      <input id="tau" type="range" min="0.04" max="0.5" step="0.001" value="0.159"></div>
+        </fieldset></section>
+        <section class="panel" aria-label="RC response"><h2>Check the response</h2>
+          <div id="metrics" class="metrics"></div><div id="interpretation"></div>
+        </section>
+        <section class="panel" id="line-panel"><div class="panel-heading"><h2>Selected line</h2>
+          <button type="button" id="partner">Go to partner</button></div><div id="line-readout"></div><div class="table-wrap" id="line-table"></div>
+        </section>
+        <section class="panel"><h2>Then try</h2><ul class="checklist"><li id="task-1">Read the response of a selected tone at cutoff.</li><li id="task-2">Compare the switched-on output with the already-running reference.</li><li id="task-3">Find the 63.2% marker on the step.</li></ul></section>
+      </div>
+    </div>
+    <div class="lab-footer">
+      <details><summary>Why does it work?</summary><p>The output is measured across the capacitor. <code>τ = RC</code>, <code>f_c = 1/(2πτ)</code> and <code>H(jω) = 1/(1 + jωτ)</code>.</p>
+    <p>For an already-running tone, multiply each signed coefficient by <code>H</code> at its signed frequency. At cutoff, <code>ωτ = 1</code>.</p>
+    <p>From initial rest, the switched-on tone gives <code>v_C(t) = y_ss(t) − y_ss(0)e^(−t/τ)</code> for <code>t ≥ 0</code> and zero before switch-on. The exponential enforces capacitor voltage continuity. The same subtraction applies to a sum of tones.</p>
+    <p>A unit step from rest gives <code>v_C(t) = 1 − e^(−t/τ)</code> volts for <code>t ≥ 0</code>. At one time constant this is <code>1 − e⁻¹ ≈ 0.632 V</code>.</p></details>
+      <nav class="lesson-next" aria-label="Previous and next">
+        <a href="../3-signed-spectra/">← Signed spectra and several tones</a><a href="../../">Lesson index →</a>
+      </nav>
+    </div>
+    <noscript><p class="note">Enable JavaScript to run the experiments.</p></noscript>
+  </main>
+  <footer class="site-footer">Learn Linear Circuits and Systems</footer>
+</body>
+</html>

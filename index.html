@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four interactive lessons on sinusoidal steady state, LTI systems, signed spectra, and RC circuits.">
+  <title>Learn Linear Circuits and Systems</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('lti-theme');
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="stylesheet" href="./assets/site.css">
+  <script type="module" src="./assets/home.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lesson</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="./"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M2 12c3.4 0 3.4-6.5 6.7-6.5s3.4 13 6.7 13S18.7 12 22 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>Learn Linear Circuits and Systems</a>
+      <nav class="stepper" aria-label="Lessons"><a href="./lessons/1-one-tone/"><b aria-hidden="true">1</b>One tone</a><a href="./lessons/2-lti/"><b aria-hidden="true">2</b>LTI</a><a href="./lessons/3-signed-spectra/"><b aria-hidden="true">3</b>Spectra</a><a href="./lessons/4-rc-low-pass/"><b aria-hidden="true">4</b>RC low-pass</a></nav>
+      <div class="segments theme-wide" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="system">System</button><span data-resolved></span>
+      </div>
+      <button type="button" class="theme-cycle" data-theme-cycle></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div><p class="kicker">Four interactive lessons</p><h1>Learn Linear Circuits and Systems</h1>
+        <p>Predict what happens to a signal, then test it. Follow one sinusoid from gain and phase to the voltage across a capacitor.</p>
+        <a class="primary" id="resume" href="./lessons/1-one-tone/">Start with one tone →</a>
+      </div>
+      <figure class="scope"><div class="block"><b>x(t)</b> → <strong>Gain · Phase</strong> → <b>y(t)</b></div>
+        <div id="home-wave" class="plot"></div><figcaption class="muted">Same period, different amplitude and phase.</figcaption>
+      </figure>
+    </section>
+    <section class="home-lessons"><h2>Lessons</h2><div class="card-grid"><a class="lesson-card" href="./lessons/1-one-tone/"><span class="kicker">Lesson 1</span><h3>One tone</h3><p>What can a circuit change about a sinusoid?</p></a><a class="lesson-card" href="./lessons/2-lti/"><span class="kicker">Lesson 2</span><h3>What makes a system LTI?</h3><p>Why do linearity and time invariance matter together?</p></a><a class="lesson-card" href="./lessons/3-signed-spectra/"><span class="kicker">Lesson 3</span><h3>Signed spectra and several tones</h3><p>How can a waveform change shape while its frequencies stay fixed?</p></a><a class="lesson-card" href="./lessons/4-rc-low-pass/"><span class="kicker">Lesson 4</span><h3>RC low-pass</h3><p>What does a real circuit do to those components?</p></a></div></section>
+    <noscript><p class="note">Enable JavaScript to run the experiments.</p></noscript>
+  </main>
+  <footer class="site-footer">Learn Linear Circuits and Systems</footer>
+</body>
+</html>

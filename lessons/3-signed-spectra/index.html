@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four interactive lessons on sinusoidal steady state, LTI systems, signed spectra, and RC circuits.">
+  <title>Signed spectra and several tones · Learn Linear Circuits and Systems</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('lti-theme');
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved :
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/signed-spectra.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lesson</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../../"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12h20M2 12c3.4 0 3.4-6.5 6.7-6.5s3.4 13 6.7 13S18.7 12 22 12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>Learn Linear Circuits and Systems</a>
+      <nav class="stepper" aria-label="Lessons"><a href="../../lessons/1-one-tone/"><b aria-hidden="true">1</b>One tone</a><a href="../../lessons/2-lti/"><b aria-hidden="true">2</b>LTI</a><a href="../../lessons/3-signed-spectra/" aria-current="page"><b aria-hidden="true">3</b>Spectra</a><a href="../../lessons/4-rc-low-pass/"><b aria-hidden="true">4</b>RC low-pass</a></nav>
+      <div class="segments theme-wide" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button><button type="button" data-theme-choice="system">System</button><span data-resolved></span>
+      </div>
+      <button type="button" class="theme-cycle" data-theme-cycle></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" data-lesson="3">
+    <header class="lesson-intro">
+      <p class="kicker">Lesson 3 of 4</p><h1>Signed spectra and several tones</h1><p>How can a waveform change shape while its frequencies stay fixed?</p>
+    </header>
+    
+    <div class="lab three">
+      <div class="plot-column mobile-flow">
+        <section class="scope" aria-label="Linked waveform and contribution"><div class="panel-heading"><h2>Time-domain signals</h2></div>
+      <div class="block"><b>x(t)</b> → <strong id="block">Per-tone gain and phase</strong> → <b>y(t)</b></div><div class="plot" id="wave"></div><div class="change" id="change" aria-live="polite"></div>
+      <p class="note" id="scale-note" hidden></p></section>
+        <section class="panel" id="source-panel"><h2>Input waveform</h2>
+          <p>Cosine lies on the real axis. A positive sine puts its +f line on the negative imaginary axis and its −f partner on the positive imaginary axis.</p>
+          <div class="button-row" id="source" role="group" aria-label="Input waveform">
+            <button type="button" data-source="mix" aria-pressed="true">Three tones</button>
+            <button type="button" data-source="cosine" aria-pressed="false">Cosine</button>
+            <button type="button" data-source="sine" aria-pressed="false">Sine</button>
+            <button type="button" data-source="shifted" aria-pressed="false">Cosine +90°</button>
+          </div>
+        </section>
+      </div>
+      <section class="panel" id="spectrum"></section>
+      <div class="side mobile-flow">
+        <section class="panel predict"><h2 class="kicker">Predict</h2><p>The <code>+2 kHz</code> coefficient of the sine points down, <code>−j0.30</code>. Turn that line by <code>+90°</code> at unity gain. Where does it point?</p>
+      <form id="prediction"><fieldset><legend class="sr-only">Direction of the rotated coefficient</legend><div class="options"><label><input type="radio" name="prediction" required value="re+">+Re</label><label><input type="radio" name="prediction" required value="re-">−Re</label><label><input type="radio" name="prediction" required value="im+">+Im</label><label><input type="radio" name="prediction" required value="im-">−Im</label><label><input type="radio" name="prediction" required value="zero">Vanishes</label></div></fieldset><div><button class="primary">Apply and check</button></div></form>
+      <p class="feedback" id="feedback" role="status" hidden></p></section>
+        <section class="deck dock"><h2>Selected pair</h2><fieldset class="control-group" id="experiment" disabled>
+          <div class="segments" id="pairs" role="group" aria-label="Select a frequency pair"></div>
+          <div class="range"><label for="gain">Gain</label><output for="gain"></output>
+      <input id="gain" type="range" min="0" max="2" step="0.05" value="1"></div><div class="range"><label for="phase">Phase at +f</label><output for="phase"></output>
+      <input id="phase" type="range" min="-180" max="180" step="5" value="0"></div>
+          <div class="button-row"><button type="button" id="zero">Gain 0</button><button type="button" id="reset">Reset pair</button></div>
+        </fieldset></section>
+        <section class="panel" id="line-panel"><div class="panel-heading"><h2>Selected line</h2><button type="button" id="partner">Go to partner</button></div>
+          <div id="line-readout"></div><div class="table-wrap" id="line-table"></div>
+        </section>
+      </div>
+    </div>
+    <p class="note lesson-note">The per-tone controls specify response values at the displayed frequencies. A physical filter requires a response over frequency.</p>
+    <section class="panel"><h2>Then try</h2><ul class="checklist"><li id="task-1">Check the phase-only prediction.</li><li id="task-2">Remove the 3 kHz pair with gain 0.</li><li id="task-3">Select the partner of +3 kHz.</li></ul></section>
+    <div class="lab-footer">
+      <details><summary>Why does it work?</summary><p>A real tone <code>A cos(ωt + φ)</code> has signed coefficients <code>C₊ = (A/2)eʲφ</code> and <code>C₋ = conj(C₊)</code>. The pair contributes <code>2 Re(C₊) cos(ωt) − 2 Im(C₊) sin(ωt)</code>.</p>
+    <p>The plot shows complex line coefficients in volts. With <code>X(ω) = ∫ x(t)e⁻ʲωᵗ dt</code>, the Fourier impulse weights are <code>2πC±</code>. A drawn arrow represents the coefficient.</p>
+    <p>For a real system <code>H(−jω) = conj(H(jω))</code>. Multiplying each line by its signed-frequency response preserves conjugacy. With unity gain the magnitude of each line stays fixed as its phase changes, so the sum of the tones can change shape.</p></details>
+      <nav class="lesson-next" aria-label="Previous and next">
+        <a href="../2-lti/">← What makes a system LTI?</a><a href="../4-rc-low-pass/">RC low-pass →</a>
+      </nav>
+    </div>
+    <noscript><p class="note">Enable JavaScript to run the experiments.</p></noscript>
+  </main>
+  <footer class="site-footer">Learn Linear Circuits and Systems</footer>
+</body>
+</html>
