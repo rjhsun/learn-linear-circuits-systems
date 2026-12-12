@@ -1,89 +1,86 @@
 import 'katex/dist/katex.min.css';
-import { tau } from '../math/complex';
+import { phase, magnitude, tau } from '../math/complex';
+import { makeSystem } from '../math/systems';
 import { mountPlot } from '../visualization/lesson-plot';
 import { controls, displayNumber, element } from './dom';
 
 const one = element<HTMLElement>(document, '#one-tone');
 const gain = element<HTMLInputElement>(one, '#tone-gain');
 const shift = element<HTMLInputElement>(one, '#tone-phase');
-const units = element<HTMLSelectElement>(one, '#tone-units');
+const gainValue = element<HTMLOutputElement>(one, '#tone-gain-value');
+const phaseValue = element<HTMLOutputElement>(one, '#tone-phase-value');
+const status = element<HTMLElement>(one, '#tone-status');
 const source = mountPlot(element(one, '#tone-input'), 'One steady sinusoidal input');
 const filtered = mountPlot(element(one, '#tone-output'), 'Gain and phase shifted output with input as a reference');
-const oneTone = (t: number) => Math.cos(tau * t * 100_000);
-const singleTime = { x: [0, 0.000029] as const, y: [-1.7, 1.7] as const, xLabel: 't (µs)', guides: [0, 0.00001, 0.00002] };
+const oneTone = (t: number) => Math.sin(tau * t);
+const singleTime = { x: [0, 2.8] as const, y: [-1.7, 1.7] as const, guides: [1, 2] };
+
 source.update({ ...singleTime, traces: [{ evaluate: oneTone, className: 'plot-blue' }] });
 controls(one, () => {
   const ratio = gain.valueAsNumber;
   const degrees = shift.valueAsNumber;
-  element<HTMLOutputElement>(one, '#tone-gain-value').value = displayNumber(ratio);
-  element<HTMLOutputElement>(one, '#tone-phase-value').value = displayNumber(degrees) + '°';
+  gainValue.value = displayNumber(ratio);
+  phaseValue.value = displayNumber(degrees) + '°';
   filtered.update({ ...singleTime, traces: [
     { evaluate: oneTone, className: 'plot-reference' },
-    { evaluate: (t) => ratio * Math.cos(tau * t * 100_000 + degrees * Math.PI / 180), className: 'plot-orange' },
+    { evaluate: (t) => ratio * Math.sin(tau * t + degrees * Math.PI / 180), className: 'plot-orange' },
   ] });
-  element(one, '#tone-status').textContent = ratio === 0
-    ? 'The output is zero, so it has no phase or observable period.'
-    : (units.value === 'hz' ? '100 kHz' : 'ω = 200,000π rad/s')
-      + ' in both plots. The period is 10 µs.';
+  status.textContent = ratio === 0 ? 'Zero output. Phase is undefined.' : '';
+  status.hidden = ratio !== 0;
 });
 
 const mix = element<HTMLElement>(document, '#three-tones');
-const active = element<HTMLSelectElement>(mix, '#tone-component');
-const mixGain = element<HTMLInputElement>(mix, '#mix-gain');
-const mixPhase = element<HTMLInputElement>(mix, '#mix-phase');
-const inputMix = mountPlot(element(mix, '#mix-input'), 'Three constituent sinusoids and their sum');
-const outputMix = mountPlot(element(mix, '#mix-output'), 'Three individually filtered sinusoids and their recombined sum');
-const hues = ['plot-blue', 'plot-orange', 'plot-violet'];
-const amplitudes = [0.9, 0.53, 0.36];
-const settings = amplitudes.map(() => ({ gain: 1, phase: 0 }));
-const x = [0, 0.002] as const;
-const y = [-3, 3] as const;
+const phaseOnly = element<HTMLButtonElement>(mix, '#phase-only');
+const levels = [...mix.querySelectorAll<HTMLInputElement>('[data-input-level]')];
+const tones = levels.map((level, index) => {
+  const order = index + 1;
+  return {
+    level, omega: tau * order, color: ['plot-blue', 'plot-orange', 'plot-violet'][index],
+    input: mountPlot(element(mix, '#mix-input-' + order), 'Tone ' + order + ' input waveform'),
+    output: mountPlot(element(mix, '#mix-output-' + order), 'Tone ' + order + ' output waveform'),
+  };
+});
+const inputSum = mountPlot(element(mix, '#mix-input'), 'Sum of the three input waveforms');
+const outputSum = mountPlot(element(mix, '#mix-output'), 'Sum of the three individually filtered waveforms');
+const time = { x: [0, 2] as const, y: [-1.11, 1.11] as const };
+const mixTime = { ...time, y: [-3.08, 3.08] as const };
+const cutoff = 1.35 * tau;
+const circuit = makeSystem('rcLow', { omega: cutoff, quality: 1, delay: 0 });
+let onlyPhase = false;
 
-function parts(output: boolean) {
-  return amplitudes.map((amplitude, index) => (t: number) => amplitude * (output ? settings[index].gain : 1)
-    * Math.cos(tau * (index + 1) * 1_000 * t + (output ? settings[index].phase : 0) * Math.PI / 180));
-}
-const originals = parts(false);
-const inputSum = (t: number) => originals.reduce((sum, part) => sum + part(t), 0);
 function drawMix() {
-  const current = Number(active.value);
-  const outputs = parts(true);
-  const outputSum = (t: number) => outputs.reduce((sum, part) => sum + part(t), 0);
-  const componentTraces = (list: ReturnType<typeof parts>) => list.map((evaluate, index) => ({
-    evaluate,
-    className: hues[index] + (index === current ? '' : ' plot-component'),
-  }));
-  inputMix.update({ x, y, xLabel: 't (ms)', traces: [...componentTraces(originals), { evaluate: inputSum, className: 'plot-neutral' }] });
-  outputMix.update({ x, y, xLabel: 't (ms)', traces: [
-    { evaluate: inputSum, className: 'plot-reference' },
-    ...componentTraces(outputs), { evaluate: outputSum, className: 'plot-neutral' },
+  const shapes = tones.map(({ level, omega, color, input, output }) => {
+    const amplitude = level.valueAsNumber;
+    const response = circuit.transfer({ re: 0, im: omega });
+    const gain = onlyPhase ? 1 : magnitude(response);
+    const angle = onlyPhase ? -2 * Math.atan(omega / cutoff) : phase(response)!;
+    const before = (t: number) => amplitude * Math.sin(omega * t);
+    const after = (t: number) => amplitude * gain * Math.sin(omega * t + angle);
+    input.update({ ...time, traces: [{ evaluate: before, className: color }] });
+    output.update({ ...time, traces: [
+      { evaluate: before, className: 'plot-reference' },
+      { evaluate: after, className: color },
+    ] });
+    return { before, after };
+  });
+  const before = (t: number) => shapes.reduce((sum, tone) => sum + tone.before(t), 0);
+  const after = (t: number) => shapes.reduce((sum, tone) => sum + tone.after(t), 0);
+  inputSum.update({ ...mixTime, traces: [{ evaluate: before, className: 'plot-neutral' }] });
+  outputSum.update({ ...mixTime, traces: [
+    { evaluate: before, className: 'plot-reference' },
+    { evaluate: after, className: 'plot-neutral' },
   ] });
-  element<HTMLOutputElement>(mix, '#mix-gain-value').value = displayNumber(settings[current].gain);
-  element<HTMLOutputElement>(mix, '#mix-phase-value').value = displayNumber(settings[current].phase) + '°';
-  element(mix, '#mix-status').textContent = settings[current].gain === 0
-    ? 'The selected constituent is absent from the output.'
-    : settings.every((part) => part.gain === 1)
-      ? 'All component magnitudes match the input. Any change in shape comes from phase.'
-      : 'The output recombines only the original frequencies.';
 }
 
-function syncMixControls() {
-  mixGain.value = String(settings[Number(active.value)].gain);
-  mixPhase.value = String(settings[Number(active.value)].phase);
-  drawMix();
-}
-active.addEventListener('change', syncMixControls);
-for (const slider of [mixGain, mixPhase]) slider.addEventListener('input', () => {
-  settings[Number(active.value)] = { gain: mixGain.valueAsNumber, phase: mixPhase.valueAsNumber };
+phaseOnly.addEventListener('click', () => {
+  onlyPhase = !onlyPhase;
+  phaseOnly.setAttribute('aria-pressed', String(onlyPhase));
   drawMix();
 });
-for (const [button, phases] of [
-  ['#phase-only', [0, -110, 85]],
-  ['#mix-reset', [0, 0, 0]],
-] as const) {
-  element(mix, button).addEventListener('click', () => {
-    settings.forEach((_, index) => settings[index] = { gain: 1, phase: phases[index] });
-    syncMixControls();
-  });
-}
-drawMix();
+element(mix, '#mix-reset').addEventListener('click', () => {
+  for (const level of levels) level.value = level.defaultValue;
+  onlyPhase = false;
+  phaseOnly.setAttribute('aria-pressed', 'false');
+  drawMix();
+});
+controls(mix, drawMix);

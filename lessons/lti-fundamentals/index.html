@@ -17,31 +17,29 @@
     <header class="lesson-intro reading-width">
       <p class="chapter-label">LTI fundamentals</p>
       <h1>Superposition</h1>
-      <p class="lede">Mix two pulses and pass them through the same filter. The output is the same mix of the two individual responses.</p>
+      <p class="lede">Mix two pulses. Compare the outputs.</p>
     </header>
 
     <figure class="demo" aria-labelledby="figure-title">
       <div class="figure-header">
-        <h2 id="figure-title">The same filter, three inputs</h2>
+        <h2 id="figure-title">Three inputs, one system</h2>
       </div>
       <noscript>
         <style>.experiment-grid { display: none }</style>
-        <p class="no-script">Enable JavaScript to change the pulse weights and see the six traces. The explanation below describes the relationship.</p>
+        <p class="no-script">Enable JavaScript to mix the pulses.</p>
       </noscript>
       <div class="experiment-grid">
         <div class="column-headings pair">
           <span>Input</span>
-          <span class="system-label">Filter</span>
+          <span aria-hidden="true"></span>
           <span>Output</span>
         </div>
         <div class="experiment">
           <div class="pair">
             <div class="signal-label">
               <h3 class="row-heading">First pulse</h3>
-              <span data-tex="x_1(t)">x₁(t)</span>
             </div>
-            <span class="flow" aria-hidden="true">→</span>
-            <div class="signal-label"><span data-tex="y_1(t)">y₁(t)</span></div>
+            <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
           <div class="plot" id="first-input" role="img" aria-label="First input. A rectangular pulse rises abruptly, stays level, then returns to zero.">
             <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
@@ -63,10 +61,8 @@
           <div class="pair">
             <div class="signal-label">
               <h3 class="row-heading">Second pulse</h3>
-              <span data-tex="x_2(t)">x₂(t)</span>
             </div>
-            <span class="flow" aria-hidden="true">→</span>
-            <div class="signal-label"><span data-tex="y_2(t)">y₂(t)</span></div>
+            <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
           <div class="plot" id="second-input" role="img" aria-label="Second input. A later trapezoidal pulse slopes up and back down.">
             <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
@@ -106,10 +102,8 @@
           <div class="pair">
             <div class="signal-label">
               <h3 class="row-heading">Weighted sum</h3>
-              <span data-tex="Ax_1(t)+Bx_2(t)">Ax₁(t) + Bx₂(t)</span>
             </div>
-            <span class="flow" aria-hidden="true">→</span>
-            <div class="signal-label"><span data-tex="\mathcal{T}\{Ax_1+Bx_2\}(t)">Output of Ax₁ + Bx₂</span></div>
+            <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
           <div class="plot" id="combined-input" role="img" aria-label="Combined input. The first and second pulses are added with weights A and B.">
             <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
@@ -134,24 +128,24 @@
           <span><span>0</span><i>t →</i></span>
         </div>
         <ul class="trace-key" aria-label="Weighted output traces">
-          <li><span class="swatch first weighted"></span> <span data-tex="Ay_1">Ay₁</span></li>
-          <li><span class="swatch second weighted"></span> <span data-tex="By_2">By₂</span></li>
-          <li><span class="swatch total"></span> <span data-tex="Ay_1+By_2">Ay₁ + By₂</span></li>
+          <li><span class="swatch first weighted"></span> <span>A × first response</span></li>
+          <li><span class="swatch second weighted"></span> <span>B × second response</span></li>
+          <li><span class="swatch total"></span> <span>Sum</span></li>
         </ul>
       </div>
       <figcaption>
-        All plots share time and amplitude scales. The faint line on each output repeats its input. In the last output, the solid line adds the two component responses.
+        Compare the sum with its two colored parts.
       </figcaption>
       <p id="response-description" class="screen-reader" aria-live="polite"></p>
     </figure>
 
     <section class="reading-width lesson-explanation" aria-label="Interpreting the figure">
-      <p><strong>Opposite weights can cancel.</strong> At <i>A</i> = +1 and <i>B</i> = −1, the flat parts of the input pulses cancel where they overlap. The output still carries a fading response to the earlier input.</p>
+      <p>Set <i>A</i> to +1 and <i>B</i> to −1. Watch the inputs cancel and the output decay.</p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
-          <p>A linear operator <span data-tex="\mathcal{T}">T</span> preserves weighted sums. If <span data-tex="y_1=\mathcal{T}\{x_1\}">y₁ = T(x₁)</span> and <span data-tex="y_2=\mathcal{T}\{x_2\}">y₂ = T(x₂)</span>, then</p>
-          <span data-tex="\mathcal{T}\{Ax_1+Bx_2\}= Ay_1+By_2" data-display>T(Ax₁ + Bx₂) = Ay₁ + By₂</span>
+          <p>If the two pulses produce <i>y</i>₁ and <i>y</i>₂ separately, their weighted sum produces:</p>
+          <span data-tex="y=Ay_1+By_2" data-display>y = Ay₁ + By₂</span>
           <p>The filter is a first-order RC low-pass at initial rest. The plots span 12 ms and the filter time constant is 0.8 ms. Its output obeys</p>
           <span data-tex="\tau\,\frac{dy}{dt}+y=x,\qquad y(0)=0." data-display>τ dy/dt + y = x, with y(0) = 0.</span>
           <p>Adding or scaling solutions also adds or scales their inputs in this equation. The solid trace is computed by sending the summed input through the filter. The dashed traces come from the two separate runs, scaled by <i>A</i> and <i>B</i>.</p>
@@ -160,15 +154,51 @@
     </section>
     <section class="lesson-figure" id="time-shift" aria-labelledby="time-shift-title">
       <h2 id="time-shift-title">Time invariance</h2>
-      <p class="figure-lead">Delay the pulse. The filter’s response slides by the same amount and keeps its shape.</p>
-      <div class="figure-controls"><label class="field"><span class="field-title">Input delay <output id="shift-delay-value" for="shift-delay" aria-live="off">1.4 ms</output></span><input id="shift-delay" type="range" min="0" max="4" step="0.1" value="1.4"></label></div><div class="plot-grid"><div><p class="mini-caption">Input</p><div id="shift-in"></div></div><div><p class="mini-caption">Output</p><div id="shift-out"></div></div></div><div class="plot-key"><span><i class="plot-reference"></i>Original</span><span><i class="plot-blue"></i>Delayed input</span><span><i class="plot-orange"></i>Delayed response</span></div>
-      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>Starting the same zero-state experiment later gives <span data-tex="\mathcal{T}\{x(t-d)\}=y(t-d)">T{x(t − d)} = y(t − d)</span>. Here the operator is the same RC low-pass as in the superposition figure.</p></div></details>
+      <p class="figure-lead">Slide the input. Watch the output move with it.</p>
+      <div class="figure-controls"><label class="field"><span class="field-title">Input delay <output id="shift-delay-value" for="shift-delay" aria-live="off">1.4 ms</output></span><input id="shift-delay" type="range" min="0" max="4" step="0.1" value="1.4"></label></div><div class="signal-flow">
+        <div class="flow-input"><p class="mini-caption">Input</p><div id="shift-in"></div></div>
+        <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
+        <div class="flow-output"><p class="mini-caption">Output</p><div id="shift-out"></div></div>
+      </div>
+      <div class="plot-key"><span><i class="plot-reference"></i>Original</span><span><i class="plot-blue"></i>Delayed input</span><span><i class="plot-orange"></i>Delayed output</span></div>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>Delay the input by <i>d</i> and the output becomes <span data-tex="y(t-d)">y(t − d)</span>. Use the same RC low-pass, starting from rest.</p></div></details>
     </section>
     <section class="lesson-figure" id="contrasts" aria-labelledby="contrasts-title">
-      <h2 id="contrasts-title">When a system fails an LTI test</h2>
-      <p class="figure-lead">A fixed clock can break time invariance. Squaring can break linearity.</p>
-      <details class="math-details"><summary>Explore the counterexamples</summary><div class="math-body"><div class="figure-controls"><label class="field">Operator<select id="contrast-case"><option value="clock">Multiply by a fixed clock</option><option value="square">Square the input</option></select></label><label class="field"><span class="field-title">Input delay <output id="contrast-parameter-value" for="contrast-parameter" aria-live="off">0.9 ms</output></span><input id="contrast-parameter" type="range" min="0.3" max="2.6" step="0.1" value="0.9"></label></div><div class="plot-grid"><div><p class="mini-caption">Apply the change before the operator</p><div id="contrast-a"></div></div><div><p class="mini-caption">Apply it after the operator</p><div id="contrast-b"></div></div></div><p class="plot-note" id="contrast-note"></p></div></details>
-
+      <h2 id="contrasts-title">When order matters</h2>
+      <details class="math-details">
+        <summary>Compare two paths</summary>
+        <div class="math-body">
+          <div class="figure-controls">
+            <label class="field">System
+              <select id="contrast-case">
+                <option value="clock">Multiply by a fixed clock</option>
+                <option value="square">Square the input</option>
+              </select>
+            </label>
+            <label class="field" for="contrast-parameter">
+              <span class="field-title">Input delay<output id="contrast-parameter-value" for="contrast-parameter" aria-live="off">0.9 ms</output></span>
+              <input id="contrast-parameter" aria-label="Input delay" type="range" min="0.3" max="2.6" step="0.1" value="0.9">
+            </label>
+          </div>
+          <div class="plot-grid stack-narrow">
+            <div class="counter-path">
+                  <p class="mini-caption">Change first</p>
+                  <div class="pipeline">
+                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block><span data-system-name>Multiply by clock</span><svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true"><path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/></svg><span data-square-glyph hidden>x²</span></span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
+                  </div>
+                  <div id="contrast-a"></div>
+                </div>
+            <div class="counter-path">
+                  <p class="mini-caption">System first</p>
+                  <div class="pipeline">
+                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block><span data-system-name>Multiply by clock</span><svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true"><path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/></svg><span data-square-glyph hidden>x²</span></span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
+                  </div>
+                  <div id="contrast-b"></div>
+                </div>
+          </div>
+          <p class="plot-note" id="contrast-note"></p>
+        </div>
+      </details>
     </section>
   </main>
   <footer class="reading-width footer chapter-next"><a href="../../">Overview</a><a href="../frequency-response/">Frequency response →</a></footer>

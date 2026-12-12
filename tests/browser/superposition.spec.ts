@@ -69,7 +69,7 @@ test('supports light, dark and system colors across reloads and local chapter li
 
   await page.getByRole('link', { name: 'Learn Linear Circuits and Systems overview', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(root + '$'));
-  await page.getByRole('link', { name: /^LTI fundamentals Superposition/ }).click();
+  await page.locator('.chapter-index').getByRole('link', { name: /^LTI fundamentals/ }).click();
   await expect(page).toHaveURL(new RegExp(lesson + '$'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -1,11 +1,11 @@
 export const chapters = [
-  ['lti-fundamentals', 'LTI fundamentals', 'Superposition, time shifts, and two ways an operator can fail to be LTI.'],
-  ['frequency-response', 'Frequency response', 'Change the gain and phase of one tone or a mixture.'],
-  ['complex-exponentials', 'Complex rotation', 'Rotate a helix and connect its projections to signed spectra.'],
-  ['fourier-synthesis', 'Fourier synthesis', 'Build a waveform from harmonics or a continuous band.'],
-  ['laplace', 'Laplace', 'Follow a vertical slice through the region of convergence.'],
-  ['transform-explorer', 'Transform explorer', 'Compare exact transform pairs and reconstruct a selected band.'],
-  ['calculator', 'LTI calculator', 'See what a circuit does in time and at each frequency.'],
+  ['lti-fundamentals', 'LTI fundamentals', 'Mix pulses and shift them in time.'],
+  ['frequency-response', 'Frequency response', 'Change a tone or mix three.'],
+  ['complex-exponentials', 'Complex rotation', 'Rotate a helix. Reveal signed frequencies.'],
+  ['fourier-synthesis', 'Fourier synthesis', 'Build a wave from harmonics.'],
+  ['laplace', 'Laplace', 'Move the slice. Find where it converges.'],
+  ['transform-explorer', 'Transform explorer', 'Explore a signal and its transform.'],
+  ['calculator', 'LTI calculator', 'Put a signal through a circuit.'],
 ] as const;
 
 function themeControl(): string {

@@ -35,14 +35,19 @@ const parameter = element<HTMLInputElement>(contrast, '#contrast-parameter');
 const parameterLabel = element<HTMLElement>(contrast, 'label:has(#contrast-parameter) .field-title');
 const parameterValue = element<HTMLOutputElement>(contrast, '#contrast-parameter-value');
 const note = element<HTMLElement>(contrast, '#contrast-note');
-const a = mountPlot(element(contrast, '#contrast-a'), 'Result when the input change precedes the operator');
-const b = mountPlot(element(contrast, '#contrast-b'), 'Result when the same change follows the operator');
+const a = mountPlot(element(contrast, '#contrast-a'), 'Output with the change first');
+const b = mountPlot(element(contrast, '#contrast-b'), 'Output with the system first');
 const pulse = (t: number) => Math.max(0, 1 - Math.abs(t - 0.0045) / 0.0027);
 const clock = (t: number) => Math.cos(2 * Math.PI * 210 * t);
 function drawContrast() {
   const multiplyByClock = type.value === 'clock';
-  const label = multiplyByClock ? 'Input delay ' : 'Input scale ';
-  if (parameterLabel.firstChild?.textContent !== label) parameterLabel.firstChild!.textContent = label;
+  const label = multiplyByClock ? 'Input delay' : 'Input scale';
+  parameterLabel.firstChild!.textContent = label;
+  parameter.setAttribute('aria-label', label);
+  for (const item of contrast.querySelectorAll('[data-change]')) item.textContent = multiplyByClock ? 'Delay' : 'Scale by A';
+  for (const item of contrast.querySelectorAll('[data-system-name]')) item.textContent = multiplyByClock ? 'Multiply by clock' : 'Square';
+  for (const item of contrast.querySelectorAll('[data-clock-glyph]')) item.toggleAttribute('hidden', !multiplyByClock);
+  for (const item of contrast.querySelectorAll('[data-square-glyph]')) item.toggleAttribute('hidden', multiplyByClock);
   const value = parameter.valueAsNumber;
   parameterValue.value = displayNumber(value) + (multiplyByClock ? ' ms' : '×');
   const d = value / 1_000;
@@ -52,8 +57,8 @@ function drawContrast() {
   a.update({ ...range, traces: [{ evaluate: traceA, className: 'plot-blue' }] });
   b.update({ ...range, traces: [{ evaluate: traceB, className: 'plot-orange' }] });
   note.textContent = multiplyByClock
-    ? 'The fixed clock keeps its own timing. Multiplication by it is linear in the input but generally changes when you move the input in time.'
-    : 'Scaling by A before squaring multiplies the output by A². Scaling by A after squaring multiplies it by A.';
+    ? 'Delay the input. Watch the clock stay fixed.'
+    : 'Compare the output scaled by A² with the one scaled by A.';
 }
 type.addEventListener('change', () => {
   parameter.value = type.value === 'clock' ? '0.9' : '1.5';

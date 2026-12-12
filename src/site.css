@@ -132,8 +132,8 @@ h1 {
 }
 
 .demo {
-  --pair-gap: clamp(1.85rem, 5.8vw, 4.6rem);
-  --trace-height: clamp(6.5rem, 12.75svh, 9.75rem);
+  --pair-gap: clamp(7.6rem, 14.5vw, 10.3rem);
+  --trace-height: clamp(8.75rem, 16.4svh, 12.5rem);
   width: min(100% - 3rem, 60rem);
   padding: clamp(0.85rem, 2vw, 1.35rem) clamp(1rem, 3vw, 1.85rem);
   margin: 0 auto;
@@ -157,21 +157,10 @@ h1 {
   color: var(--muted);
   font-weight: 600;
 }
-.column-headings .system-label { text-align: center; }
 .experiment + .experiment { margin-top: 0.55rem; }
 .row-heading { margin: 0; font-size: 0.89rem; font-weight: 650; }
-.signal-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  align-self: end;
-  gap: 0.05rem 0.5rem;
-  padding-block: 0.13rem 0.28rem;
-  font-size: 0.85rem;
-}
-.signal-label .katex { font-size: 1em; }
-.signal-label:nth-child(3) { grid-column: 3; grid-row: 1; }
-.flow { grid-column: 2; grid-row: 2; text-align: center; color: var(--muted); }
+.signal-label { grid-column: 1; grid-row: 1; padding-block: 0.16rem 0.33rem; }
+.pair > .system-link { grid-column: 2; grid-row: 2; }
 .plot {
   height: var(--trace-height);
   overflow: clip;
@@ -334,15 +323,13 @@ h1 {
   .reading-width, .demo { width: calc(100% - 1.5rem); }
   .lesson { padding-top: 1.4rem; }
   .lesson-intro { margin-bottom: 1.15rem; }
-  .demo { --trace-height: clamp(5.75rem, 13svh, 8rem); --pair-gap: 2.05rem; padding: 0.72rem; }
-  .column-headings .system-label { visibility: hidden; }
-  .signal-label { font-size: 0.76rem; }
+  .demo { --trace-height: clamp(7.65rem, 16.3svh, 10rem); --pair-gap: 5.15rem; padding: 0.72rem; }
   .weights { padding-inline: 0.47rem; }
   .weight-term { display: none; }
   .weight-label { flex-wrap: wrap; column-gap: 0.25rem; }
 }
 @media (max-width: 23rem) {
-  .demo { --pair-gap: 1.55rem; }
+  .demo { --pair-gap: 4.6rem; }
   .weight-label { font-size: 0.75rem; }
   .reset { padding-inline: 0.4rem; }
 }

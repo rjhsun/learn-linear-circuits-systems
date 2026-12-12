@@ -28,8 +28,8 @@ function draw() {
   plane.update(step.laplace!.roc, value);
   spectrum.set(signalSpectrum(step, 'laplace', value, 11), 11);
   element(root, '#slice-status').textContent = value > 0
-    ? 'This slice is inside the ROC. Its complex density is 1/(σ + jω). The spectrum is scaled to fit the selected slice.'
-    : value === 0 ? 'The imaginary axis is on the boundary. The step has no ordinary Fourier integral there.'
-      : 'The weighted step grows. This slice is outside the ROC.' + (Math.exp(-value * 2.4) > 2.5 ? ' The growing trace leaves the plot.' : '');
+    ? 'Keep the slice inside the ROC. The spectrum fits each slice.'
+    : value === 0 ? 'At σ = 0, the step has no ordinary Fourier integral.'
+      : 'Watch the step grow outside the ROC.' + (Math.exp(-value * 2.4) > 2.5 ? ' The growing trace leaves the plot.' : '');
 }
 controls(root, draw);

@@ -141,18 +141,18 @@ export function systemOutput(input: Signal, system: System, lo: number, hi: numb
       value: (t) => input.atoms.reduce((sum, atom) => sum + atom.weight * system.regular(t - atom.t), 0),
       breaks: input.atoms.map((atom) => atom.t),
       atoms: input.atoms.flatMap((a) => system.atoms.map((b) => ({ t: a.t + b.t, weight: a.weight * b.weight }))),
-      note: 'Impulse input reveals the system’s impulse response. Arrows represent impulse weights.',
+      note: 'Read the impulse weights at the arrows.',
     };
   }
   if (system.key === 'delay') {
     const delay = system.settings.delay;
     return { value: (t) => input.at(t - delay).re, breaks: inputBreaks.map((t) => t + delay), atoms: [],
-      note: 'The entire waveform is delayed. Its Fourier magnitudes are unchanged.' };
+      note: 'Compare the shifted waveform with the input.' };
   }
   if (input.periodic?.wave === 'square' && (system.key === 'rcLow' || system.key === 'rcHigh')) {
     const low = (t: number) => squareRcLow(t, input.periodic!.omega, system.settings.omega);
     return { value: (t) => system.key === 'rcLow' ? low(t) : input.at(t).re - low(t),
-      breaks: inputBreaks, atoms: [], note: 'Exact periodic steady state. The capacitor response is continuous across each input edge.' };
+      breaks: inputBreaks, atoms: [], note: 'Exact periodic steady state.' };
   }
   if (input.periodic || input.terms) {
     const cycles = input.periodic ? input.periodic.omega * (hi - lo) / tau : 1;
@@ -163,14 +163,14 @@ export function systemOutput(input: Signal, system: System, lo: number, hi: numb
     }));
     return { value: (t) => synthesise(terms, t).re, breaks: [], atoms: [],
       samples: input.periodic ? Math.max(250, Math.ceil(8 * order * cycles)) : undefined,
-      note: input.periodic ? 'Steady-state approximation using harmonics through |n| = ' + order + '.'
-        : 'Exact steady state, using the response at each signed line.' };
+      note: input.periodic ? 'Approximate steady state through |n| = ' + order + '.'
+        : 'Exact sinusoidal steady state.' };
   }
   if (input.stepEvents) {
     return { value: (t) => input.stepEvents!.reduce((sum, event) => sum + event.weight * system.step(t - event.t), 0),
-      breaks: inputBreaks, atoms: [], note: 'Exact zero-state response to the input transitions.' };
+      breaks: inputBreaks, atoms: [], note: 'Exact zero-state response.' };
   }
   if (input.finiteStart === undefined) throw new RangeError('This input has no supported time-domain response path.');
   return { value: (t) => causalConvolution(input, system, t)!.value, breaks: inputBreaks, atoms: [],
-    note: 'Zero-state response by bounded numerical quadrature of the causal convolution.' };
+    note: 'Zero-state response by numerical convolution.' };
 }

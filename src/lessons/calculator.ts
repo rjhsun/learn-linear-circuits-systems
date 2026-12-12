@@ -23,7 +23,6 @@ const q = element<HTMLInputElement>(root, '#system-q');
 const delay = element<HTMLInputElement>(root, '#system-delay');
 const mode = element<HTMLSelectElement>(root, '#calc-mode');
 const sigma = element<HTMLInputElement>(root, '#calc-sigma');
-const units = element<HTMLSelectElement>(root, '#calc-units');
 const role = element<HTMLSelectElement>(root, '#calc-spectrum-role');
 const convolutionTime = element<HTMLInputElement>(root, '#convolution-time');
 const highlightTone = element<HTMLInputElement>(root, '#calc-highlight-tone');
@@ -125,7 +124,6 @@ function restore() {
     if (Number.isFinite(value) && value >= Number(field.min) && value <= Number(field.max)) field.value = String(value);
   }
   if (query.get('view') === 'laplace') mode.value = 'laplace';
-  if (query.get('units') === 'hz') units.value = 'hz';
   currentFrequency = inputOmega.valueAsNumber;
   markCustom();
 }
@@ -136,7 +134,6 @@ function share() {
   url.searchParams.set('input', inputChoice.value);
   url.searchParams.set('system', systemKey);
   url.searchParams.set('view', mode.value);
-  url.searchParams.set('units', units.value);
   for (const [name, field] of Object.entries(shareFields)) url.searchParams.set(name, field.value);
   const box = element<HTMLInputElement>(root, '#calc-share-url');
   const button = element<HTMLButtonElement>(root, '#calc-share');
@@ -221,7 +218,7 @@ function updateProbe() {
   // Retain the input scale for attenuation and expand equally for both vectors when needed.
   const standard = spectrumX.kind === 'lines' ? Math.PI : 1;
   drawVectorPair(vect, source, result, Math.max(standard, sourceMagnitude, targetMagnitude));
-  const location = frequencyText(currentFrequency, units.value === 'hz');
+  const location = frequencyText(currentFrequency);
   const phi = h ? phase(h) : null;
   element(root, '#calc-vector-values').textContent = source && result && h
     ? location + ' · X ' + complexText(source) + ' · Y ' + complexText(result) + ' · |H| '
@@ -244,10 +241,10 @@ function updateSpectrum() {
     ? { kind: 'density', at: (omega) => system.transfer({ re: currentSlice, im: omega }) }
     : { kind: 'unavailable', reason: 'This slice falls outside the causal ROC of the system.' };
   const selected = role.value === 'input' ? spectrumX : role.value === 'output' ? spectrumY : spectrumH;
-  element(root, '#calc-slice-note').textContent = laplace ? 'All frequency views use σ = ' + displayNumber(currentSlice)
-    + ' s⁻¹. Time signals keep their physical definitions. ' + (spectrumY.kind === 'unavailable' ? spectrumY.reason : '')
-    : 'The Fourier view uses σ = 0. Signed arrows are weights W = 2πC. For a continuous spectrum, X and Y are density values.';
-  panel.set(selected, omegaLimit, units.value === 'hz', currentFrequency);
+  const sliceNote = element<HTMLElement>(root, '#calc-slice-note');
+  sliceNote.textContent = laplace ? 'Use the same slice for X, H, and Y.' : '';
+  sliceNote.hidden = !laplace;
+  panel.set(selected, omegaLimit, currentFrequency);
 }
 
 function auxiliary() {
@@ -361,7 +358,7 @@ preset.addEventListener('change', () => { applyPreset(preset.value); recompute()
 for (const field of [inputChoice, inputOmega, inputWidth, systemOmega, q, delay]) {
   field.addEventListener('input', () => { markCustom(); recompute(); });
 }
-for (const field of [mode, sigma, units, role]) field.addEventListener('input', updateSpectrum);
+for (const field of [mode, sigma, role]) field.addEventListener('input', updateSpectrum);
 highlightTone.addEventListener('change', drawTime);
 responseDetails.addEventListener('toggle', auxiliary);
 convolutionDetails.addEventListener('toggle', drawConvolution);

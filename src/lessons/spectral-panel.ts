@@ -8,8 +8,7 @@ import { mountOrthographicStage } from '../visualization/orthographic-stage';
 import type { StageFrame } from '../visualization/orthographic-stage';
 import { displayNumber, element } from './dom';
 
-export const frequencyText = (omega: number, hertz: boolean) =>
-  displayNumber(hertz ? omega / tau : omega) + (hertz ? ' Hz' : ' rad/s');
+export const frequencyText = (omega: number) => displayNumber(omega) + ' rad/s';
 
 export function complexText(z: Complex): string {
   return displayNumber(z.re) + (z.im < -1e-10 ? ' − j' : ' + j') + displayNumber(Math.abs(z.im));
@@ -57,7 +56,6 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
   let lastFrame: StageFrame | null = null;
   let samples: ReturnType<typeof sampleDensity> = [];
   let omega = 0;
-  let hertz = false;
   let lineLabel = '';
 
   const stage = mountOrthographicStage(svg, cameraControls, {
@@ -91,7 +89,7 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
       range.value = String(omega);
       value = spectrum.valueAt(omega);
     }
-    const displayed = frequencyText(omega, hertz);
+    const displayed = frequencyText(omega);
     const type = spectrum.kind === 'lines' ? 'Weight W' : 'Spectral density';
     readout.textContent = displayed + ' · ' + (value ? type : 'Value unavailable');
     if (value) {
@@ -103,8 +101,7 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
     stage.invalidate();
   }
 
-  function set(data: SpectrumData, limit: number, useHz = false, request = omega) {
-    hertz = useHz;
+  function set(data: SpectrumData, limit: number, request = omega) {
     if (data.kind === 'unavailable' || (data.kind === 'lines' && !data.terms.length)) {
       spectrum = null;
       body.hidden = true;
@@ -120,14 +117,14 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
       const lines = data.terms.map((item) => ({
         omega: item.omega,
         value: scale(item.coefficient, tau),
-        label: data.terms.length > 8 ? '' : displayNumber(item.omega / (hertz ? tau : 1)),
+        label: data.terms.length > 8 ? '' : displayNumber(item.omega),
       }));
-      const choices = data.terms.map((item) => item.omega).join(',') + hertz;
+      const choices = data.terms.map((item) => item.omega).join(',');
       if (lineLabel !== choices) {
         const options = lines.map((item) => {
           const option = document.createElement('option');
           option.value = String(item.omega);
-          option.textContent = frequencyText(item.omega, hertz);
+          option.textContent = frequencyText(item.omega);
           return option;
         });
         select.replaceChildren(...options);

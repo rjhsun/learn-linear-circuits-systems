@@ -32,26 +32,73 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   expect(failures).toEqual([]);
 });
 
-test('time invariance, counterexamples, and per-frequency phase and gain controls', async ({ page }) => {
+test('system blocks explain the signal paths and the counterexamples', async ({ page }) => {
   await page.goto(lesson('lti-fundamentals'));
+  const superposition = page.locator('.demo');
+  await expect(superposition.getByText('Linear system', { exact: true })).toHaveCount(3);
+  const plotHeight = await superposition.locator('.plot').first().evaluate((node) => node.clientHeight);
+  expect(plotHeight).toBeGreaterThanOrEqual(120);
+
   const shifted = page.locator('#shift-out .series.plot-orange');
   await expect(shifted).toHaveAttribute('d', /^M/);
   const first = await shifted.getAttribute('d');
   await setRange(page.locator('#shift-delay'), '2.2');
   await expect(shifted).not.toHaveAttribute('d', first!);
-  await page.getByText('Explore the counterexamples').click();
-  await page.locator('#contrast-case').selectOption('square');
-  await expect(page.locator('#contrast-note')).toContainText('A²');
 
+  await page.getByText('Compare two paths', { exact: true }).click();
+  const changeFirst = page.locator('#contrasts .counter-path').first();
+  const systemFirst = page.locator('#contrasts .counter-path').last();
+  await expect(changeFirst.locator('[data-system-name]')).toHaveText('Multiply by clock');
+  await expect(systemFirst.locator('[data-clock-glyph]')).toBeVisible();
+  await page.locator('#contrast-case').selectOption('square');
+  await expect(changeFirst.locator('.pipeline-block').first()).toHaveText('Scale by A');
+  await expect(systemFirst.locator('[data-system-name]')).toHaveText('Square');
+  await expect(systemFirst.locator('[data-square-glyph]')).toBeVisible();
+  await expect(page.locator('#contrast-note')).toContainText('A²');
+});
+
+test('one tone exposes live settings and three tone levels act independently', async ({ page }) => {
   await page.goto(lesson('frequency-response'));
-  await setRange(page.locator('#tone-gain'), '0');
-  await expect(page.locator('#tone-status')).toContainText('no phase');
-  await page.getByRole('button', { name: 'Phase-only example' }).click();
-  await expect(page.locator('#mix-status')).toContainText('component magnitudes match');
-  await page.locator('#tone-component').selectOption('2');
-  await expect(page.locator('#mix-phase')).toHaveValue('85');
-  await setRange(page.locator('#mix-gain'), '0');
-  await expect(page.locator('#mix-status')).toContainText('absent');
+  const system = page.locator('#one-tone .system-box');
+  const gain = system.getByRole('slider', { name: 'Gain', exact: true });
+  const phase = system.getByRole('slider', { name: 'Phase shift', exact: true });
+  const out = page.locator('#tone-output .series.plot-orange');
+  await expect(out).toHaveAttribute('d', /^M/);
+  const original = await out.getAttribute('d');
+  await setRange(phase, '90');
+  await expect(system.locator('#tone-phase-value')).toHaveText('90°');
+  await expect(out).not.toHaveAttribute('d', original!);
+  await setRange(gain, '0');
+  await expect(system.locator('#tone-gain-value')).toHaveText('0');
+  await expect(page.locator('#tone-status')).toContainText('Phase is undefined');
+  await expect(page.getByText('The period is 10 µs.', { exact: false })).toHaveCount(0);
+
+  const mix = page.locator('#three-tones');
+  await expect(mix.getByRole('slider')).toHaveCount(3);
+  await expect(mix.getByRole('combobox')).toHaveCount(0);
+  await expect(mix.getByRole('img')).toHaveCount(8);
+
+  const toneTwo = mix.locator('#mix-output-2 .series.plot-orange');
+  const toneThree = mix.locator('#mix-output-3 .series.plot-violet');
+  const sum = mix.locator('#mix-output .series.plot-neutral');
+  await expect(toneTwo).toHaveAttribute('d', /^M/);
+  await expect(toneThree).toHaveAttribute('d', /^M/);
+  await expect(sum).toHaveAttribute('d', /^M/);
+  const second = await toneTwo.getAttribute('d');
+  const third = await toneThree.getAttribute('d');
+  const summed = await sum.getAttribute('d');
+  const amplitude = mix.getByRole('slider', { name: 'Tone 2 input amplitude' });
+  await setRange(amplitude, '0');
+  await expect(toneTwo).not.toHaveAttribute('d', second!);
+  await expect(toneThree).toHaveAttribute('d', third!);
+  await expect(sum).not.toHaveAttribute('d', summed!);
+  await mix.getByRole('button', { name: 'Reset' }).click();
+  await expect(amplitude).toHaveValue('0.72');
+  await expect(sum).toHaveAttribute('d', summed!);
+  const phaseButton = mix.getByRole('button', { name: 'Phase only' });
+  await phaseButton.click();
+  await expect(phaseButton).toHaveAttribute('aria-pressed', 'true');
+  await expect(sum).not.toHaveAttribute('d', summed!);
 });
 
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
@@ -76,7 +123,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await page.getByText('Show scaled envelope').click();
   await expect(page.locator('#train-note')).toContainText('raw series coefficients');
   await page.locator('#band-example').selectOption('burst');
-  await expect(page.locator('#band-note')).toContainText('11 rad/s');
+  await expect(page.locator('#band-note')).toContainText('lobes narrow');
   await page.getByText('Show all-time limit').click();
   await expect(page.locator('#band-note')).toContainText('two weighted impulses');
 

@@ -91,6 +91,6 @@ spectrum.addEventListener('spectral-selection', (event) => {
     evaluate: (t) => (value.re * Math.cos(omega * t) - value.im * Math.sin(omega * t)) / tau }] });
   imaginaryPlot.update({ ...window, traces: [{ className: 'plot-orange',
     evaluate: (t) => (value.re * Math.sin(omega * t) + value.im * Math.cos(omega * t)) / tau }] });
-  element(document, '#component-note').textContent = 'Selected component ' + name + '. These are its two time-domain projections.';
+  element(document, '#component-note').textContent = 'Selected line ' + name;
 });
 mountSpectrum(spectrum);

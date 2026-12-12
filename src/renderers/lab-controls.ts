@@ -70,7 +70,7 @@ export function mountSpectrum(root: HTMLElement) {
         const collapsed = Math.hypot(across.x - other.x, across.y - other.y) < 26;
         const edge = Math.hypot(tip.x - start.x, tip.y - start.y) < 7;
         setStateNote(edge ? 'This nonzero vector is viewed edge-on.'
-          : collapsed ? 'Frequencies overlap in this view. Select one by its signed label.' : '');
+          : collapsed ? 'Select by signed label when arrows overlap.' : '');
       } else {
         setStateNote('');
       }
@@ -121,8 +121,8 @@ export function mountSpectrum(root: HTMLElement) {
     pulse.hidden = !density;
     lines.hidden = density;
     meaning.textContent = density
-      ? 'The shaded surface connects the continuous density X(jω) to the frequency axis.'
-      : 'Arrows show complex Fourier impulse weights W = 2πC. Blue marks +ω; orange marks −ω.';
+      ? 'Trace the density curve and its shaded surface.'
+      : 'Impulse weights W = 2πC · Blue +ω · Orange −ω';
     lines.replaceChildren();
     lineButtons = [];
     if (spectrum.kind === 'lines') {
@@ -243,9 +243,9 @@ export function mountHelix(root: HTMLElement) {
     for (const item of legend.querySelectorAll<HTMLElement>('[data-part]')) {
       item.hidden = item.dataset.part === 'sum' ? !pair : !pair && item.dataset.part !== (mode === 'negative' ? 'negative' : 'positive');
     }
-    hint.textContent = pair ? 'The two rotating components add to the real sum trace.'
-      : mode === 'laplace' ? 'The same amplitude scale is used throughout the growth-rate range.'
-      : 'The real projection stays the same when the sign of rotation reverses.';
+    hint.textContent = pair ? 'Compare both helices with the real sum.'
+      : mode === 'laplace' ? 'Change the growth rate on a shared scale.'
+      : 'Reverse rotation. Compare the real view.';
     rateText.value = format(rate.valueAsNumber * Math.PI) + ' rad/s';
     sigmaText.value = format(damping.valueAsNumber) + ' s⁻¹';
     stage.invalidate();

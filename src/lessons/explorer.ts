@@ -9,7 +9,6 @@ import { mountSpectralPanel } from './spectral-panel';
 
 const root = element<HTMLElement>(document, '#explorer');
 const signalChoice = element<HTMLSelectElement>(root, '#explorer-signal');
-const units = element<HTMLSelectElement>(root, '#explorer-units');
 const mode = element<HTMLSelectElement>(root, '#explorer-mode');
 const omega = element<HTMLInputElement>(root, '#explorer-omega');
 const width = element<HTMLInputElement>(root, '#explorer-width');
@@ -56,7 +55,6 @@ function render() {
   const data = signalSpectrum(current, laplace ? 'laplace' : 'fourier', slice, maxOmega);
   const timeDomain = { x: [-2.4, 3.8] as const, y: key === 'ramp' ? [-0.45, 5] as const
     : key === 'mixture' ? [-2, 2] as const : [-1.23, 1.23] as const, xLabel: 't (s)' };
-  const hz = units.value === 'hz';
   for (const [field, visible, unit] of [
     [omega, usesFrequency.includes(key), ' rad/s'], [width, usesWidth.includes(key), ' s'],
     [rate, usesRate.includes(key), ' s⁻¹'], [shift, usesShift.includes(key), ' s'],
@@ -73,26 +71,29 @@ function render() {
     : [original];
   time.update({ ...timeDomain, traces, stemsAreImpulses: true,
     stems: current.atoms.map((atom) => ({ x: atom.t, y: atom.weight })) });
-  element(root, '#explorer-meaning').textContent = current.explanation + (key === 'complex' ? ' Blue shows real part. Orange shows imaginary part.' : '');
+  element(root, '#explorer-meaning').textContent = current.explanation;
+  element<HTMLElement>(root, '#complex-time-key').hidden = key !== 'complex';
   const roc = current.laplace?.roc;
   const statement = !roc ? 'No ordinary bilateral ROC.' : !Number.isFinite(roc.lower) && !Number.isFinite(roc.upper)
     ? 'ROC: all finite σ.' : Number.isFinite(roc.upper)
       ? 'ROC: ' + displayNumber(roc.lower) + ' < σ < ' + displayNumber(roc.upper) + '.'
       : 'ROC: σ > ' + displayNumber(roc.lower) + '.';
   const expression = expressions[key] ?? (data.kind === 'lines' ? 'The stems show weighted impulses.' : '');
-  element(root, '#explorer-roc').textContent = expression + (expression ? '  ·  ' : '') + statement
-    + (laplace && data.kind !== 'unavailable' ? ' The plot is scaled to fit this vertical slice.' : '');
-  spectrum.set(data, maxOmega, hz);
+  element(root, '#explorer-formula').textContent = expression + (expression ? ' · ' : '') + statement
+    + (laplace && data.kind !== 'unavailable' ? ' The plot fits this slice.' : '');
+  const rocNote = element<HTMLElement>(root, '#explorer-roc');
+  rocNote.textContent = statement;
+  rocNote.hidden = !laplace || !roc;
+  spectrum.set(data, maxOmega);
   if (!optional.open) return;
 
   const limit = bandwidth.valueAsNumber;
   const frequencyWindow = Math.max(maxOmega, limit + 1);
-  const axisScale = hz ? tau : 1;
-  const x = [-frequencyWindow / axisScale, frequencyWindow / axisScale] as const;
+  const x = [-frequencyWindow, frequencyWindow] as const;
   const status = element<HTMLElement>(root, '#reconstruction-state');
   if (data.kind === 'unavailable') {
     status.textContent = 'Reconstruction needs an available transform. ' + data.reason;
-    bandPlot.update({ x, y: [0, 1], xLabel: hz ? 'f (Hz)' : 'ω (rad/s)' });
+    bandPlot.update({ x, y: [0, 1], xLabel: 'ω (rad/s)' });
     reconstruction.update({ ...timeDomain, traces: [{ ...original, className: 'plot-reference' }] });
     return;
   }
@@ -103,13 +104,13 @@ function render() {
       return value ? magnitude(value) : 0;
     }));
   bandPlot.update({
-    x, y: [0, magnitudeLimit * 1.1], xLabel: hz ? 'f (Hz)' : 'ω (rad/s)', band: [-limit / axisScale, limit / axisScale],
+    x, y: [0, magnitudeLimit * 1.1], xLabel: 'ω (rad/s)', band: [-limit, limit],
     ...(data.kind === 'lines'
       ? { stemsAreImpulses: true, stems: data.terms.map((part) => ({
-        x: part.omega / axisScale, y: tau * magnitude(part.coefficient),
+        x: part.omega, y: tau * magnitude(part.coefficient),
       })) }
-      : { traces: [{ className: 'plot-orange', breaks: data.breaks?.map((v) => v / axisScale),
-        evaluate: (frequency: number) => { const value = data.at(frequency * axisScale); return value ? magnitude(value) : null; } }] }),
+      : { traces: [{ className: 'plot-orange', breaks: data.breaks,
+        evaluate: (frequency: number) => { const value = data.at(frequency); return value ? magnitude(value) : null; } }] }),
   });
   const terms = data.kind === 'lines' ? data.terms.filter((part) => Math.abs(part.omega) <= limit) : [];
   const inverse = (t: number) => {
@@ -129,7 +130,7 @@ function render() {
       + (laplace ? ' Inversion uses the selected vertical line.' : '');
 }
 
-for (const control of [signalChoice, mode, units, omega, width, rate, shift, sigma, bandwidth]) {
+for (const control of [signalChoice, mode, omega, width, rate, shift, sigma, bandwidth]) {
   control.addEventListener('input', render);
 }
 optional.addEventListener('toggle', render);
