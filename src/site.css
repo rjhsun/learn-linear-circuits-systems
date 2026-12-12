@@ -9,8 +9,10 @@
   --stroke: light-dark(#d6dbd1, #414c46);
   --grid: light-dark(#e4e7e0, #333d38);
   --axis: light-dark(#aab6ad, #78877d);
-  --trace-a: light-dark(#1b657f, #82ccdf);
-  --trace-b: light-dark(#a34427, #f3a283);
+  --trace-a: light-dark(#0066ff, #53a6ff);
+  --trace-b: light-dark(#e65000, #ff9848);
+  --trace-label-a: light-dark(#0755ce, var(--trace-a));
+  --trace-label-b: light-dark(#bf3700, var(--trace-b));
   --plot-bg: light-dark(#fdfcf8, #1d2221);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.55;
@@ -194,8 +196,14 @@ h1 {
 }
 .trace.reference { stroke: var(--axis); stroke-width: 1.25px; opacity: 0.62; }
 .trace.total { stroke-width: 2.65px; }
-.first { --trace-color: var(--trace-a); }
-.second { --trace-color: var(--trace-b); }
+.first {
+  --trace-color: var(--trace-a);
+  --trace-label-color: var(--trace-label-a);
+}
+.second {
+  --trace-color: var(--trace-b);
+  --trace-label-color: var(--trace-label-b);
+}
 .trace.weighted { stroke-width: 1.55px; stroke-dasharray: 7 4; opacity: 0.93; }
 .trace.second.weighted { stroke-dasharray: 2 4; stroke-linecap: round; }
 .time-axes { font-size: 0.73rem; color: var(--muted); }
@@ -221,9 +229,9 @@ h1 {
   font-size: 0.83rem;
   font-weight: 620;
 }
-.weight-label i { margin-inline-start: 0.12rem; color: var(--trace-color); }
+.weight-label i { margin-inline-start: 0.12rem; color: var(--trace-label-color); }
 .weight-label output {
-  color: var(--trace-color);
+  color: var(--trace-label-color);
   font-size: 0.77rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
