@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See how a linear system responds when you add and scale two pulses.">
+  <title>Superposition · Learn Linear Circuits &amp; Systems</title>
+  <link rel="stylesheet" href="/src/site.css">
+  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/superposition.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="none" stroke="currentColor" />
+          <path d="M4.5 16h4l2-6 3.4 10 3.2-12 2.4 8h4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+        <span>Learn Linear Circuits <span class="brand-tail">&amp; Systems</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Chapters"><a href="../../">Overview</a><a href="./" aria-current="page">LTI fundamentals</a></nav>
+      <label class="theme-control">
+        <span class="screen-reader">Color theme</span>
+        <select data-appearance>
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Chapters"><a href="../../">Overview</a><a href="./" aria-current="page">LTI fundamentals</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="lesson">
+    <header class="lesson-intro reading-width">
+      <p class="chapter-label">LTI fundamentals</p>
+      <h1>Superposition</h1>
+      <p class="lede">Mix two pulses and pass them through the same filter. The output is the same mix of the two individual responses.</p>
+    </header>
+
+    <figure class="demo" aria-labelledby="figure-title">
+      <div class="figure-header">
+        <h2 id="figure-title">The same filter, three inputs</h2>
+      </div>
+      <noscript>
+        <style>.experiment-grid { display: none }</style>
+        <p class="no-script">Enable JavaScript to change the pulse weights and see the six traces. The explanation below describes the relationship.</p>
+      </noscript>
+      <div class="experiment-grid">
+        <div class="column-headings pair">
+          <span>Input</span>
+          <span class="system-label">Filter</span>
+          <span>Output</span>
+        </div>
+        <div class="experiment">
+          <h3 class="row-heading">First pulse</h3>
+          <div class="pair">
+            <div class="signal-label"><span data-tex="x_1(t)">x₁(t)</span></div>
+            <span class="flow" aria-hidden="true">→</span>
+            <div class="signal-label"><span data-tex="y_1(t)">y₁(t)</span></div>
+          <div class="plot" id="first-input" role="img" aria-label="First input. A rectangular pulse rises abruptly, stays level, then returns to zero.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace first" data-trace="main" />
+            </svg>
+          </div>
+          <div class="plot" id="first-output" role="img" aria-label="First output. A rounded rise and a decaying tail from the rectangular pulse.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace reference" data-trace="reference" />
+              <path class="trace first" data-trace="main" />
+            </svg>
+          </div>
+          </div>
+        </div>
+        <div class="experiment">
+          <h3 class="row-heading">Second pulse</h3>
+          <div class="pair">
+            <div class="signal-label"><span data-tex="x_2(t)">x₂(t)</span></div>
+            <span class="flow" aria-hidden="true">→</span>
+            <div class="signal-label"><span data-tex="y_2(t)">y₂(t)</span></div>
+          <div class="plot" id="second-input" role="img" aria-label="Second input. A later trapezoidal pulse slopes up and back down.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace second" data-trace="main" />
+            </svg>
+          </div>
+          <div class="plot" id="second-output" role="img" aria-label="Second output. The trapezoid response starts later and decays after the input ends.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace reference" data-trace="reference" />
+              <path class="trace second" data-trace="main" />
+            </svg>
+          </div>
+          </div>
+        </div>
+        <fieldset class="weights">
+          <legend class="screen-reader">Weights for the combined input</legend>
+          <div class="weight-control first">
+            <div class="weight-label">
+              <label for="weight-a">First<span class="weight-term"> pulse</span> <i>A</i></label>
+              <output id="weight-a-value" for="weight-a" aria-live="off">+1</output>
+            </div>
+            <input type="range" id="weight-a" aria-label="First pulse A" min="-1" max="1" value="1" step="0.05">
+          </div>
+          <div class="weight-control second">
+            <div class="weight-label">
+              <label for="weight-b">Second<span class="weight-term"> pulse</span> <i>B</i></label>
+              <output id="weight-b-value" for="weight-b" aria-live="off">+0.65</output>
+            </div>
+            <input type="range" id="weight-b" aria-label="Second pulse B" min="-1" max="1" value="0.65" step="0.05">
+          </div>
+          <button class="reset" id="reset-weights" type="button">Reset</button>
+        </fieldset>
+        <div class="experiment">
+          <h3 class="row-heading">Weighted sum</h3>
+          <div class="pair">
+            <div class="signal-label"><span data-tex="Ax_1(t)+Bx_2(t)">Ax₁(t) + Bx₂(t)</span></div>
+            <span class="flow" aria-hidden="true">→</span>
+            <div class="signal-label"><span data-tex="\mathcal{T}\{Ax_1+Bx_2\}(t)">Output of Ax₁ + Bx₂</span></div>
+          <div class="plot" id="combined-input" role="img" aria-label="Combined input. The first and second pulses are added with weights A and B.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace total" data-trace="main" />
+            </svg>
+          </div>
+          <div class="plot" id="combined-output" role="img" aria-label="Combined output. A solid line shows the response to the combined input. Dashed lines show each weighted response.">
+            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
+              <path d="M0 50H400" class="zero-line" />
+              <path class="trace reference" data-trace="reference" />
+            <path class="trace first weighted" data-trace="first" />
+            <path class="trace second weighted" data-trace="second" />
+              <path class="trace total" data-trace="main" />
+            </svg>
+          </div>
+          </div>
+        </div>
+        <div class="pair time-axes" aria-hidden="true">
+          <span><span>0</span><i>t →</i></span>
+          <span><span>0</span><i>t →</i></span>
+        </div>
+        <ul class="trace-key" aria-label="Weighted output traces">
+          <li><span class="swatch first weighted"></span> <span data-tex="Ay_1">Ay₁</span></li>
+          <li><span class="swatch second weighted"></span> <span data-tex="By_2">By₂</span></li>
+          <li><span class="swatch total"></span> <span data-tex="Ay_1+By_2">Ay₁ + By₂</span></li>
+        </ul>
+      </div>
+      <figcaption>
+        All plots share time and amplitude scales. The faint line on each output repeats its input. In the last output, the solid line adds the two component responses.
+      </figcaption>
+      <p id="response-description" class="screen-reader" aria-live="polite"></p>
+    </figure>
+
+    <section class="reading-width lesson-explanation" aria-label="Interpreting the figure">
+      <p><strong>Opposite weights can cancel.</strong> At <i>A</i> = +1 and <i>B</i> = −1, the flat parts of the input pulses cancel where they overlap. The output still carries a fading response to the earlier input.</p>
+      <details class="math-details">
+        <summary>Mathematical details</summary>
+        <div class="math-body">
+          <p>A linear operator <span data-tex="\mathcal{T}">T</span> preserves weighted sums. If <span data-tex="y_1=\mathcal{T}\{x_1\}">y₁ = T(x₁)</span> and <span data-tex="y_2=\mathcal{T}\{x_2\}">y₂ = T(x₂)</span>, then</p>
+          <span data-tex="\mathcal{T}\{Ax_1+Bx_2\}= Ay_1+By_2" data-display>T(Ax₁ + Bx₂) = Ay₁ + By₂</span>
+          <p>The filter is a first-order RC low-pass at initial rest. The plots span 12 ms and the filter time constant is 0.8 ms. Its output obeys</p>
+          <span data-tex="\tau\,\frac{dy}{dt}+y=x,\qquad y(0)=0." data-display>τ dy/dt + y = x, with y(0) = 0.</span>
+          <p>Adding or scaling solutions also adds or scales their inputs in this equation. The solid trace is computed by sending the summed input through the filter. The dashed traces come from the two separate runs, scaled by <i>A</i> and <i>B</i>.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="reading-width footer"><a href="../../">Back to overview</a></footer>
+</body>
+</html>

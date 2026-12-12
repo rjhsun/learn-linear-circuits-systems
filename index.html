@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive engineering textbook about signals and linear systems.">
+  <title>Learn Linear Circuits &amp; Systems</title>
+  <link rel="stylesheet" href="/src/site.css">
+  <script type="module" src="/src/theme.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="27" height="27" rx="6" fill="none" stroke="currentColor" />
+          <path d="M4.5 16h4l2-6 3.4 10 3.2-12 2.4 8h4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+        <span>Learn Linear Circuits <span class="brand-tail">&amp; Systems</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Chapters"><a href="./">Overview</a><a href="./lessons/lti-fundamentals/">LTI fundamentals</a></nav>
+      <label class="theme-control">
+        <span class="screen-reader">Color theme</span>
+        <select data-appearance>
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Chapters"><a href="./">Overview</a><a href="./lessons/lti-fundamentals/">LTI fundamentals</a></nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="home reading-width">
+    <h1>Learn Linear Circuits &amp; Systems</h1>
+    <p class="lede">Explore how linear systems shape signals through interactive mathematical figures.</p>
+    <section class="contents" aria-labelledby="chapter-title">
+      <h2 id="chapter-title">LTI fundamentals</h2>
+      <a href="./lessons/lti-fundamentals/">
+        <span><strong>Superposition</strong><span>See what happens when two pulses pass through the same filter.</span></span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
