@@ -40,41 +40,65 @@
     </section>
     <section class="lesson-figure" id="three-tones" aria-labelledby="three-tones-title">
       <h2 id="three-tones-title">Three tones</h2>
-      <p class="figure-lead">Set each input level. Follow the tones into the sum.</p>
+      <p class="figure-lead">Adjust each tone. Watch the sums change.</p>
       <div class="mix-diagram">
         <div class="mix-column-labels signal-flow"><span>Input</span><span></span><span>Output</span></div>
           <div class="mix-row signal-flow tone-blue">
-            <label class="mix-level" for="mix-level-1">
-              <span>ω₀</span>
-              <input id="mix-level-1" data-input-level type="range" aria-label="Tone 1 input amplitude"
-                min="0" max="1" step="0.01" value="0.88">
-            </label>
+            <div class="mix-controls" role="group" aria-label="Tone 1 input controls">
+              <strong>ω₀</strong>
+              <label class="mix-field" for="mix-level-1">
+                <span>Amplitude</span>
+                <input id="mix-level-1" data-input-level type="range" aria-label="Tone 1 input amplitude"
+                  min="0" max="1" step="0.01" value="0.88">
+              </label>
+              <label class="mix-field" for="mix-phase-1">
+                <span>Phase <output id="mix-phase-1-value" for="mix-phase-1" aria-live="off">0°</output></span>
+                <input id="mix-phase-1" type="range" aria-label="Tone 1 input phase"
+                  min="-180" max="180" step="1" value="0">
+              </label>
+            </div>
             <div class="flow-input"><div id="mix-input-1"></div></div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI</strong></div><span class="connection" aria-hidden="true"></span></div>
             <div class="flow-output"><div id="mix-output-1"></div></div>
           </div>
           <div class="mix-row signal-flow tone-orange">
-            <label class="mix-level" for="mix-level-2">
-              <span>2ω₀</span>
-              <input id="mix-level-2" data-input-level type="range" aria-label="Tone 2 input amplitude"
-                min="0" max="1" step="0.01" value="0.72">
-            </label>
+            <div class="mix-controls" role="group" aria-label="Tone 2 input controls">
+              <strong>2ω₀</strong>
+              <label class="mix-field" for="mix-level-2">
+                <span>Amplitude</span>
+                <input id="mix-level-2" data-input-level type="range" aria-label="Tone 2 input amplitude"
+                  min="0" max="1" step="0.01" value="0.72">
+              </label>
+              <label class="mix-field" for="mix-phase-2">
+                <span>Phase <output id="mix-phase-2-value" for="mix-phase-2" aria-live="off">0°</output></span>
+                <input id="mix-phase-2" type="range" aria-label="Tone 2 input phase"
+                  min="-180" max="180" step="1" value="0">
+              </label>
+            </div>
             <div class="flow-input"><div id="mix-input-2"></div></div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI</strong></div><span class="connection" aria-hidden="true"></span></div>
             <div class="flow-output"><div id="mix-output-2"></div></div>
           </div>
           <div class="mix-row signal-flow tone-violet">
-            <label class="mix-level" for="mix-level-3">
-              <span>3ω₀</span>
-              <input id="mix-level-3" data-input-level type="range" aria-label="Tone 3 input amplitude"
-                min="0" max="1" step="0.01" value="0.58">
-            </label>
+            <div class="mix-controls" role="group" aria-label="Tone 3 input controls">
+              <strong>3ω₀</strong>
+              <label class="mix-field" for="mix-level-3">
+                <span>Amplitude</span>
+                <input id="mix-level-3" data-input-level type="range" aria-label="Tone 3 input amplitude"
+                  min="0" max="1" step="0.01" value="0.58">
+              </label>
+              <label class="mix-field" for="mix-phase-3">
+                <span>Phase <output id="mix-phase-3-value" for="mix-phase-3" aria-live="off">0°</output></span>
+                <input id="mix-phase-3" type="range" aria-label="Tone 3 input phase"
+                  min="-180" max="180" step="1" value="0">
+              </label>
+            </div>
             <div class="flow-input"><div id="mix-input-3"></div></div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI</strong></div><span class="connection" aria-hidden="true"></span></div>
             <div class="flow-output"><div id="mix-output-3"></div></div>
           </div>
         <div class="mix-row mix-sum signal-flow">
-          <h3 class="mix-level">Sum</h3>
+          <h3>Sum</h3>
           <div class="flow-input"><div id="mix-input"></div></div>
           <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI</strong></div><span class="connection" aria-hidden="true"></span></div>
           <div class="flow-output"><div id="mix-output"></div></div>

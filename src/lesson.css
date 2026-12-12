@@ -168,15 +168,19 @@
 .mix-diagram .signal-flow { --system-column: var(--mix-system-column); }
 .mix-column-labels { color: var(--muted); font-size: 0.79rem; font-weight: 650; margin-block: 0.3rem; }
 .mix-row + .mix-row { margin-top: 0.62rem; }
-.mix-row > .mix-level { grid-column: 1; grid-row: 1; }
+.mix-sum > h3 { grid-column: 1; grid-row: 1; }
 .mix-row > .flow-input, .mix-row > .system-link, .mix-row > .flow-output { grid-row: 2; }
 .mix-row .lesson-plot { height: clamp(6rem, 15svh, 9rem); }
 .mix-diagram .system-box strong { font-size: 0.77rem; padding-block: 0.44rem; }
-.mix-level {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.45rem;
-  font-size: 0.84rem; font-weight: 650;
+.mix-controls {
+  grid-column: 1 / -1; grid-row: 1;
+  display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); column-gap: clamp(0.55rem, 2vw, 1.1rem);
+  align-items: center; width: min(100%, 32rem); font-size: 0.84rem;
 }
-.mix-level input { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--tone-color); }
+.mix-field { display: grid; min-width: 0; }
+.mix-field > span { display: flex; justify-content: space-between; align-items: baseline; gap: 0.3rem; }
+.mix-field output { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mix-field input { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--tone-color); }
 .tone-blue { --tone-color: var(--trace-a); }
 .tone-orange { --tone-color: var(--trace-b); }
 .tone-violet { --tone-color: light-dark(#8125bc, #d29bff); }

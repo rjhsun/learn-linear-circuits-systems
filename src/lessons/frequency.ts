@@ -31,11 +31,13 @@ controls(one, () => {
 
 const mix = element<HTMLElement>(document, '#three-tones');
 const phaseOnly = element<HTMLButtonElement>(mix, '#phase-only');
-const levels = [...mix.querySelectorAll<HTMLInputElement>('[data-input-level]')];
-const tones = levels.map((level, index) => {
+const tones = [...mix.querySelectorAll<HTMLInputElement>('[data-input-level]')].map((level, index) => {
   const order = index + 1;
   return {
-    level, omega: tau * order, color: ['plot-blue', 'plot-orange', 'plot-violet'][index],
+    level,
+    inputPhase: element<HTMLInputElement>(mix, '#mix-phase-' + order),
+    phaseReadout: element<HTMLOutputElement>(mix, '#mix-phase-' + order + '-value'),
+    omega: tau * order, color: ['plot-blue', 'plot-orange', 'plot-violet'][index],
     input: mountPlot(element(mix, '#mix-input-' + order), 'Tone ' + order + ' input waveform'),
     output: mountPlot(element(mix, '#mix-output-' + order), 'Tone ' + order + ' output waveform'),
   };
@@ -49,13 +51,16 @@ const circuit = makeSystem('rcLow', { omega: cutoff, quality: 1, delay: 0 });
 let onlyPhase = false;
 
 function drawMix() {
-  const shapes = tones.map(({ level, omega, color, input, output }) => {
+  const shapes = tones.map(({ level, inputPhase, phaseReadout, omega, color, input, output }) => {
     const amplitude = level.valueAsNumber;
+    const degrees = inputPhase.valueAsNumber;
+    const radians = degrees * Math.PI / 180;
+    phaseReadout.value = displayNumber(degrees) + '°';
     const response = circuit.transfer({ re: 0, im: omega });
     const gain = onlyPhase ? 1 : magnitude(response);
     const angle = onlyPhase ? -2 * Math.atan(omega / cutoff) : phase(response)!;
-    const before = (t: number) => amplitude * Math.sin(omega * t);
-    const after = (t: number) => amplitude * gain * Math.sin(omega * t + angle);
+    const before = (t: number) => amplitude * Math.sin(omega * t + radians);
+    const after = (t: number) => amplitude * gain * Math.sin(omega * t + radians + angle);
     input.update({ ...time, traces: [{ evaluate: before, className: color }] });
     output.update({ ...time, traces: [
       { evaluate: before, className: 'plot-reference' },
@@ -78,7 +83,10 @@ phaseOnly.addEventListener('click', () => {
   drawMix();
 });
 element(mix, '#mix-reset').addEventListener('click', () => {
-  for (const level of levels) level.value = level.defaultValue;
+  for (const { level, inputPhase } of tones) {
+    level.value = level.defaultValue;
+    inputPhase.value = inputPhase.defaultValue;
+  }
   onlyPhase = false;
   phaseOnly.setAttribute('aria-pressed', 'false');
   drawMix();
