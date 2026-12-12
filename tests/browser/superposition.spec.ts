@@ -43,14 +43,15 @@ test('loads from the project path and keeps reference traces fixed when either w
   await expect(output).toHaveAttribute('d', initialOutput!);
   await expect(input).toHaveAttribute('d', initialInput!);
 
-  await page.getByText('Mathematical details', { exact: true }).click();
-  await expect(page.locator('.math-body .katex-display').first()).toBeVisible();
-  await expect(page.locator('.math-body .katex-mathml')).not.toHaveCount(0);
+  const explanation = page.getByRole('region', { name: 'Interpreting the figure' });
+  await explanation.getByText('Mathematical details', { exact: true }).click();
+  await expect(explanation.locator('.math-body .katex-display').first()).toBeVisible();
+  await expect(explanation.locator('.math-body .katex-mathml')).not.toHaveCount(0);
   expect(errors).toEqual([]);
   expect(unexpectedRequests).toEqual([]);
 });
 
-test('supports light, dark and system colors across reloads and local chapter links', async ({ page, isMobile }) => {
+test('supports light, dark and system colors across reloads and local chapter links', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto(lesson);
   const theme = page.getByRole('combobox', { name: 'Color theme' });
@@ -66,10 +67,9 @@ test('supports light, dark and system colors across reloads and local chapter li
   await theme.selectOption('dark');
   expect(await html.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(systemPage);
 
-  if (isMobile) await page.getByText('Menu', { exact: true }).click();
-  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Learn Linear Circuits and Systems overview', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(root + '$'));
-  await page.getByRole('link', { name: /^Superposition/ }).click();
+  await page.getByRole('link', { name: /^LTI fundamentals Superposition/ }).click();
   await expect(page).toHaveURL(new RegExp(lesson + '$'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

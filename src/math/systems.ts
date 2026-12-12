@@ -1,0 +1,176 @@
+import { add, divide, exp, multiply, real, scale, tau } from './complex';
+import type { Complex } from './complex';
+import { harmonicTerms, periodicBreaks, synthesise, unitStep } from './signals';
+import type { Signal } from './signals';
+import { entire, inRoc, integrate, rightOf } from './transforms';
+import type { Atom, Roc, SpectrumData } from './transforms';
+
+export const systemNames = {
+  rcLow: 'RC low-pass',
+  rcHigh: 'RC high-pass',
+  rlcLow: 'RLC low-pass',
+  rlcBand: 'RLC band-pass',
+  delay: 'Ideal delay',
+} as const;
+export type SystemKey = keyof typeof systemNames;
+
+export interface SystemSettings {
+  omega: number;
+  quality: number;
+  delay: number;
+}
+
+export interface System {
+  key: SystemKey;
+  settings: SystemSettings;
+  roc: Roc;
+  transfer: (s: Complex) => Complex;
+  regular: (t: number) => number;
+  atoms: readonly Atom[];
+  step: (t: number) => number;
+  formula: string;
+}
+
+export function secondOrderKernel(t: number, omega: number, q: number) {
+  if (t < 0) return { k: 0, derivative: 0 };
+  const a = omega / (2 * q);
+  const discriminant = omega ** 2 - a ** 2;
+  if (Math.abs(discriminant) <= omega ** 2 * 1e-12) {
+    const factor = Math.exp(-a * t);
+    return { k: t * factor, derivative: (1 - a * t) * factor };
+  }
+  if (discriminant > 0) {
+    const b = Math.sqrt(discriminant);
+    const factor = Math.exp(-a * t);
+    const k = factor * Math.sin(b * t) / b;
+    return { k, derivative: factor * Math.cos(b * t) - a * k };
+  }
+  const d = Math.sqrt(-discriminant);
+  const fast = -a - d;
+  const slow = -(omega ** 2) / (a + d);
+  const k = Math.exp(slow * t) * -Math.expm1((fast - slow) * t) / (slow - fast);
+  return { k, derivative: slow * k + Math.exp(fast * t) };
+}
+
+export function makeSystem(key: SystemKey, settings: SystemSettings): System {
+  const { omega, quality, delay } = settings;
+  if (key === 'delay') {
+    return { key, settings, roc: entire, regular: () => 0, atoms: [{ t: delay, weight: 1 }],
+      transfer: (s) => exp(scale(s, -delay)), step: (t) => unitStep(t - delay),
+      formula: 'H(s) = exp(−sτᵈ)' };
+  }
+  if (key === 'rcLow' || key === 'rcHigh') {
+    const low = key === 'rcLow';
+    return { key, settings, roc: rightOf(-omega),
+      transfer: (s) => divide(low ? real(omega) : s, add(s, real(omega))),
+      regular: (t) => t >= 0 ? (low ? 1 : -1) * omega * Math.exp(-omega * t) : 0,
+      atoms: low ? [] : [{ t: 0, weight: 1 }],
+      step: (t) => t < 0 ? 0 : low ? -Math.expm1(-omega * t) : Math.exp(-omega * t),
+      formula: low ? 'H(s) = ωc / (s + ωc)' : 'H(s) = s / (s + ωc)' };
+  }
+  const low = key === 'rlcLow';
+  const a = omega / (2 * quality);
+  const rightmost = a > omega ? -(omega ** 2) / (a + Math.sqrt(a ** 2 - omega ** 2)) : -a;
+  const kernel = (t: number) => secondOrderKernel(t, omega, quality);
+  return {
+    key, settings, roc: rightOf(rightmost), atoms: [],
+    transfer: (s) => divide(low ? real(omega ** 2) : scale(s, 2 * a),
+      add(add(multiply(s, s), scale(s, 2 * a)), real(omega ** 2))),
+    regular: (t) => low ? omega ** 2 * kernel(t).k : 2 * a * kernel(t).derivative,
+    step(t) {
+      if (t < 0) return 0;
+      const { k, derivative } = kernel(t);
+      return low ? 1 - derivative - 2 * a * k : 2 * a * k;
+    },
+    formula: low ? 'H(s) = ωn² / [s² + (ωn/Q)s + ωn²]' : 'H(s) = (ωn/Q)s / [s² + (ωn/Q)s + ωn²]',
+  };
+}
+
+export function hAt(system: System, sigma: number, omega: number): Complex | null {
+  return inRoc(system.roc, sigma) ? system.transfer({ re: sigma, im: omega }) : null;
+}
+
+export function filteredSpectrum(input: SpectrumData, system: System, sigma: number): SpectrumData {
+  if (input.kind === 'unavailable') return input;
+  if (!inRoc(system.roc, sigma)) {
+    return { kind: 'unavailable', reason: 'This slice is outside the system ROC, so the input and system transforms cannot be multiplied here.' };
+  }
+  const factor = (omega: number) => system.transfer({ re: sigma, im: omega });
+  if (input.kind === 'lines') {
+    return { ...input, terms: input.terms.map((term) => ({
+      omega: term.omega, coefficient: multiply(term.coefficient, factor(term.omega)),
+    })) };
+  }
+  return { ...input, at(omega) {
+    const value = input.at(omega);
+    return value ? multiply(value, factor(omega)) : null;
+  } };
+}
+
+function squareRcLow(t: number, omega0: number, cutoff: number): number {
+  const period = tau / omega0;
+  const half = period / 2;
+  const cycle = t - period * Math.floor(t / period);
+  const peak = Math.tanh(cutoff * period / 4);
+  return cycle < half ? 1 - (1 + peak) * Math.exp(-cutoff * cycle)
+    : -1 + (1 + peak) * Math.exp(-cutoff * (cycle - half));
+}
+
+export interface TimeResponse {
+  value: (t: number) => number;
+  breaks: readonly number[];
+  atoms: readonly Atom[];
+  note: string;
+  samples?: number;
+}
+
+export function causalConvolution(input: Signal, system: System, t: number) {
+  const direct = system.atoms.reduce((sum, atom) => sum + atom.weight * input.at(t - atom.t).re, 0);
+  const start = input.finiteStart;
+  if (start === undefined) return null;
+  const regular = integrate((x) => input.at(x).re * system.regular(t - x), start, t, 12, input.breaks);
+  return { regular, direct, value: regular + direct };
+}
+
+export function systemOutput(input: Signal, system: System, lo: number, hi: number): TimeResponse {
+  const inputBreaks = input.periodic
+    ? periodicBreaks(input.periodic.omega, lo - system.settings.delay, hi, input.periodic.wave === 'square')
+    : input.breaks;
+  if (input.atoms.length) {
+    return {
+      value: (t) => input.atoms.reduce((sum, atom) => sum + atom.weight * system.regular(t - atom.t), 0),
+      breaks: input.atoms.map((atom) => atom.t),
+      atoms: input.atoms.flatMap((a) => system.atoms.map((b) => ({ t: a.t + b.t, weight: a.weight * b.weight }))),
+      note: 'Impulse input reveals the system’s impulse response. Arrows represent impulse weights.',
+    };
+  }
+  if (system.key === 'delay') {
+    const delay = system.settings.delay;
+    return { value: (t) => input.at(t - delay).re, breaks: inputBreaks.map((t) => t + delay), atoms: [],
+      note: 'The entire waveform is delayed. Its Fourier magnitudes are unchanged.' };
+  }
+  if (input.periodic?.wave === 'square' && (system.key === 'rcLow' || system.key === 'rcHigh')) {
+    const low = (t: number) => squareRcLow(t, input.periodic!.omega, system.settings.omega);
+    return { value: (t) => system.key === 'rcLow' ? low(t) : input.at(t).re - low(t),
+      breaks: inputBreaks, atoms: [], note: 'Exact periodic steady state. The capacitor response is continuous across each input edge.' };
+  }
+  if (input.periodic || input.terms) {
+    const cycles = input.periodic ? input.periodic.omega * (hi - lo) / tau : 1;
+    const order = Math.max(1, Math.min(63, Math.floor(1400 / (8 * cycles))));
+    const partial = input.periodic ? harmonicTerms(input.periodic.wave, input.periodic.omega, order) : input.terms!;
+    const terms = partial.map((part) => ({
+      omega: part.omega, coefficient: multiply(part.coefficient, system.transfer({ re: 0, im: part.omega })),
+    }));
+    return { value: (t) => synthesise(terms, t).re, breaks: [], atoms: [],
+      samples: input.periodic ? Math.max(250, Math.ceil(8 * order * cycles)) : undefined,
+      note: input.periodic ? 'Steady-state approximation using harmonics through |n| = ' + order + '.'
+        : 'Exact steady state, using the response at each signed line.' };
+  }
+  if (input.stepEvents) {
+    return { value: (t) => input.stepEvents!.reduce((sum, event) => sum + event.weight * system.step(t - event.t), 0),
+      breaks: inputBreaks, atoms: [], note: 'Exact zero-state response to the input transitions.' };
+  }
+  if (input.finiteStart === undefined) throw new RangeError('This input has no supported time-domain response path.');
+  return { value: (t) => causalConvolution(input, system, t)!.value, breaks: inputBreaks, atoms: [],
+    note: 'Zero-state response by bounded numerical quadrature of the causal convolution.' };
+}

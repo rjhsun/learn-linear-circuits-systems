@@ -1,0 +1,62 @@
+    <section class="renderer-figure" id="complex-spectrum" aria-labelledby="spectrum-title">
+      <header class="renderer-heading">
+        <div>
+          <h2 id="spectrum-title">Complex spectrum</h2>
+          <p>See the size and phase of a frequency as a vector.</p>
+        </div>
+        <label class="example-control" for="spectrum-example">
+          Signal
+          <select id="spectrum-example">
+            <option value="sine">Sine</option>
+            <option value="cosine">Cosine</option>
+            <option value="complex">Complex exponential</option>
+            <option value="multiple">Three real tones</option>
+            <option value="pulse">Rectangular pulse</option>
+            <option value="zero">Zero weight</option>
+          </select>
+        </label>
+      </header>
+      <div class="renderer-grid">
+        <div class="scene-column">
+          <div class="control-row plot-views" id="spectrum-views" role="group" aria-label="Spectrum view">
+            <button type="button" data-spectrum-view="complex" aria-pressed="true">Complex</button>
+            <button type="button" data-spectrum-view="magnitude" aria-pressed="false">Magnitude</button>
+            <button type="button" data-spectrum-view="phase" aria-pressed="false">Phase</button>
+          </div>
+          <svg class="scene" data-spectrum-view="complex" role="img" tabindex="0"
+            aria-label="Complex spectrum plot" aria-describedby="spectrum-gesture spectrum-meaning"></svg>
+            <div class="control-row camera-presets" role="group" aria-label="Spectrum camera">
+              <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+              <button type="button" data-view="real" aria-pressed="false">Real</button>
+              <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+              <button type="button" data-view="end" aria-pressed="false">End-on</button>
+            </div>
+            <p class="gesture-note" id="spectrum-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>
+        </div>
+        <div class="inspector">
+          <h3>Inspect a frequency</h3>
+          <div class="control-row frequency-choices" id="spectral-lines" role="group" aria-label="Signed frequency"></div>
+          <div class="scene-slider" id="spectral-probe-control" hidden>
+            <label for="spectral-probe">Frequency ω</label>
+            <input id="spectral-probe" type="range" min="-24" max="24" step="0.01" value="0">
+          </div>
+          <p class="readout" id="spectrum-readout"></p>
+          <p class="scene-note" id="spectrum-state"></p>
+          <details>
+            <summary>Numerical details</summary>
+            <p id="spectrum-values"></p>
+          </details>
+          <div class="pulse-controls" id="pulse-controls" hidden>
+            <div class="scene-slider">
+              <div class="slider-label">
+                <label for="pulse-width">Pulse width</label>
+                <output for="pulse-width" aria-live="off">0.75 s</output>
+              </div>
+              <input id="pulse-width" type="range" min="0.4" max="1.2" step="0.01" value="0.75">
+            </div>
+            <label class="checkbox-label"><input id="pulse-delay" type="checkbox" checked> Delay the pulse</label>
+          </div>
+        </div>
+      </div>
+      <p class="figure-note" id="spectrum-meaning"></p>
+    </section>

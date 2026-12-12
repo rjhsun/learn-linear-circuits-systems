@@ -17,7 +17,7 @@ interface SpectrumDomain {
 
 export type Spectrum =
   | (SpectrumDomain & { kind: 'lines'; lines: readonly SpectralLine[] })
-  | (SpectrumDomain & { kind: 'density'; valueAt: (omega: number) => Complex | null; knots?: readonly number[] });
+  | (SpectrumDomain & { kind: 'density'; valueAt: (omega: number) => Complex | null; knots?: readonly number[]; breaks?: readonly number[] });
 
 export type SpectrumView = 'complex' | 'magnitude' | 'phase';
 
@@ -29,8 +29,11 @@ interface Sample {
 export function sampleDensity(spectrum: Extract<Spectrum, { kind: 'density' }>): Sample[] {
   const frequencies = Array.from({ length: 145 }, (_, index) => (index / 72 - 1) * spectrum.omegaLimit);
   const knots = spectrum.knots ?? [];
-  return [...new Set([...frequencies, ...knots])].sort((a, b) => a - b)
-    .map((omega) => ({ omega, value: spectrum.valueAt(omega) }));
+  const breaks = new Set(spectrum.breaks ?? []);
+  const epsilon = spectrum.omegaLimit * 1e-8;
+  const aroundBreaks = [...breaks].flatMap((omega) => [omega - epsilon, omega, omega + epsilon]);
+  return [...new Set([...frequencies, ...knots, ...aroundBreaks])].sort((a, b) => a - b)
+    .map((omega) => ({ omega, value: breaks.has(omega) ? null : spectrum.valueAt(omega) }));
 }
 
 export function spectrumPlanePoint(spectrum: SpectrumDomain, omega: number, value: Complex): Vec3 {

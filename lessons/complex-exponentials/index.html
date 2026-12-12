@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complex rotation · Learn Linear Circuits &amp; Systems</title>
+  <meta name="description" content="See how rotation becomes sine, cosine, and signed frequency.">
+  <link rel="stylesheet" href="/src/site.css">
+  <link rel="stylesheet" href="/src/lesson.css">
+  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/lessons/rotation.ts"></script>
+</head>
+<body>
+  <!-- site-header:complex-exponentials -->
+  <main id="main" class="lesson lesson-body">
+    <header class="lesson-intro reading-width"><h1>Complex rotation</h1><p class="lede">See how rotation becomes sine, cosine, and signed frequency.</p></header>
+    <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
+    <!-- renderer:complex-helix:rotation -->
+    <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">
+      <h2 id="quadrature-title">Two views reveal direction</h2>
+      <p class="figure-lead">Reverse the rotation. The first observer sees the same motion. An orthogonal view reveals the difference.</p>
+      <div class="figure-controls"><button type="button" id="reverse-rotation">Reverse direction</button><label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label><label class="field"><span class="field-title">Position in cycle <output id="carousel-angle-value" for="carousel-angle" aria-live="off">0.15</output></span><input id="carousel-angle" type="range" min="0" max="1" step="0.01" value="0.15"></label><button type="button" id="carousel-play">Play</button></div><div class="quadrature-grid"><svg id="carousel" role="img" aria-label="Top view of a rotating point"></svg>
+      <div><p class="mini-caption">First observer · cosine</p><div id="observer-one"></div><div id="observer-two-wrap" hidden><p class="mini-caption">Orthogonal observer · sine</p><div id="observer-two"></div></div></div></div>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>The projections are <span data-tex="\cos(\omega t),\,\sin(\omega t)">cos(ωt), sin(ωt)</span>. Reversing the rotation preserves cosine and reverses sine. Together they identify the direction.</p></div></details>
+    </section>
+    <!-- renderer:complex-spectrum:lesson -->
+    <section class="lesson-figure" id="time-component" aria-labelledby="time-component-title">
+      <h2 id="time-component-title">From a line back to an oscillation</h2>
+      <p class="figure-lead">Select a signed line in the spectrum above. Its complex amplitude sets the initial position of this rotating component.</p>
+      <div class="plot-grid"><div><p class="mini-caption">Real projection</p><div id="component-real"></div></div><div><p class="mini-caption">Imaginary projection</p><div id="component-imag"></div></div></div><p class="plot-note" id="component-note"></p>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>Each line contributes <span data-tex="C e^{j\omega t}">C exp(jωt)</span>. The fixed Fourier impulse weight is <span data-tex="W=2\pi C">W = 2πC</span>. A real tone comes from two conjugate components. A single helix projects to sine and cosine without needing a second component.</p><p>For an LTI impulse response h, the convolution of a complex exponential with h has the same factor <span data-tex="e^{j\omega t}">exp(jωt)</span> at its output. The remaining integral, <span data-tex="H(j\omega)=\int h(\lambda)e^{-j\omega\lambda}\,d\lambda">H(jω) = ∫ h(λ) exp(−jωλ) dλ</span>, is a complex number that sets gain and phase when it exists.</p></div></details>
+    </section>
+  </main>
+  <footer class="reading-width footer chapter-next"><a href="../frequency-response/">← Frequency response</a><a href="../fourier-synthesis/">Fourier synthesis →</a></footer>
+</body>
+</html>

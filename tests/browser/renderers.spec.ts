@@ -79,8 +79,10 @@ test('helix rotation, pair synthesis, growth presets, and playback settings', as
   const signal = helix.getByLabel('Signal');
   const cursor = helix.getByRole('slider', { name: 'Time', exact: true });
   await expect(view).toHaveAttribute('data-playing', 'false');
-  await helix.getByRole('button', { name: 'Real', exact: true }).click();
   await expect(view.locator('.helix-track')).toHaveAttribute('d', /^M/);
+  const oblique = await view.locator('.helix-track').getAttribute('d');
+  await helix.getByRole('button', { name: 'Real', exact: true }).click();
+  await expect(view.locator('.helix-track')).not.toHaveAttribute('d', oblique!);
   const real = await view.locator('.helix-track').getAttribute('d');
   await signal.selectOption('negative');
   await expect(view.locator('.helix-track')).toHaveAttribute('d', real!);

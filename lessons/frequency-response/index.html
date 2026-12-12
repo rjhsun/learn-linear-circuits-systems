@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frequency response · Learn Linear Circuits &amp; Systems</title>
+  <meta name="description" content="See how an LTI system acts on a sinusoid and on a mixture of frequencies.">
+  <link rel="stylesheet" href="/src/site.css">
+  <link rel="stylesheet" href="/src/lesson.css">
+  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/lessons/frequency.ts"></script>
+</head>
+<body>
+  <!-- site-header:frequency-response -->
+  <main id="main" class="lesson lesson-body">
+    <header class="lesson-intro reading-width"><h1>Frequency response</h1><p class="lede">See how an LTI system acts on a sinusoid and on a mixture of frequencies.</p></header>
+    <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
+    <section class="lesson-figure" id="one-tone" aria-labelledby="one-tone-title">
+      <h2 id="one-tone-title">One tone</h2>
+      <p class="figure-lead">The circuit can shrink a running sinusoid or move its peaks. The distance between peaks stays the same.</p>
+      <div class="figure-controls"><label class="field"><span class="field-title">Gain <output id="tone-gain-value" for="tone-gain" aria-live="off">0.72</output></span><input id="tone-gain" type="range" min="0" max="1.6" step="0.01" value="0.72"></label><label class="field"><span class="field-title">Phase <output id="tone-phase-value" for="tone-phase" aria-live="off">-55°</output></span><input id="tone-phase" type="range" min="-180" max="180" step="1" value="-55"></label><label class="field">Frequency units<select id="tone-units"><option value="omega">rad/s</option><option value="hz">Hz</option></select></label></div><div class="plot-grid"><div><p class="mini-caption">Input</p><div id="tone-input"></div></div><div><p class="mini-caption">Output</p><div id="tone-output"></div></div></div><div class="plot-key"><span><i class="plot-reference"></i>Input reference</span><span><i class="plot-orange"></i>Output</span></div><p class="plot-note" id="tone-status"></p>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>When an all-time sinusoid admits a zero-state response, <span data-tex="y(t)=G\cos(\omega t+\phi)">y(t) = G cos(ωt + φ)</span>. In a stable circuit this is also the sinusoidal steady-state limit. Switching the source on introduces a startup transient. At zero gain, phase is undefined.</p></div></details>
+    </section>
+    <section class="lesson-figure" id="three-tones" aria-labelledby="three-tones-title">
+      <h2 id="three-tones-title">Three tones</h2>
+      <p class="figure-lead">Adjust a constituent. The output adds the changed components at the original frequencies.</p>
+      <div class="figure-controls"><label class="field">Constituent<select id="tone-component"><option value="0">ω₀</option><option value="1">2ω₀</option><option value="2">3ω₀</option></select></label><label class="field"><span class="field-title">Selected gain <output id="mix-gain-value" for="mix-gain" aria-live="off">1</output></span><input id="mix-gain" type="range" min="0" max="1.6" step="0.01" value="1"></label><label class="field"><span class="field-title">Selected phase <output id="mix-phase-value" for="mix-phase" aria-live="off">0°</output></span><input id="mix-phase" type="range" min="-180" max="180" step="1" value="0"></label><button type="button" id="phase-only">Phase-only example</button> <button type="button" id="mix-reset">Reset</button></div><div class="plot-grid"><div><p class="mini-caption">Input sum</p><div id="mix-input"></div></div><div><p class="mini-caption">Output sum</p><div id="mix-output"></div></div></div><div class="plot-key"><span><i class="plot-blue"></i>ω₀</span><span><i class="plot-orange"></i>2ω₀</span><span><i class="plot-violet"></i>3ω₀</span><span><i class="plot-neutral"></i>Sum</span></div><p class="plot-note" id="mix-status"></p>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>Linearity adds the three individual responses. This demonstration assigns response values only at the three selected frequencies. Phase alone can reshape the sum. Setting a gain to zero removes that constituent.</p></div></details>
+    </section>
+  </main>
+  <footer class="reading-width footer chapter-next"><a href="../lti-fundamentals/">← LTI fundamentals</a><a href="../complex-exponentials/">Complex rotation →</a></footer>
+</body>
+</html>
