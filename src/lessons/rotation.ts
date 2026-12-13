@@ -12,7 +12,6 @@ mountHelix(element(document, '#complex-helix'));
 
 const quadrature = element<HTMLElement>(document, '#quadrature');
 const speed = element<HTMLInputElement>(quadrature, '#carousel-speed');
-const showRotation = element<HTMLInputElement>(quadrature, '#show-rotation');
 const orthogonal = element<HTMLInputElement>(quadrature, '#show-quadrature');
 const play = element<HTMLButtonElement>(quadrature, '#carousel-play');
 const svg = element<SVGSVGElement>(quadrature, '#carousel');
@@ -49,11 +48,9 @@ const spectrumCamera = mountOrthographicStages([
 function redraw() {
   const { width, height } = size;
   if (!width || !height) return;
-  const overhead = orthogonal.checked;
-  const center = { x: width / 2 - Math.min(width * 0.075, 40), y: overhead ? height * 0.43 : 45 };
+  const center = { x: width / 2 - Math.min(width * 0.075, 40), y: height * 0.43 };
   const radius = Math.min(width * 0.235, 82);
   const sideY = height - 37;
-  const orthogonalX = center.x + radius + 33;
   const angle = direction * phase;
   const onOrbit = (theta: number) => ({
     x: center.x + radius * Math.cos(theta),
@@ -61,38 +58,27 @@ function redraw() {
   });
   const point = onOrbit(angle);
   const sidePoint = { x: point.x, y: sideY };
-  const orthogonalPoint = { x: orthogonalX, y: point.y };
-
-  let markup = '';
-  if (showRotation.checked) {
-    const source = overhead ? point : { x: point.x, y: center.y };
-    markup += '<g class="observer-rotation">';
-    if (overhead) {
-      const arcStart = onOrbit(angle - direction * 0.52);
-      const sweep = direction > 0 ? '0' : '1';
-      markup += circle(center, radius, 'observer-orbit')
-        + line(center, point, 'observer-arm')
-        + '<path class="observer-turn" d="' + pathData([arcStart]) + 'A' + pixel(radius) + ' ' + pixel(radius)
-        + ' 0 0 ' + sweep + ' ' + pixel(point.x) + ' ' + pixel(point.y) + '"/>'
-        + arrowHead(onOrbit(angle - direction * 0.24), point, 8, 'observer-arrow')
-        + line(source, orthogonalPoint, 'observer-guide orthogonal');
-    } else {
-      markup += line({ x: center.x - radius, y: center.y }, { x: center.x + radius, y: center.y }, 'observer-orbit')
-        + circle(source, 5.5, 'observer-rotor')
-        + label({ x: center.x, y: center.y - 19 }, 'Rotation · edge-on', 'observer-label');
-    }
-    markup += line(source, sidePoint, 'observer-guide') + '</g>';
-  }
-  markup += '<g data-observer="side">'
+  const arcStart = onOrbit(angle - direction * 0.52);
+  const sweep = direction > 0 ? '0' : '1';
+  let markup = '<g class="observer-rotation">'
+    + circle(center, radius, 'observer-orbit')
+    + line(center, point, 'observer-arm')
+    + '<path class="observer-turn" d="' + pathData([arcStart]) + 'A' + pixel(radius) + ' ' + pixel(radius)
+    + ' 0 0 ' + sweep + ' ' + pixel(point.x) + ' ' + pixel(point.y) + '"/>'
+    + arrowHead(onOrbit(angle - direction * 0.24), point, 8, 'observer-arrow')
+    + line(point, sidePoint, 'observer-guide') + '</g>'
+    + '<g data-observer="side">'
     + line({ x: center.x - radius, y: sideY }, { x: center.x + radius, y: sideY }, 'observer-axis')
     + circle(sidePoint, 6.5, 'observer-point')
     + label({ x: center.x, y: sideY + 24 }, 'Observer 1 · side view', 'observer-label') + '</g>';
-  if (overhead) {
+  if (orthogonal.checked) {
+    const orthogonalX = center.x + radius + 33;
     const marker = [
       { x: orthogonalX, y: point.y - 7 }, { x: orthogonalX + 7, y: point.y },
       { x: orthogonalX, y: point.y + 7 }, { x: orthogonalX - 7, y: point.y },
     ];
     markup += '<g data-observer="orthogonal">'
+      + line(point, { x: orthogonalX, y: point.y }, 'observer-guide orthogonal')
       + line({ x: orthogonalX, y: center.y - radius }, { x: orthogonalX, y: center.y + radius }, 'observer-axis')
       + '<path class="observer-point orthogonal" d="' + pathData(marker) + 'Z"/>'
       + label({ x: orthogonalX, y: Math.max(19, center.y - radius - 12) }, 'Observer 2', 'observer-label') + '</g>';
@@ -101,13 +87,10 @@ function redraw() {
 }
 
 function updateViews() {
-  svg.classList.toggle('is-overhead', orthogonal.checked);
   for (const section of extraSpectra) section.hidden = !orthogonal.checked;
   const observers = orthogonal.checked ? 'Both observer projections' : "First observer's side view";
-  const rotation = orthogonal.checked
-    ? (direction > 0 ? 'Counterclockwise rotation' : 'Clockwise rotation')
-    : 'Edge-on rotation';
-  svg.setAttribute('aria-label', showRotation.checked ? rotation + ' · ' + observers : observers);
+  const rotation = direction > 0 ? 'Counterclockwise rotation' : 'Clockwise rotation';
+  svg.setAttribute('aria-label', rotation + ' · ' + observers);
   redraw();
 }
 
@@ -151,7 +134,6 @@ element(quadrature, '#reverse-rotation').addEventListener('click', () => {
     : 'Rotation reversed. The first projection stays the same.';
 });
 orthogonal.addEventListener('change', updateViews);
-showRotation.addEventListener('change', updateViews);
 play.addEventListener('click', () => { wantsPlay = !wantsPlay; sync(); });
 function updateSpeed() {
   angularSpeed = speed.valueAsNumber;

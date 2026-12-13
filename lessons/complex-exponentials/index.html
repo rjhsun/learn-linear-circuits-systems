@@ -20,11 +20,10 @@
       <h2 id="quadrature-title">Distinguishing positive and negative frequency</h2>
       <div class="quadrature-layout">
         <div>
-          <div class="figure-controls quadrature-observers" role="group" aria-label="Visible views">
-            <label class="check"><input type="checkbox" id="show-rotation" checked> Show rotation</label>
+          <div class="figure-controls quadrature-observers">
             <label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label>
           </div>
-          <svg class="quadrature-stage" id="carousel" role="img" aria-label="Edge-on rotation and the first observer's side view"></svg>
+          <svg class="quadrature-stage" id="carousel" role="img" aria-label="Circular rotation and the first observer's side view"></svg>
           <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation controls">
             <button type="button" id="reverse-rotation">Reverse direction</button>
             <button type="button" id="carousel-play">Play</button>
@@ -49,8 +48,8 @@
                 aria-label="Observer 2 complex spectrum with opposite imaginary weights" aria-describedby="observer-camera-hint"></svg>
             </section>
           </div>
-          <section data-orthogonal-spectrum hidden>
-            <h3>Observer 1 + j × Observer 2</h3>
+          <section aria-labelledby="observer-sum-title" data-orthogonal-spectrum hidden>
+            <h3 id="observer-sum-title"><span data-tex="\cos(\omega t) + j\sin(\omega t)">cos(ωt) + j sin(ωt)</span></h3>
             <svg class="scene" id="observer-sum-spectrum" role="img" tabindex="0"
               aria-label="Complex sum spectrum" aria-describedby="observer-camera-hint"></svg>
             <div class="plot-key observer-weight-key" aria-label="Complex weights">

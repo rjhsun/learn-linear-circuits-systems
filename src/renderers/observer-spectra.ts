@@ -56,11 +56,20 @@ function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], comp
 }
 
 export function renderObserverSpectrum(frame: StageFrame, lines: readonly ObserverLine[], component: 'cosine' | 'sine') {
-  return renderSpectrumAxes(frame) + lines.map((item) => {
-    const start = project(frame, item.omega);
-    const end = project(frame, item.omega, item[component]);
+  const center = { x: frame.width / 2, y: frame.height / 2 };
+  const zoom = 1.15;
+  const zoomedFrame: StageFrame = {
+    ...frame,
+    project(point) {
+      const { x, y, depth } = frame.project(point);
+      return { x: center.x + (x - center.x) * zoom, y: center.y + (y - center.y) * zoom, depth };
+    },
+  };
+  return renderSpectrumAxes(zoomedFrame) + lines.map((item) => {
+    const start = project(zoomedFrame, item.omega);
+    const end = project(zoomedFrame, item.omega, item[component]);
     return '<g data-observer-frequency="' + item.omega + '">' + vector(start, end, component) + '</g>';
-  }).join('') + frequencyLabels(frame, lines, component);
+  }).join('') + frequencyLabels(zoomedFrame, lines, component);
 }
 
 function additionVectors(frame: StageFrame, { omega, cosine, sine, sum }: ObserverLine) {
