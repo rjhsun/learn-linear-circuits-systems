@@ -94,8 +94,8 @@
 .quadrature-playback .field { flex-basis: 100%; }
 .quadrature-spectra { margin-top: 0.15rem; }
 .quadrature-spectra h3 { font-size: 0.9rem; margin: 0.6rem 0 0.3rem; }
-.observer-magnitudes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 0.55rem; }
-.observer-magnitudes > section { min-width: 0; }
+.observer-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 0.55rem; }
+.observer-components > section { min-width: 0; }
 .quadrature-spectra .scene { --scene-height: clamp(11.5rem, 26svh, 14rem); }
 #observer-sum-spectrum { --scene-height: clamp(15rem, 34svh, 18rem); }
 .observer-weight-key { margin-top: 0.4rem; }

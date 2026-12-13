@@ -2,7 +2,7 @@ import 'katex/dist/katex.min.css';
 import { tau } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
-import { observerWeights, renderObserverMagnitude, renderObserverSum } from '../renderers/observer-spectra';
+import { observerWeights, renderObserverSpectrum, renderObserverSum } from '../renderers/observer-spectra';
 import { mountPlot } from '../visualization/lesson-plot';
 import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
@@ -17,6 +17,7 @@ const orthogonal = element<HTMLInputElement>(quadrature, '#show-quadrature');
 const play = element<HTMLButtonElement>(quadrature, '#carousel-play');
 const svg = element<SVGSVGElement>(quadrature, '#carousel');
 const status = element<HTMLElement>(quadrature, '#rotation-status');
+const sineSpectrum = element<SVGSVGElement>(quadrature, '#observer-sine-spectrum');
 const sumSpectrum = element<SVGSVGElement>(quadrature, '#observer-sum-spectrum');
 const extraSpectra = quadrature.querySelectorAll<HTMLElement>('[data-orthogonal-spectrum]');
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,11 +34,11 @@ let weights = observerWeights(angularSpeed, direction);
 const spectrumCamera = mountOrthographicStages([
   {
     svg: element(quadrature, '#observer-cosine-spectrum'),
-    options: { render: (frame) => ({ world: renderObserverMagnitude(frame, weights, 'cosine') }) },
+    options: { render: (frame) => ({ world: renderObserverSpectrum(frame, weights, 'cosine') }) },
   },
   {
-    svg: element(quadrature, '#observer-sine-spectrum'),
-    options: { render: (frame) => ({ world: renderObserverMagnitude(frame, weights, 'sine') }) },
+    svg: sineSpectrum,
+    options: { render: (frame) => ({ world: renderObserverSpectrum(frame, weights, 'sine') }) },
   },
   {
     svg: sumSpectrum,
@@ -112,8 +113,12 @@ function updateViews() {
 
 function updateSpectra() {
   weights = observerWeights(angularSpeed, direction);
+  const survivingSide = direction > 0 ? 'positive' : 'negative';
+  const cancelledSide = direction > 0 ? 'negative' : 'positive';
+  sineSpectrum.setAttribute('aria-label', 'Observer 2 complex spectrum. Positive imaginary weight at '
+    + cancelledSide + ' frequency and negative imaginary weight at ' + survivingSide + ' frequency.');
   sumSpectrum.setAttribute('aria-label', 'Complex sum spectrum. One real impulse at '
-    + (direction > 0 ? 'positive' : 'negative') + ' frequency. The opposite frequency cancels.');
+    + survivingSide + ' frequency. The opposite frequency cancels.');
   spectrumCamera.invalidate();
 }
 
@@ -142,7 +147,7 @@ element(quadrature, '#reverse-rotation').addEventListener('click', () => {
   updateViews();
   updateSpectra();
   status.textContent = orthogonal.checked
-    ? 'The magnitude spectra stay the same. The sum moves to ' + (direction > 0 ? 'positive' : 'negative') + ' frequency.'
+    ? 'The imaginary weights flip. The sum moves to ' + (direction > 0 ? 'positive' : 'negative') + ' frequency.'
     : 'Rotation reversed. The first projection stays the same.';
 });
 orthogonal.addEventListener('change', updateViews);

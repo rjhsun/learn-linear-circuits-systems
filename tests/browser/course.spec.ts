@@ -175,7 +175,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(orthogonalPoint).not.toHaveAttribute('d', originalOrthogonal!);
   await expect(sumSpectrum.locator('[data-result="impulse"]')).toHaveAttribute('data-observer-frequency', '1.7');
   expect(await firstSpectrum.locator('[data-observer-frequency]').evaluateAll((marks) => marks.map((mark) => mark.innerHTML))).toEqual(originalFirstMarks);
-  expect(await secondSpectrum.locator('[data-observer-frequency]').evaluateAll((marks) => marks.map((mark) => mark.innerHTML))).toEqual(originalSecondMarks);
+  expect(await secondSpectrum.locator('[data-observer-frequency]').evaluateAll((marks) => marks.map((mark) => mark.innerHTML))).not.toEqual(originalSecondMarks);
   await speed.press('End');
   await expect(sumSpectrum.locator('[data-result="impulse"]')).toHaveAttribute('data-observer-frequency', '3.2');
   await expect(secondSpectrum.locator('[data-observer-frequency="-3.2"]')).toBeVisible();
@@ -188,6 +188,12 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   }
   await expect(firstAxis).not.toHaveAttribute('d', axisBeforeRotation!);
   const camera = quadrature.getByRole('group', { name: 'Observer spectrum camera' });
+  await camera.getByRole('button', { name: 'Real', exact: true }).click();
+  await expect(firstSpectrum.locator('.observer-weight-shaft')).toHaveCount(2);
+  await expect(secondSpectrum.locator('.observer-weight-shaft')).toHaveCount(0);
+  await camera.getByRole('button', { name: 'Imaginary', exact: true }).click();
+  await expect(firstSpectrum.locator('.observer-weight-shaft')).toHaveCount(0);
+  await expect(secondSpectrum.locator('.observer-weight-shaft')).toHaveCount(2);
   await camera.getByRole('button', { name: '3D', exact: true }).click();
   await expect(firstSpectrum).toHaveAttribute('data-camera', 'oblique');
   await showRotation.uncheck();

@@ -217,10 +217,10 @@ export function renderSpectrum(
     : density3d(frame, spectrum, samples, selectedOmega));
 }
 
-export function renderSpectrumAxes(frame: StageFrame, realAxis = 'Re'): string {
+export function renderSpectrumAxes(frame: StageFrame): string {
   return coordinateAxes(frame, [
     { from: [-1.72, 0, 0], to: [1.72, 0, 0], text: 'ω', primary: true },
-    { from: [0, -1.28, 0], to: [0, 1.28, 0], text: realAxis },
+    { from: [0, -1.28, 0], to: [0, 1.28, 0], text: 'Re' },
     { from: [0, 0, -1.28], to: [0, 0, 1.28], text: 'Im' },
   ]);
 }

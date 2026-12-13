@@ -1,5 +1,4 @@
-import { add, magnitude, multiply, real, tau } from '../math/complex';
-import type { Complex } from '../math/complex';
+import { add, multiply, real, tau } from '../math/complex';
 import type { PlanePoint } from '../visualization/orthographic';
 import type { StageFrame } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line } from '../visualization/scene-svg';
@@ -32,7 +31,7 @@ function vector(start: PlanePoint, end: PlanePoint, component: ObserverComponent
     : circle(start, 2.5, 'observer-weight-head' + style);
 }
 
-function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], showSum = false): string {
+function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], component: 'cosine' | 'sine' | 'sum'): string {
   const [left, right] = lines.map(({ omega }) => project(frame, omega));
   const axisStart = project(frame, -domain.omegaLimit);
   const axisEnd = project(frame, domain.omegaLimit);
@@ -41,7 +40,8 @@ function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], show
   const along = { x: (axisEnd.x - axisStart.x) / axisSpan, y: (axisEnd.y - axisStart.y) / axisSpan };
   const below = along.x >= 0 ? 1 : -1;
   const binSpan = Math.hypot(right.x - left.x, right.y - left.y);
-  const gap = showSum ? Math.max(22, (58 - binSpan) / 2) : Math.max(2, (47 - binSpan) / 2);
+  const showSum = component === 'sum';
+  const gap = component === 'cosine' ? Math.max(2, (47 - binSpan) / 2) : Math.max(22, (58 - binSpan) / 2);
   return lines.map(({ sign, sum }, index) => {
     const at = index === 0 ? left : right;
     const x = at.x + sign * along.x * gap - below * along.y * 16;
@@ -55,12 +55,12 @@ function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], show
   }).join('');
 }
 
-export function renderObserverMagnitude(frame: StageFrame, lines: readonly ObserverLine[], component: 'cosine' | 'sine') {
-  return renderSpectrumAxes(frame, '|W|') + lines.map((item) => {
+export function renderObserverSpectrum(frame: StageFrame, lines: readonly ObserverLine[], component: 'cosine' | 'sine') {
+  return renderSpectrumAxes(frame) + lines.map((item) => {
     const start = project(frame, item.omega);
-    const end = project(frame, item.omega, real(magnitude(item[component])));
+    const end = project(frame, item.omega, item[component]);
     return '<g data-observer-frequency="' + item.omega + '">' + vector(start, end, component) + '</g>';
-  }).join('') + frequencyLabels(frame, lines);
+  }).join('') + frequencyLabels(frame, lines, component);
 }
 
 function additionVectors(frame: StageFrame, { omega, cosine, sine, sum }: ObserverLine) {
@@ -99,5 +99,5 @@ export function renderObserverSum(frame: StageFrame, lines: readonly ObserverLin
   const ordered = [...lines].sort((a, b) => project(frame, a.omega).depth - project(frame, b.omega).depth);
   return renderSpectrumAxes(frame) + ordered.map((item) =>
     '<g data-observer-frequency="' + item.omega + '" data-result="' + (item.sum.re === 0 ? 'zero' : 'impulse') + '">'
-    + additionVectors(frame, item) + '</g>').join('') + frequencyLabels(frame, lines, true);
+    + additionVectors(frame, item) + '</g>').join('') + frequencyLabels(frame, lines, 'sum');
 }
