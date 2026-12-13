@@ -34,7 +34,9 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
 
 test('system blocks explain the signal paths and the counterexamples', async ({ page }) => {
   await page.goto(lesson('lti-fundamentals'));
+  await expect(page.getByRole('heading', { name: 'LTI fundamentals', level: 1 })).toBeVisible();
   const superposition = page.locator('.demo');
+  await expect(superposition.getByRole('heading', { name: 'Superposition', level: 2 })).toBeVisible();
   await expect(superposition.getByText('Linear system', { exact: true })).toHaveCount(3);
   const plotHeight = await superposition.locator('.plot').first().evaluate((node) => node.clientHeight);
   expect(plotHeight).toBeGreaterThanOrEqual(120);
@@ -50,10 +52,13 @@ test('system blocks explain the signal paths and the counterexamples', async ({ 
   const systemFirst = page.locator('#contrasts .counter-path').last();
   await expect(changeFirst.locator('[data-system-name]')).toHaveText('Multiply by clock');
   await expect(systemFirst.locator('[data-clock-glyph]')).toBeVisible();
+  const classification = page.locator('#contrasts [data-system-block] [data-system-kind]');
+  await expect(classification).toHaveText(['Linear but time-varying', 'Linear but time-varying']);
   await page.locator('#contrast-case').selectOption('square');
   await expect(changeFirst.locator('.pipeline-block').first()).toHaveText('Scale by A');
   await expect(systemFirst.locator('[data-system-name]')).toHaveText('Square');
   await expect(systemFirst.locator('[data-square-glyph]')).toBeVisible();
+  await expect(classification).toHaveText(['Nonlinear', 'Nonlinear']);
   await expect(page.locator('#contrast-note')).toContainText('A²');
 });
 

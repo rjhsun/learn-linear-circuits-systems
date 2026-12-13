@@ -46,6 +46,9 @@ function drawContrast() {
   parameter.setAttribute('aria-label', label);
   for (const item of contrast.querySelectorAll('[data-change]')) item.textContent = multiplyByClock ? 'Delay' : 'Scale by A';
   for (const item of contrast.querySelectorAll('[data-system-name]')) item.textContent = multiplyByClock ? 'Multiply by clock' : 'Square';
+  for (const item of contrast.querySelectorAll('[data-system-kind]')) {
+    item.textContent = multiplyByClock ? 'Linear but time-varying' : 'Nonlinear';
+  }
   for (const item of contrast.querySelectorAll('[data-clock-glyph]')) item.toggleAttribute('hidden', !multiplyByClock);
   for (const item of contrast.querySelectorAll('[data-square-glyph]')) item.toggleAttribute('hidden', multiplyByClock);
   const value = parameter.valueAsNumber;

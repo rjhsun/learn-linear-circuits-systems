@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="See how a linear system responds when you add and scale two pulses.">
-  <title>Superposition · Learn Linear Circuits &amp; Systems</title>
+  <title>LTI fundamentals · Learn Linear Circuits &amp; Systems</title>
   <link rel="stylesheet" href="/src/site.css">
   <script type="module" src="/src/theme.ts"></script>
   <script type="module" src="/src/superposition.ts"></script>
@@ -15,13 +15,12 @@
   <!-- site-header:lti-fundamentals -->
   <main id="main" class="lesson lesson-body">
     <header class="lesson-intro reading-width">
-      <p class="chapter-label">LTI fundamentals</p>
-      <h1>Superposition</h1>
+      <h1>LTI fundamentals</h1>
     </header>
 
     <figure class="demo" aria-labelledby="figure-title">
       <div class="figure-header">
-        <h2 id="figure-title">Three inputs, one system</h2>
+        <h2 id="figure-title">Superposition</h2>
       </div>
       <noscript>
         <style>.experiment-grid { display: none }</style>
@@ -182,14 +181,28 @@
             <div class="counter-path">
                   <p class="mini-caption">Change first</p>
                   <div class="pipeline">
-                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block><span data-system-name>Multiply by clock</span><svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true"><path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/></svg><span data-square-glyph hidden>x²</span></span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
+                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block>
+                      <span data-system-name>Multiply by clock</span>
+                      <svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true">
+                        <path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/>
+                      </svg>
+                      <span data-square-glyph hidden>x²</span>
+                      <span class="pipeline-classification" data-system-kind>Linear but time-varying</span>
+                    </span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
                   </div>
                   <div id="contrast-a"></div>
                 </div>
             <div class="counter-path">
                   <p class="mini-caption">System first</p>
                   <div class="pipeline">
-                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block><span data-system-name>Multiply by clock</span><svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true"><path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/></svg><span data-square-glyph hidden>x²</span></span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
+                    <span>Input</span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-system-block>
+                      <span data-system-name>Multiply by clock</span>
+                      <svg data-clock-glyph viewBox="0 0 32 12" width="32" height="12" aria-hidden="true">
+                        <path d="M1 6C5 -1 9 -1 13 6S21 13 25 6 29 1 31 6" fill="none" stroke="currentColor"/>
+                      </svg>
+                      <span data-square-glyph hidden>x²</span>
+                      <span class="pipeline-classification" data-system-kind>Linear but time-varying</span>
+                    </span><span class="pipeline-arrow" aria-hidden="true">→</span><span class="pipeline-block" data-change>Delay</span><span class="pipeline-arrow" aria-hidden="true">→</span><span>Output</span>
                   </div>
                   <div id="contrast-b"></div>
                 </div>
