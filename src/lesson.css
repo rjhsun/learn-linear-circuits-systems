@@ -76,13 +76,29 @@
   .lesson-plot { height: clamp(7.6rem, 20svh, 11.8rem); }
 }
 
-.quadrature-grid { display: grid; grid-template-columns: minmax(7.5rem, 0.52fr) minmax(0, 1fr); gap: 0.75rem; align-items: center; }
-#carousel { width: 100%; max-height: 13rem; background: var(--plot-bg); border: 1px solid var(--stroke); border-radius: 0.3rem; }
-.observer-orbit, .observer-axis { stroke: var(--axis); fill: none; }
-.observer-point { fill: var(--trace-a); stroke: var(--plot-bg); stroke-width: 1.5; }
-.observer-label { fill: var(--muted); font-size: 11px; }
-#observer-two-wrap { margin-top: 0.6rem; }
-#quadrature .lesson-plot { height: clamp(6.6rem, 14svh, 8.2rem); }
+.quadrature-observers { align-items: center; margin-bottom: 0.4rem; }
+.quadrature-observers .check { min-height: 2.75rem; }
+.quadrature-stage {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  background: var(--plot-bg);
+  border: 1px solid var(--stroke);
+  border-radius: 0.3rem;
+}
+.quadrature-stage.is-overhead { height: clamp(15rem, 37svh, 18rem); }
+.quadrature-playback { align-items: center; }
+.quadrature-playback .field { flex-basis: 10rem; }
+.observer-orbit, .observer-axis, .observer-arm, .observer-turn, .observer-guide { fill: none; }
+.observer-orbit, .observer-axis { stroke: var(--axis); stroke-width: 1.15; }
+.observer-arm { stroke: var(--muted); stroke-width: 1.5; }
+.observer-turn { stroke: var(--ink); stroke-width: 2.1; stroke-linecap: round; }
+.observer-rotor, .observer-arrow { fill: var(--ink); }
+.observer-guide { stroke: var(--trace-a); stroke-width: 1.3; stroke-dasharray: 4 4; }
+.observer-guide.orthogonal { stroke: var(--trace-b); }
+.observer-point { fill: var(--trace-a); stroke: var(--plot-bg); stroke-width: 1.4; }
+.observer-point.orthogonal { fill: var(--trace-b); }
+.observer-label { fill: var(--ink); font-size: 13px; }
 .lesson-figure.renderer-figure { --lesson-width: 66rem; }
 
 .spectral-panel .scene { --scene-height: clamp(16rem, 40svh, 25rem); }

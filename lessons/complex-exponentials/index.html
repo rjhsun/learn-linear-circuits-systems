@@ -18,9 +18,18 @@
     <!-- renderer:complex-helix:rotation -->
     <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">
       <h2 id="quadrature-title">Distinguishing positive and negative frequency</h2>
-      <div class="figure-controls"><button type="button" id="reverse-rotation">Reverse direction</button><label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label><label class="field"><span class="field-title">Position in cycle <output id="carousel-angle-value" for="carousel-angle" aria-live="off">0.15</output></span><input id="carousel-angle" type="range" min="0" max="1" step="0.01" value="0.15"></label><button type="button" id="carousel-play">Play</button></div><div class="quadrature-grid"><svg id="carousel" role="img" aria-label="Top view of a rotating point"></svg>
-      <div><p class="mini-caption">First observer · cosine</p><div id="observer-one"></div><div id="observer-two-wrap" hidden><p class="mini-caption">Orthogonal observer · sine</p><div id="observer-two"></div></div></div></div>
-      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>The projections are <span data-tex="\cos(\omega t),\,\sin(\omega t)">cos(ωt), sin(ωt)</span>. Reversing the rotation preserves cosine and reverses sine. Together they identify the direction.</p></div></details>
+      <div class="figure-controls quadrature-observers" role="group" aria-label="Visible views">
+        <label class="check"><input type="checkbox" id="show-rotation" checked> Show rotation</label>
+        <label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label>
+      </div>
+      <svg class="quadrature-stage" id="carousel" role="img" aria-label="Edge-on rotation and the first observer's side view"></svg>
+      <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation and time">
+        <button type="button" id="reverse-rotation">Reverse direction</button>
+        <button type="button" id="carousel-play">Play</button>
+        <label class="field"><span>Position in cycle</span><input id="carousel-angle" type="range" min="0" max="1" step="0.01" value="0.15"></label>
+      </div>
+      <div class="screen-reader" id="rotation-status" aria-live="polite"></div>
+      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>The projections are <span data-tex="\cos(\omega t),\,\sin(\omega t)">cos(ωt), sin(ωt)</span>. Reversing the rotation preserves cosine and reverses sine. Viewed from above, positive frequency turns counterclockwise and negative frequency turns clockwise.</p></div></details>
     </section>
     <!-- renderer:complex-spectrum:lesson -->
     <section class="lesson-figure" id="time-component" aria-labelledby="time-component-title">
