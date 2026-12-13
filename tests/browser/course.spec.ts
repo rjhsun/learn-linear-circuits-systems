@@ -132,6 +132,37 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   await expect(sum).toHaveAttribute('d', summed!);
 });
 
+test('Euler’s formula links the helix sum to the end-on vectors', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(lesson('complex-exponentials'));
+  const euler = page.locator('#euler-formula');
+  await expect(page.locator('#euler-formula + #quadrature')).toHaveCount(1);
+  await expect(euler.getByRole('heading', { name: 'Euler’s formula' })).toBeVisible();
+  const time = euler.getByRole('slider', { name: 'Position in cycle' });
+  const cosine = euler.getByRole('button', { name: 'Cosine', exact: true });
+  const sine = euler.getByRole('button', { name: 'Sine', exact: true });
+  const sumTrack = euler.locator('.helix-track.sum-track');
+  const sumCursor = euler.locator('[data-helix-tip="sum-track"] .cursor-dot');
+  const endOn = euler.locator('#euler-end-on');
+  await expect(cosine).toHaveAttribute('aria-pressed', 'true');
+  await expect(euler.locator('.helix-track')).toHaveCount(3);
+  const cosineTrack = await sumTrack.getAttribute('d');
+  await time.press('Home');
+  await expect(endOn.locator('.euler-vector-head.sum-track')).toBeVisible();
+  const cosineHeight = await sumCursor.getAttribute('cy');
+  await sine.press('Space');
+  await expect(sine).toHaveAttribute('aria-pressed', 'true');
+  await expect(sumTrack).not.toHaveAttribute('d', cosineTrack!);
+  await expect(sumCursor).not.toHaveAttribute('cy', cosineHeight!);
+  await expect(endOn.locator('.euler-zero.sum-track')).toBeVisible();
+  await euler.getByRole('button', { name: 'Step' }).click();
+  await expect(time).toHaveValue('0.05');
+  await expect(endOn.locator('.euler-vector-head.sum-track')).toBeVisible();
+  await cosine.click();
+  await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
+  await expect(time).toHaveValue('0.05');
+});
+
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(lesson('complex-exponentials'));

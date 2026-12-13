@@ -16,6 +16,28 @@
     <header class="lesson-intro reading-width"><h1>Complex rotation</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <!-- renderer:complex-helix:rotation -->
+    <section class="lesson-figure" id="euler-formula" aria-labelledby="euler-title">
+      <h2 id="euler-title">Euler’s formula</h2>
+      <div class="figure-controls euler-modes" role="group" aria-label="Waveform">
+        <button type="button" data-euler-wave="cosine" aria-pressed="true">Cosine</button>
+        <button type="button" data-euler-wave="sine" aria-pressed="false">Sine</button>
+      </div>
+      <div class="euler-views">
+        <svg class="scene" id="euler-helices" role="img" aria-label="Two counter-rotating helices and their real cosine sum">
+          <g data-euler-tracks></g><g data-euler-cursor></g>
+        </svg>
+        <svg class="scene" id="euler-end-on" role="img" aria-label="End-on complex plane. The imaginary components cancel and the sum stays on the real axis."></svg>
+      </div>
+      <div class="plot-key" aria-label="Traces">
+        <span><i class="plot-blue"></i> Positive rotation</span>
+        <span><i class="plot-orange plot-component"></i> Negative rotation</span>
+        <span><i class="plot-neutral"></i> <span data-euler-sum>Cosine sum</span></span>
+      </div>
+      <div class="figure-controls euler-playback" role="group" aria-label="Time controls">
+        <button type="button" id="euler-play">Play</button>
+        <label class="field">Position in cycle<input id="euler-time" type="range" min="0" max="1" step="0.01" value="0.16"></label>
+      </div>
+    </section>
     <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">
       <h2 id="quadrature-title">Distinguishing positive and negative frequency</h2>
       <div class="quadrature-layout">

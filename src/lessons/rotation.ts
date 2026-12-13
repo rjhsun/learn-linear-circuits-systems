@@ -7,8 +7,10 @@ import { mountPlot } from '../visualization/lesson-plot';
 import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
 import { element } from './dom';
+import { mountEulerFormula } from './euler';
 
 mountHelix(element(document, '#complex-helix'));
+mountEulerFormula(element(document, '#euler-formula'));
 
 const quadrature = element<HTMLElement>(document, '#quadrature');
 const speed = element<HTMLInputElement>(quadrature, '#carousel-speed');
