@@ -20,11 +20,11 @@ function lessonHelixMarkup(markup: string): string {
 function rendererMarkup(kind: string, mode: string): string {
   const markup = readFileSync(new URL('./src/templates/' + kind + '.html', import.meta.url), 'utf8');
   if (mode === 'rotation') return lessonHelixMarkup(markup)
-    .replace('>Complex helix</h2>', '>Complex helix <span data-tex="e^{j\\omega t}">e^(jωt)</span></h2>')
+    .replace('>Complex helix</h2>', String.raw`>The complex exponential: <span data-tex="e^{j\omega t}">e^(jωt)</span></h2>`)
     .replace(/\s*<option value="laplace">[^<]+<\/option>/, '');
   if (mode === 'laplace') return lessonHelixMarkup(markup)
     .replace('>Complex helix</h2>',
-      String.raw`>Complex helix <span data-tex="e^{st}=e^{\sigma t}e^{j\omega t}">e^(st) = e^(σt)e^(jωt)</span></h2>`)
+      String.raw`>Complex exponential with growth/decay: <span data-tex="e^{st}=e^{\sigma t}e^{j\omega t}">e^(st) = e^(σt)e^(jωt)</span></h2>`)
     .replace(/<select id="helix-example">[\s\S]*?<\/select>/,
       '<select id="helix-example"><option value="laplace" selected>Growth and decay</option></select>')
     .replace('<label class="example-control" for="helix-example">', '<label class="example-control" for="helix-example" hidden>');

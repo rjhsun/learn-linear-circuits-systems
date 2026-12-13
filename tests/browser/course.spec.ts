@@ -307,8 +307,8 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(lesson('complex-exponentials'));
   await expect(page.getByRole('heading', { level: 1, name: 'Complex frequency' })).toBeVisible();
-  await expect(page.locator('#helix-title')).not.toContainText('helix of');
-  await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText('e^{j\\omega t}');
+  await expect(page.locator('#helix-title')).toContainText('The complex exponential:');
+  await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText(String.raw`e^{j\omega t}`);
   await expect(page.getByRole('heading', { name: 'Distinguishing positive and negative frequency' })).toBeVisible();
   const quadrature = page.locator('#quadrature');
   const stage = quadrature.locator('#carousel');
@@ -463,6 +463,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(burstSpectrum.locator('path.stem.plot-orange')).toHaveCount(4);
 
   await page.goto(lesson('laplace'));
+  await expect(page.locator('#helix-title')).toContainText('Complex exponential with growth/decay:');
   await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText(String.raw`e^{st}=e^{\sigma t}e^{j\omega t}`);
   const weight = page.getByRole('region', { name: 'Why weight a signal?' });
   const sigma = weight.getByRole('slider', { name: 'Weighting σ' });
