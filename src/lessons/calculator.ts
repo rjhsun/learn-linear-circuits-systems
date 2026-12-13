@@ -30,7 +30,9 @@ const toneKey = element<HTMLElement>(root, '#calc-tone-key');
 const systemPlot = element<HTMLSelectElement>(root, '#calculator-system-plot');
 const bodePlot = element<HTMLElement>(root, '#calculator-bode');
 const transferPlot = element<HTMLElement>(root, '#calculator-system-spectrum');
-const convolutionDetails = convolutionTime.closest('details')!;
+const convolutionPanel = element<HTMLElement>(root, '#convolution-panel');
+const convolutionToggle = element<HTMLButtonElement>(root, '#convolution-toggle');
+const convolutionAvailability = element<HTMLElement>(root, '#convolution-availability');
 const frequencyPanels = {
   input: mountPlot(element(root, '#calc-time-in'), 'Calculator input waveform'),
   output: mountPlot(element(root, '#calc-time-out'), 'Calculator output waveform with input reference'),
@@ -286,22 +288,41 @@ function drawImpulse() {
     : 'The impulse response is an ordinary function for this system.');
 }
 
+function convolutionUnavailable(): string | null {
+  if (input.atoms.length) {
+    return 'An impulse picks out one point of the shifted impulse response. Try a pulse or step to see a shaded overlap.';
+  }
+  if (input.finiteStart === undefined) {
+    return 'This input has no start time. The demo builds the overlap from when the input begins. Try a pulse or step.';
+  }
+  return null;
+}
+
+function refreshConvolution() {
+  const reason = convolutionUnavailable();
+  if (reason) {
+    convolutionPanel.hidden = true;
+    convolutionToggle.setAttribute('aria-describedby', convolutionAvailability.id);
+  } else {
+    convolutionToggle.removeAttribute('aria-describedby');
+  }
+  convolutionAvailability.textContent = reason ?? '';
+  const open = !convolutionPanel.hidden;
+  convolutionToggle.textContent = reason ? 'Try pulse example' : open ? 'Hide convolution' : 'Show convolution';
+  convolutionToggle.setAttribute('aria-expanded', String(open));
+  drawConvolution();
+}
+
 function drawConvolution() {
-  if (!convolutionDetails.open) return;
+  if (convolutionPanel.hidden) return;
   const t = convolutionTime.valueAsNumber;
+  const values = causalConvolution(input, system, t);
+  if (!values) return;
   element<HTMLOutputElement>(root, '#convolution-time-value').value = displayNumber(t) + ' s';
   const note = element<HTMLElement>(root, '#convolution-note');
-  const plots = element<HTMLElement>(root, '#convolution-plots');
-  const values = causalConvolution(input, system, t);
-  if (!values || input.atoms.length) {
-    plots.hidden = true;
-    renderMathText(note, input.atoms.length
-      ? 'An impulse picks out one point of the shifted impulse response. Try a pulse or step to see a shaded overlap.'
-      : 'This input has no start time. The demo builds the overlap from when the input begins. Try a pulse or step.');
-    return;
-  }
-  plots.hidden = false;
-  const lambda = [Math.min(-1.05, input.finiteStart! - 0.2), Math.max(3.2, t + 0.2)] as const;
+  const impulses = system.atoms.map((atom) => ({ x: t - atom.t, y: atom.weight, className: 'plot-violet' }));
+  const lambda = [Math.min(-1.05, input.finiteStart! - 0.2, ...impulses.map(({ x }) => x - 0.2)),
+    Math.max(3.2, t + 0.2)] as const;
   const shifted = (l: number) => system.regular(t - l);
   const product = (l: number) => input.at(l).re * shifted(l);
   const { omega } = system.settings;
@@ -311,7 +332,8 @@ function drawConvolution() {
     ...Array.from({ length: 161 }, (_, n) => lambda[0] + (lambda[1] - lambda[0]) * n / 160),
     ...knots,
   ])].sort((a, b) => a - b);
-  const displayScale = Math.max(1.25, ...points.map((l) => Math.abs(shifted(l)) * 1.12));
+  const displayScale = Math.max(1.25, ...points.map((l) => Math.abs(shifted(l)) * 1.12),
+    ...impulses.map(({ y }) => Math.abs(y) * 1.12));
   const polygon = (positive: boolean): XY[] => [
     ...points.map((l) => [l, positive ? Math.max(product(l), 0) : Math.min(product(l), 0)] as const),
     [lambda[1], 0], [lambda[0], 0],
@@ -319,17 +341,21 @@ function drawConvolution() {
   frequencyPanels.overlap.update({ x: lambda, y: [-displayScale, displayScale], xLabel: 'λ (s)', traces: [
     { className: 'plot-blue', evaluate: (l) => input.at(l).re, breaks: input.breaks },
     { className: 'plot-violet', evaluate: shifted, breaks: [t], knots },
-  ] });
+  ], stems: impulses, stemsAreImpulses: true });
   frequencyPanels.product.update({ x: lambda, y: [-displayScale, displayScale], xLabel: 'λ (s)',
-    traces: [{ className: 'plot-neutral', evaluate: product, breaks: [...input.breaks, t] }],
+    traces: [{ className: 'plot-neutral', evaluate: product, breaks: [...input.breaks, t], knots }],
+    stems: impulses.map((stem) => ({ ...stem, y: stem.y * input.at(stem.x).re })).filter(({ y }) => y !== 0),
+    stemsAreImpulses: true,
     areas: [{ points: polygon(true) }, { points: polygon(false), className: 'negative-area' }],
   });
-  frequencyPanels.convolution.update({ x: xTime, y: timeRange, xLabel: 't (s)', guides: [t], traces: [{
-    className: 'plot-orange', evaluate: output.value, breaks: output.breaks,
-  }] });
+  const selectedOutput = output.value(t);
+  frequencyPanels.convolution.update({ x: xTime, y: timeRange, xLabel: 't (s)', guides: [t],
+    point: { x: t, y: selectedOutput, className: 'plot-orange' },
+    traces: [{ className: 'plot-orange', evaluate: output.value, breaks: output.breaks }],
+  });
   renderMathText(note, String.raw`Signed area \(\approx${mathNumber(values.regular)}\)`
     + (system.atoms.length ? String.raw` · impulse contribution \(${mathNumber(values.direct)}\)` : '')
-    + String.raw` · \(y(t)=${mathNumber(output.value(t))}\).`);
+    + String.raw` · \(y(t)=${mathNumber(selectedOutput)}\).`);
 }
 
 function refreshControls() {
@@ -369,7 +395,7 @@ function recompute() {
   calculationNote.hidden = !output.note;
   updateSpectrum();
   drawImpulse();
-  drawConvolution();
+  refreshConvolution();
 }
 
 preset.addEventListener('change', () => { applyPreset(preset.value); recompute(); });
@@ -379,7 +405,17 @@ for (const field of [inputChoice, inputOmega, inputWidth, systemOmega, q, delay]
 for (const field of [mode, sigma]) field.addEventListener('input', updateSpectrum);
 highlightTone.addEventListener('change', drawTime);
 systemPlot.addEventListener('change', updateSpectrum);
-convolutionDetails.addEventListener('toggle', drawConvolution);
+convolutionToggle.addEventListener('click', () => {
+  if (convolutionUnavailable()) {
+    preset.value = 'pulse';
+    applyPreset(preset.value);
+    convolutionPanel.hidden = false;
+    recompute();
+  } else {
+    convolutionPanel.hidden = !convolutionPanel.hidden;
+    refreshConvolution();
+  }
+});
 convolutionTime.addEventListener('input', drawConvolution);
 element(root, '#calc-share').addEventListener('click', share);
 applyPreset('default');

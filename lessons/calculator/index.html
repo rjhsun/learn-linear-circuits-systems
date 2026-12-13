@@ -91,18 +91,45 @@
       <div id="system-choices" class="calculator-systems" role="group" aria-label="Choose system"></div>
 
       <div class="calculator-plots">
-        <div class="calculator-input-time">
+        <div class="calculator-time-plot calculator-input-time">
           <h3>Input waveform <span data-tex="x(t)">x(t)</span></h3>
           <div id="calc-time-in"></div>
         </div>
-        <div class="calculator-impulse">
-          <h3>Impulse response <span data-tex="h(t)">h(t)</span></h3>
+        <div class="calculator-time-plot calculator-impulse">
+          <div class="calculator-impulse-heading">
+            <h3>Impulse response <span data-tex="h(t)">h(t)</span></h3>
+            <button id="convolution-toggle" type="button" aria-controls="convolution-panel" aria-expanded="false">Try pulse example</button>
+            <span id="convolution-availability" class="screen-reader"></span>
+          </div>
           <div id="system-impulse"></div>
         </div>
-        <div class="calculator-output-time">
+        <div class="calculator-time-plot calculator-output-time">
           <h3>Output waveform <span data-tex="y(t)">y(t)</span></h3>
           <div id="calc-time-out"></div>
         </div>
+
+        <section id="convolution-panel" class="calculator-convolution plot-violet" aria-labelledby="convolution-title" hidden>
+          <div class="convolution-heading">
+            <h3 id="convolution-title">Visualize convolution</h3>
+            <label class="field" for="convolution-time">
+              <span class="field-title">Output time <output id="convolution-time-value" for="convolution-time" aria-live="off">0.55 s</output></span>
+              <input id="convolution-time" type="range" min="-1" max="3" step="0.02" value="0.55">
+            </label>
+          </div>
+          <div id="convolution-plots" class="convolution-plots">
+            <div>
+              <p class="mini-caption">Input with flipped+shifted impulse response</p>
+              <div id="convolution-overlap"></div>
+              <div class="plot-key">
+                <span><i class="plot-blue" aria-hidden="true"></i>Input</span>
+                <span><i class="plot-violet" aria-hidden="true"></i>Impulse response</span>
+              </div>
+            </div>
+            <div><p class="mini-caption">Signed product and area</p><div id="convolution-product"></div></div>
+            <div><p class="mini-caption">Output</p><div id="convolution-output"></div></div>
+          </div>
+          <p class="plot-note" id="convolution-note"></p>
+        </section>
 
         <div class="figure-controls calculator-spectrum-controls">
           <label class="field" for="calc-sigma" hidden>
@@ -149,32 +176,6 @@
         </div>
       </div>
 
-      <details class="math-details">
-        <summary>Visualize convolution</summary>
-        <div class="math-body">
-          <div class="figure-controls">
-            <label class="field" for="convolution-time">
-              <span class="field-title">Output time <span data-tex="t">t</span> <output id="convolution-time-value" for="convolution-time" aria-live="off">0.55 s</output></span>
-              <input id="convolution-time" type="range" min="-1" max="3" step="0.02" value="0.55">
-            </label>
-          </div>
-          <p class="plot-note" id="convolution-note"></p>
-          <div id="convolution-plots">
-            <div class="plot-grid">
-              <div>
-                <p class="mini-caption">Input with flipped+shifted impulse response</p>
-                <div id="convolution-overlap"></div>
-                <div class="plot-key">
-                  <span><i class="plot-blue" aria-hidden="true"></i>Input</span>
-                  <span><i class="plot-violet" aria-hidden="true"></i>Impulse response</span>
-                </div>
-              </div>
-              <div><p class="mini-caption">Signed product and area</p><div id="convolution-product"></div></div>
-            </div>
-            <div><p class="mini-caption">Output</p><div id="convolution-output"></div></div>
-          </div>
-        </div>
-      </details>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">

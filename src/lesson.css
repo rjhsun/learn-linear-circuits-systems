@@ -45,7 +45,8 @@
 .lesson-plot .zero { stroke: var(--axis); stroke-width: 1; }
 .lesson-plot .series { stroke: var(--series, var(--ink)); stroke-width: 2.25; stroke-linejoin: round; }
 .lesson-plot .stem { stroke: var(--series, var(--trace-a)); stroke-width: 1.65; }
-.lesson-plot .stem-dot { fill: var(--series, var(--trace-a)); }
+.lesson-plot .stem-dot, .lesson-plot .plot-point { fill: var(--series, var(--trace-a)); }
+.lesson-plot .plot-point { stroke: var(--plot-bg); stroke-width: 1.25; }
 .lesson-plot .axis-caption { fill: var(--muted); font-size: 11px; font-family: KaTeX_Main, system-ui, sans-serif; }
 .lesson-plot .band { fill: var(--trace-a); fill-opacity: 0.14; }
 .lesson-plot .negative-area { fill: var(--trace-b); fill-opacity: 0.17; }
@@ -206,14 +207,26 @@
 .calculator-flow .field, .calculator-spectrum-controls .field { width: 100%; min-width: 0; }
 #calc-share-url { width: min(100%, 25rem); min-height: 2.65rem; font: inherit; font-size: 0.84rem; }
 .calculator-plots {
-  grid-template-areas: "xt ht yt" "controls controls controls" "xf system yf";
+  --convolution-row: ;
+  grid-template-areas: "xt ht yt" "xt ht yt" var(--convolution-row) "controls controls controls" "xf system yf";
   align-items: start;
 }
+.calculator-plots:has(> .calculator-convolution:not([hidden])) {
+  --convolution-row: "convolution convolution convolution";
+}
 .calculator-plots > div { min-width: 0; }
+.calculator-time-plot { display: grid; grid-template-rows: subgrid; row-gap: 0.35rem; }
 .calculator-plots h3 { margin: 0 0 0.35rem; }
 .calculator-input-time { grid-area: xt; }
 .calculator-impulse { grid-area: ht; }
 .calculator-output-time { grid-area: yt; }
+.calculator-time-plot h3 { margin: 0; align-self: center; }
+.calculator-impulse-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.4rem;
+}
+.calculator-impulse-heading h3 { font-size: 0.9rem; }
+#convolution-toggle { font-size: 0.8rem; min-height: 2.75rem; padding-inline: 0.45rem; margin-inline-start: auto; }
+#convolution-toggle[aria-expanded="true"] { background: var(--inset); }
 .calculator-spectrum-controls {
   grid-area: controls; margin: 0.15rem 0 0; padding-top: 0.55rem; border-top: 1px solid var(--stroke);
   align-items: center; gap: 0.4rem 0.9rem;
@@ -241,7 +254,20 @@
 #calculator-system-spectrum { --curve-color: var(--series); }
 .calculator-bode-plots { display: grid; gap: 0.45rem; }
 .calculator-bode-plots .lesson-plot { height: calc((var(--scene-height) - 0.45rem) / 2); }
-#convolution-output { margin-top: 0.7rem; }
+.calculator-convolution {
+  grid-area: convolution; min-width: 0; padding-top: 0.65rem;
+  border-top: 2px solid var(--series);
+}
+.convolution-heading {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.convolution-heading .field { width: min(100%, 17rem); font-size: 0.86rem; }
+.convolution-heading .field input { accent-color: var(--series); }
+.convolution-plots { display: grid; grid-template-columns: var(--calculator-columns); gap: 0.4rem 0.85rem; }
+.convolution-plots > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; min-width: 0; }
+.convolution-plots .mini-caption { align-self: end; margin-bottom: 0; }
+.convolution-plots .plot-key { margin-top: 0; }
 .calculator-systems {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.4rem;
   margin-bottom: 0.95rem;
@@ -258,8 +284,11 @@
   }
   .calculator-plots {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "xt yt" "ht ht" "controls controls" "xf yf" "system system";
+    grid-template-areas: "xt yt" "xt yt" "ht ht" "ht ht" var(--convolution-row) "controls controls" "xf yf" "system system";
   }
+  .calculator-plots:has(> .calculator-convolution:not([hidden])) { --convolution-row: "convolution convolution"; }
+  .convolution-plots { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
+  .convolution-plots > div { grid-template-rows: auto; grid-row: auto; gap: 0.35rem; }
   .calculator-bode-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #system-formula { font-size: clamp(0.64rem, 2.6cqw, 0.94rem); }
 }
@@ -276,7 +305,7 @@
   .calculator-system-settings { padding-inline-start: 0.35rem; }
   .calculator-plots {
     --scene-height: clamp(13rem, 100cqw, 18rem);
-    grid-template-areas: "xt yt" "ht ht" "controls controls" "xf xf" "yf yf" "system system";
+    grid-template-areas: "xt yt" "xt yt" "ht ht" "ht ht" var(--convolution-row) "controls controls" "xf xf" "yf yf" "system system";
   }
   .calculator-bode-plots { grid-template-columns: minmax(0, 1fr); }
   #calculator-system-plot { min-height: 2.75rem; }

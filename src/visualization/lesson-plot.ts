@@ -22,6 +22,7 @@ export interface PlotSpec {
   stems?: readonly { x: number; y: number; className?: string }[];
   stemsAreImpulses?: boolean;
   guides?: readonly number[];
+  point?: { x: number; y: number; className: string };
   cursor?: number;
   level?: { value: number; label: string };
   band?: Interval;
@@ -138,6 +139,7 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
         : circle(tip, 2, 'stem-dot ' + (stem.className ?? ''));
       return line({ x: tip.x, y: zero }, tip, 'stem ' + (stem.className ?? '')) + mark;
     }).join('');
+    const point = spec.point ? circle(at([spec.point.x, spec.point.y]), 3.8, 'plot-point ' + spec.point.className) : '';
     const bottomLabels = spec.xTicks
       ? spec.xTicks.map(({ value, label: name }) => label({ x: c.x(value), y: c.height - 8 }, name, 'axis-caption')).join('')
       : spec.x[0] <= 0 && spec.x[1] >= 0
@@ -150,7 +152,7 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
       + (spec.yLabel ? label({ x: c.left, y: 13 }, spec.yLabel, 'axis-caption', 'start') : '');
     svg.innerHTML = '<defs><clipPath id="' + id + '"><rect x="' + (c.left - 1) + '" y="' + (c.top - 1)
       + '" width="' + (c.right - c.left + 2) + '" height="' + (c.bottom - c.top + 2) + '"/></clipPath></defs>'
-      + '<g clip-path="url(#' + id + ')">' + grid + band + areas + guides + level + traces + stems + '</g>' + cursor + captions;
+      + '<g clip-path="url(#' + id + ')">' + grid + band + areas + guides + level + traces + stems + point + '</g>' + cursor + captions;
   }
 
   function request() {
