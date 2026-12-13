@@ -6,18 +6,33 @@ import { chapters, chapterIndex, siteHeader } from './site-pages.ts';
 
 const base = '/learn-linear-circuits-systems/';
 
+const signedFrequencyButtons = '<div class="control-row frequency-choices" id="spectral-lines" role="group" aria-label="Signed frequency"></div>';
+const spectrumSignalButtons = `<div class="control-row" id="spectrum-signals" role="group" aria-label="Signal">
+          <button type="button" value="complex" aria-pressed="true">Complex exponential</button>
+          <button type="button" value="cosine" aria-pressed="false">Cosine</button>
+          <button type="button" value="sine" aria-pressed="false">Sine</button>
+          <button type="button" value="multiple" aria-pressed="false">Three real tones</button>
+        </div>`;
+
 function rendererMarkup(kind: string, mode: string): string {
   const markup = readFileSync(new URL('./src/templates/' + kind + '.html', import.meta.url), 'utf8');
   if (mode === 'rotation') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
+    .replace('>Complex helix</h2>', '>Complex helix of <span data-tex="e^{j\\omega t}">e^(jωt)</span></h2>')
     .replace(/\s*<option value="laplace">[^<]+<\/option>/, '');
   if (mode === 'laplace') return markup
     .replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
     .replace(/<select id="helix-example">[\s\S]*?<\/select>/,
       '<select id="helix-example"><option value="laplace" selected>Growth and decay</option></select>')
     .replace('<label class="example-control" for="helix-example">', '<label class="example-control" for="helix-example" hidden>');
-  if (mode === 'lesson') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
-    .replace(/\s*<option value="(?:pulse|zero)">[^<]+<\/option>/g, '')
-    .replace('<option value="complex">', '<option value="complex" selected>');
+  if (kind === 'complex-spectrum') {
+    if (mode === 'lesson') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure spectrum-lesson"')
+      .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
+      .replace('<!-- spectrum-inline-controls -->', signedFrequencyButtons + '<p class="scene-note" id="spectrum-state"></p>')
+      .replace('<!-- spectrum-inspector -->', '');
+    const inspector = readFileSync(new URL('./src/templates/spectrum-inspector.html', import.meta.url), 'utf8');
+    return markup.replace('<!-- spectrum-inline-controls -->', '')
+      .replace('<!-- spectrum-inspector -->', inspector.replace('<!-- spectrum-line-buttons -->', signedFrequencyButtons));
+  }
   return markup;
 }
 

@@ -135,14 +135,31 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(lesson('complex-exponentials'));
+  await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText('e^{j\\omega t}');
+  await expect(page.getByRole('heading', { name: 'Distinguishing positive and negative frequency' })).toBeVisible();
   const top = page.locator('#carousel .observer-point');
   const original = await top.getAttribute('cx');
   await page.getByRole('button', { name: 'Reverse direction' }).click();
   await expect(top).toHaveAttribute('cx', original!);
   await page.getByText('Show orthogonal observer', { exact: true }).click();
   await expect(page.locator('#observer-two svg')).toBeVisible();
-  await page.locator('#spectrum-example').selectOption('sine');
-  await page.getByRole('button', { name: '−ω₀', exact: true }).click();
+  const spectrum = page.locator('#complex-spectrum');
+  const signals = spectrum.getByRole('group', { name: 'Signal', exact: true });
+  const activeSignal = signals.getByRole('button', { pressed: true });
+  const marks = spectrum.locator('[data-spectral-line]');
+  await expect(signals.getByRole('button')).toHaveCount(4);
+  await expect(activeSignal).toHaveText('Complex exponential');
+  await expect(marks).toHaveCount(1);
+  await expect(spectrum.locator('.inspector')).toHaveCount(0);
+  await signals.getByRole('button', { name: 'Three real tones', exact: true }).click();
+  await expect(activeSignal).toHaveText('Three real tones');
+  await expect(marks).toHaveCount(6);
+  await signals.getByRole('button', { name: 'Sine', exact: true }).press('Space');
+  await expect(activeSignal).toHaveText('Sine');
+  await expect(marks).toHaveCount(2);
+  await spectrum.getByRole('button', { name: '−ω₀', exact: true }).click();
+  await expect(page.locator('#component-note')).toContainText('−ω₀');
+  await signals.getByRole('button', { name: 'Sine', exact: true }).click();
   await expect(page.locator('#component-note')).toContainText('−ω₀');
 
   await page.goto(lesson('fourier-synthesis'));

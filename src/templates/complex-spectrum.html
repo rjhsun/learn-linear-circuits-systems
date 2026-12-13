@@ -21,7 +21,8 @@
             <button type="button" data-spectrum-view="phase" aria-pressed="false">Phase</button>
           </div>
           <svg class="scene" data-spectrum-view="complex" role="img" tabindex="0"
-            aria-label="Complex spectrum plot" aria-describedby="spectrum-gesture spectrum-meaning"></svg>
+            aria-label="Complex spectrum plot" aria-describedby="spectrum-gesture spectrum-meaning spectrum-state"></svg>
+          <!-- spectrum-inline-controls -->
             <div class="control-row camera-presets" role="group" aria-label="Spectrum camera">
               <button type="button" data-view="oblique" aria-pressed="true">3D</button>
               <button type="button" data-view="real" aria-pressed="false">Real</button>
@@ -30,30 +31,7 @@
             </div>
             <p class="gesture-note" id="spectrum-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>
         </div>
-        <div class="inspector">
-          <h3>Inspect a frequency</h3>
-          <div class="control-row frequency-choices" id="spectral-lines" role="group" aria-label="Signed frequency"></div>
-          <div class="scene-slider" id="spectral-probe-control" hidden>
-            <label for="spectral-probe">Frequency ω</label>
-            <input id="spectral-probe" type="range" min="-24" max="24" step="0.01" value="0">
-          </div>
-          <p class="readout" id="spectrum-readout"></p>
-          <p class="scene-note" id="spectrum-state"></p>
-          <details>
-            <summary>Numerical details</summary>
-            <p id="spectrum-values"></p>
-          </details>
-          <div class="pulse-controls" id="pulse-controls" hidden>
-            <div class="scene-slider">
-              <div class="slider-label">
-                <label for="pulse-width">Pulse width</label>
-                <output for="pulse-width" aria-live="off">0.75 s</output>
-              </div>
-              <input id="pulse-width" type="range" min="0.4" max="1.2" step="0.01" value="0.75">
-            </div>
-            <label class="checkbox-label"><input id="pulse-delay" type="checkbox" checked> Delay the pulse</label>
-          </div>
-        </div>
+        <!-- spectrum-inspector -->
       </div>
       <p class="figure-note" id="spectrum-meaning"></p>
     </section>

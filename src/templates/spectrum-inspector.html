@@ -1,0 +1,24 @@
+        <div class="inspector">
+          <h3>Inspect a frequency</h3>
+          <!-- spectrum-line-buttons -->
+          <div class="scene-slider" id="spectral-probe-control" hidden>
+            <label for="spectral-probe">Frequency ω</label>
+            <input id="spectral-probe" type="range" min="-24" max="24" step="0.01" value="0">
+          </div>
+          <p class="readout" id="spectrum-readout"></p>
+          <p class="scene-note" id="spectrum-state"></p>
+          <details>
+            <summary>Numerical details</summary>
+            <p id="spectrum-values"></p>
+          </details>
+          <div class="pulse-controls" id="pulse-controls" hidden>
+            <div class="scene-slider">
+              <div class="slider-label">
+                <label for="pulse-width">Pulse width</label>
+                <output for="pulse-width" aria-live="off">0.75 s</output>
+              </div>
+              <input id="pulse-width" type="range" min="0.4" max="1.2" step="0.01" value="0.75">
+            </div>
+            <label class="checkbox-label"><input id="pulse-delay" type="checkbox" checked> Delay the pulse</label>
+          </div>
+        </div>

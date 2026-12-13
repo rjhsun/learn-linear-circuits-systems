@@ -28,23 +28,32 @@ function complexText({ re, im }: Complex, unit = 1): string {
 }
 
 export function mountSpectrum(root: HTMLElement) {
-  const example = element<HTMLSelectElement>(root, '#spectrum-example');
+  const exampleSelect = root.querySelector<HTMLSelectElement>('#spectrum-example');
+  const exampleButtons = [...root.querySelectorAll<HTMLButtonElement>('#spectrum-signals button')];
   const svg = element<SVGSVGElement>(root, 'svg.scene');
   const presetGroup = element<HTMLElement>(root, '.camera-presets');
   const viewGroup = element<HTMLElement>(root, '#spectrum-views');
-  const values = element<HTMLElement>(root, '#spectrum-values');
   const hint = element<HTMLElement>(root, '#spectrum-gesture');
   const lines = element<HTMLElement>(root, '#spectral-lines');
-  const pulse = element<HTMLElement>(root, '#pulse-controls');
-  const width = element<HTMLInputElement>(pulse, '#pulse-width');
-  const delay = element<HTMLInputElement>(pulse, '#pulse-delay');
-  const probe = element<HTMLInputElement>(root, '#spectral-probe');
-  const probeControl = element<HTMLElement>(root, '#spectral-probe-control');
-  const readout = element<HTMLElement>(root, '#spectrum-readout');
   const meaning = element<HTMLElement>(root, '#spectrum-meaning');
   const stateNote = element<HTMLElement>(root, '#spectrum-state');
+  const review = exampleSelect ? {
+    values: element<HTMLElement>(root, '#spectrum-values'),
+    pulse: element<HTMLElement>(root, '#pulse-controls'),
+    width: element<HTMLInputElement>(root, '#pulse-width'),
+    delay: element<HTMLInputElement>(root, '#pulse-delay'),
+    probe: element<HTMLInputElement>(root, '#spectral-probe'),
+    probeControl: element<HTMLElement>(root, '#spectral-probe-control'),
+    readout: element<HTMLElement>(root, '#spectrum-readout'),
+  } : null;
 
-  let spectrum = spectrumExample('sine', width.valueAsNumber, delay.checked);
+  const initialExample = (exampleSelect?.value
+    ?? exampleButtons.find((button) => button.getAttribute('aria-pressed') === 'true')?.value
+    ?? 'complex') as SpectrumExample;
+  function loadExample(example: SpectrumExample) {
+    return spectrumExample(example, review?.width.valueAsNumber ?? 0.75, review?.delay.checked ?? true);
+  }
+  let spectrum = loadExample(initialExample);
   let selected = 2 * Math.PI;
   let view: SpectrumView = 'complex';
   let samples: ReturnType<typeof sampleDensity> = [];
@@ -90,35 +99,40 @@ export function mountSpectrum(root: HTMLElement) {
 
   function choose(omega: number) {
     // The slider and plot share one continuous probe even after a click between steps.
-    if (spectrum.kind === 'density') {
-      probe.value = String(omega);
-      selected = probe.valueAsNumber;
+    if (spectrum.kind === 'density' && review) {
+      review.probe.value = String(omega);
+      selected = review.probe.valueAsNumber;
     } else {
       selected = omega;
     }
     for (const button of lineButtons) button.setAttribute('aria-pressed', String(Number(button.value) === selected));
     const entry = spectrum.kind === 'lines' ? spectrum.lines.find((line) => line.omega === selected) : null;
     const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
-    readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
-      : value ? 'ω = ' + format(selected) + ' rad/s   ·   X = ' + complexText(value)
-      : 'Sample unavailable';
-    if (value) {
-      const angle = phase(value);
-      const numericValue = entry ? ' · W = ' + complexText(value) : '';
-      values.textContent = 'ω ' + format(selected) + ' rad/s' + numericValue + ' · magnitude ' + format(magnitude(value))
-        + ' · phase ' + (angle === null ? 'undefined' : format(angle * 180 / Math.PI) + '°');
-    } else {
-      values.textContent = '';
+    if (review) {
+      review.readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
+        : value ? 'ω = ' + format(selected) + ' rad/s   ·   X = ' + complexText(value)
+        : 'Sample unavailable';
+      if (value) {
+        const angle = phase(value);
+        const numericValue = entry ? ' · W = ' + complexText(value) : '';
+        review.values.textContent = 'ω ' + format(selected) + ' rad/s' + numericValue + ' · magnitude ' + format(magnitude(value))
+          + ' · phase ' + (angle === null ? 'undefined' : format(angle * 180 / Math.PI) + '°');
+      } else {
+        review.values.textContent = '';
+      }
     }
     root.dispatchEvent(new CustomEvent('spectral-selection', { detail: { omega: selected, value, label: entry?.label } }));
     stage.invalidate();
   }
 
-  function setExample() {
-    spectrum = spectrumExample(example.value as SpectrumExample, width.valueAsNumber, delay.checked);
+  function setExample(example: SpectrumExample) {
+    spectrum = loadExample(example);
+    for (const button of exampleButtons) button.setAttribute('aria-pressed', String(button.value === example));
     const density = spectrum.kind === 'density';
-    probeControl.hidden = !density;
-    pulse.hidden = !density;
+    if (review) {
+      review.probeControl.hidden = !density;
+      review.pulse.hidden = !density;
+    }
     lines.hidden = density;
     meaning.textContent = density
       ? 'Trace the density curve and its shaded surface.'
@@ -140,8 +154,10 @@ export function mountSpectrum(root: HTMLElement) {
       choose(spectrum.lines.find((line) => line.omega > 0)?.omega ?? spectrum.lines[0].omega);
     } else {
       samples = sampleDensity(spectrum);
-      probe.min = String(-spectrum.omegaLimit);
-      probe.max = String(spectrum.omegaLimit);
+      if (review) {
+        review.probe.min = String(-spectrum.omegaLimit);
+        review.probe.max = String(spectrum.omegaLimit);
+      }
       choose(3.5);
     }
   }
@@ -156,20 +172,27 @@ export function mountSpectrum(root: HTMLElement) {
     hint.hidden = view !== 'complex';
     stage.invalidate();
   });
-  probe.addEventListener('input', () => choose(probe.valueAsNumber));
-  example.addEventListener('change', setExample);
-  width.addEventListener('input', () => {
-    element<HTMLOutputElement>(pulse, 'output').value = format(width.valueAsNumber) + ' s';
-    spectrum = spectrumExample('pulse', width.valueAsNumber, delay.checked);
-    if (spectrum.kind === 'density') samples = sampleDensity(spectrum);
-    choose(selected);
-  });
-  delay.addEventListener('change', () => {
-    spectrum = spectrumExample('pulse', width.valueAsNumber, delay.checked);
-    if (spectrum.kind === 'density') samples = sampleDensity(spectrum);
-    choose(selected);
-  });
-  setExample();
+  for (const button of exampleButtons) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') !== 'true') setExample(button.value as SpectrumExample);
+    });
+  }
+  if (exampleSelect && review) {
+    function updatePulse() {
+      spectrum = loadExample('pulse');
+      if (spectrum.kind === 'density') samples = sampleDensity(spectrum);
+      choose(selected);
+    }
+    const widthOutput = element<HTMLOutputElement>(review.pulse, 'output');
+    review.probe.addEventListener('input', () => choose(review.probe.valueAsNumber));
+    exampleSelect.addEventListener('change', () => setExample(exampleSelect.value as SpectrumExample));
+    review.width.addEventListener('input', () => {
+      widthOutput.value = format(review.width.valueAsNumber) + ' s';
+      updatePulse();
+    });
+    review.delay.addEventListener('change', updatePulse);
+  }
+  setExample(initialExample);
 }
 
 export function mountHelix(root: HTMLElement) {
