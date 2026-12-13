@@ -76,7 +76,10 @@
   .lesson-plot { height: clamp(7.6rem, 20svh, 11.8rem); }
 }
 
-.quadrature-observers { align-items: center; margin-bottom: 0.4rem; }
+#quadrature { --lesson-width: 66rem; }
+.quadrature-layout { display: grid; gap: 0.75rem 1.15rem; align-items: start; }
+.quadrature-layout > div { min-width: 0; }
+.quadrature-observers { align-items: center; margin: 0 0 0.4rem; }
 .quadrature-observers .check { min-height: 2.75rem; }
 .quadrature-stage {
   display: block;
@@ -88,7 +91,27 @@
 }
 .quadrature-stage.is-overhead { height: clamp(15rem, 37svh, 18rem); }
 .quadrature-playback { align-items: center; }
-.quadrature-playback .field { flex-basis: 10rem; }
+.quadrature-playback .field { flex-basis: 100%; }
+.quadrature-spectra { margin-top: 0.15rem; }
+.quadrature-spectra h3 { font-size: 0.9rem; margin: 0.6rem 0 0.3rem; }
+.observer-magnitudes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 0.55rem; }
+.observer-magnitudes > section { min-width: 0; }
+.quadrature-spectra .scene { --scene-height: clamp(11.5rem, 26svh, 14rem); }
+#observer-sum-spectrum { --scene-height: clamp(15rem, 34svh, 18rem); }
+.observer-weight-key { margin-top: 0.4rem; }
+.observer-weight-key .plot-reference-weight { border-top-style: dashed; opacity: 0.7; }
+.observer-weight-cosine { --weight-color: var(--trace-a); }
+.observer-weight-sine, .observer-weight-quadrature { --weight-color: var(--trace-b); }
+.observer-weight-sum { --weight-color: var(--ink); }
+.observer-weight-shaft { fill: none; stroke: var(--weight-color); stroke-width: 2.15; }
+.observer-weight-head { fill: var(--weight-color); }
+#observer-sum-spectrum .observer-weight-sine { opacity: 0.55; stroke-dasharray: 3 3; }
+#observer-sum-spectrum .observer-weight-sum { stroke-width: 2.55; }
+.observer-vector-guide { fill: none; stroke: var(--axis); stroke-width: 1; }
+.observer-cancelled { fill: var(--plot-bg); stroke: var(--ink); stroke-width: 1.5; }
+@media (min-width: 45rem) {
+  .quadrature-layout { grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.25fr); margin-top: 0.65rem; }
+}
 .observer-orbit, .observer-axis, .observer-arm, .observer-turn, .observer-guide { fill: none; }
 .observer-orbit, .observer-axis { stroke: var(--axis); stroke-width: 1.15; }
 .observer-arm { stroke: var(--muted); stroke-width: 1.5; }

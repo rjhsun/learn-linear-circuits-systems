@@ -2,27 +2,48 @@ import 'katex/dist/katex.min.css';
 import { tau } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
+import { observerWeights, renderObserverMagnitude, renderObserverSum } from '../renderers/observer-spectra';
 import { mountPlot } from '../visualization/lesson-plot';
+import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
 import { element } from './dom';
 
 mountHelix(element(document, '#complex-helix'));
 
 const quadrature = element<HTMLElement>(document, '#quadrature');
-const angle = element<HTMLInputElement>(quadrature, '#carousel-angle');
+const speed = element<HTMLInputElement>(quadrature, '#carousel-speed');
 const showRotation = element<HTMLInputElement>(quadrature, '#show-rotation');
 const orthogonal = element<HTMLInputElement>(quadrature, '#show-quadrature');
 const play = element<HTMLButtonElement>(quadrature, '#carousel-play');
 const svg = element<SVGSVGElement>(quadrature, '#carousel');
 const status = element<HTMLElement>(quadrature, '#rotation-status');
+const sumSpectrum = element<SVGSVGElement>(quadrature, '#observer-sum-spectrum');
+const extraSpectra = quadrature.querySelectorAll<HTMLElement>('[data-orthogonal-spectrum]');
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 let size = { width: 0, height: 0 };
-let direction = 1;
-let position = angle.valueAsNumber;
+let direction: 1 | -1 = 1;
+let phase = 0.15 * tau;
+let angularSpeed = speed.valueAsNumber;
 let wantsPlay = !preference.matches;
 let visible = false;
 let frame = 0;
 let previous = 0;
+let weights = observerWeights(angularSpeed, direction);
+
+const spectrumCamera = mountOrthographicStages([
+  {
+    svg: element(quadrature, '#observer-cosine-spectrum'),
+    options: { render: (frame) => ({ world: renderObserverMagnitude(frame, weights, 'cosine') }) },
+  },
+  {
+    svg: element(quadrature, '#observer-sine-spectrum'),
+    options: { render: (frame) => ({ world: renderObserverMagnitude(frame, weights, 'sine') }) },
+  },
+  {
+    svg: sumSpectrum,
+    options: { render: (frame) => ({ world: renderObserverSum(frame, weights) }) },
+  },
+], element(quadrature, '#observer-camera'));
 
 function redraw() {
   const { width, height } = size;
@@ -32,12 +53,12 @@ function redraw() {
   const radius = Math.min(width * 0.235, 82);
   const sideY = height - 37;
   const orthogonalX = center.x + radius + 33;
-  const phase = direction * tau * position;
+  const angle = direction * phase;
   const onOrbit = (theta: number) => ({
     x: center.x + radius * Math.cos(theta),
     y: center.y - radius * Math.sin(theta),
   });
-  const point = onOrbit(phase);
+  const point = onOrbit(angle);
   const sidePoint = { x: point.x, y: sideY };
   const orthogonalPoint = { x: orthogonalX, y: point.y };
 
@@ -46,13 +67,13 @@ function redraw() {
     const source = overhead ? point : { x: point.x, y: center.y };
     markup += '<g class="observer-rotation">';
     if (overhead) {
-      const arcStart = onOrbit(phase - direction * 0.52);
+      const arcStart = onOrbit(angle - direction * 0.52);
       const sweep = direction > 0 ? '0' : '1';
       markup += circle(center, radius, 'observer-orbit')
         + line(center, point, 'observer-arm')
         + '<path class="observer-turn" d="' + pathData([arcStart]) + 'A' + pixel(radius) + ' ' + pixel(radius)
         + ' 0 0 ' + sweep + ' ' + pixel(point.x) + ' ' + pixel(point.y) + '"/>'
-        + arrowHead(onOrbit(phase - direction * 0.24), point, 8, 'observer-arrow')
+        + arrowHead(onOrbit(angle - direction * 0.24), point, 8, 'observer-arrow')
         + line(source, orthogonalPoint, 'observer-guide orthogonal');
     } else {
       markup += line({ x: center.x - radius, y: center.y }, { x: center.x + radius, y: center.y }, 'observer-orbit')
@@ -76,20 +97,24 @@ function redraw() {
       + label({ x: orthogonalX, y: Math.max(19, center.y - radius - 12) }, 'Observer 2', 'observer-label') + '</g>';
   }
   svg.innerHTML = markup;
-  const sliderValue = position.toFixed(2);
-  if (Number(sliderValue) !== angle.valueAsNumber) angle.value = sliderValue;
-  const relativeTime = Math.round(position * 100) + ' percent of a cycle';
-  if (angle.getAttribute('aria-valuetext') !== relativeTime) angle.setAttribute('aria-valuetext', relativeTime);
 }
 
 function updateViews() {
   svg.classList.toggle('is-overhead', orthogonal.checked);
+  for (const section of extraSpectra) section.hidden = !orthogonal.checked;
   const observers = orthogonal.checked ? 'Both observer projections' : "First observer's side view";
   const rotation = orthogonal.checked
     ? (direction > 0 ? 'Counterclockwise rotation' : 'Clockwise rotation')
     : 'Edge-on rotation';
   svg.setAttribute('aria-label', showRotation.checked ? rotation + ' · ' + observers : observers);
   redraw();
+}
+
+function updateSpectra() {
+  weights = observerWeights(angularSpeed, direction);
+  sumSpectrum.setAttribute('aria-label', 'Complex sum spectrum. One real impulse at '
+    + (direction > 0 ? 'positive' : 'negative') + ' frequency. The opposite frequency cancels.');
+  spectrumCamera.invalidate();
 }
 
 function sync() {
@@ -106,28 +131,29 @@ function sync() {
 
 function tick(now: number) {
   frame = 0;
-  if (previous) position = (position + Math.min(now - previous, 50) / 5_200) % 1;
+  if (previous) phase = (phase + angularSpeed * Math.min(now - previous, 50) / 1_000) % tau;
   previous = now;
   redraw();
   sync();
 }
 
 element(quadrature, '#reverse-rotation').addEventListener('click', () => {
-  direction *= -1;
+  direction = direction === 1 ? -1 : 1;
   updateViews();
+  updateSpectra();
   status.textContent = orthogonal.checked
-    ? 'Rotation reversed. The first projection stays the same. The orthogonal projection mirrors.'
+    ? 'The magnitude spectra stay the same. The sum moves to ' + (direction > 0 ? 'positive' : 'negative') + ' frequency.'
     : 'Rotation reversed. The first projection stays the same.';
 });
 orthogonal.addEventListener('change', updateViews);
 showRotation.addEventListener('change', updateViews);
 play.addEventListener('click', () => { wantsPlay = !wantsPlay; sync(); });
-angle.addEventListener('input', () => {
-  wantsPlay = false;
-  position = angle.valueAsNumber;
-  sync();
-  redraw();
-});
+function updateSpeed() {
+  angularSpeed = speed.valueAsNumber;
+  speed.setAttribute('aria-valuetext', speed.value + ' radians per second');
+  updateSpectra();
+}
+speed.addEventListener('input', updateSpeed);
 preference.addEventListener('change', () => { if (preference.matches) wantsPlay = false; sync(); });
 document.addEventListener('visibilitychange', sync);
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(svg);
@@ -138,6 +164,7 @@ new ResizeObserver(([entry]) => {
 }).observe(svg);
 sync();
 updateViews();
+updateSpeed();
 
 const spectrum = element<HTMLElement>(document, '#complex-spectrum');
 const realPlot = mountPlot(element(document, '#component-real'), 'Real projection of the selected spectral line contribution');

@@ -18,15 +18,50 @@
     <!-- renderer:complex-helix:rotation -->
     <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">
       <h2 id="quadrature-title">Distinguishing positive and negative frequency</h2>
-      <div class="figure-controls quadrature-observers" role="group" aria-label="Visible views">
-        <label class="check"><input type="checkbox" id="show-rotation" checked> Show rotation</label>
-        <label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label>
-      </div>
-      <svg class="quadrature-stage" id="carousel" role="img" aria-label="Edge-on rotation and the first observer's side view"></svg>
-      <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation and time">
-        <button type="button" id="reverse-rotation">Reverse direction</button>
-        <button type="button" id="carousel-play">Play</button>
-        <label class="field"><span>Position in cycle</span><input id="carousel-angle" type="range" min="0" max="1" step="0.01" value="0.15"></label>
+      <div class="quadrature-layout">
+        <div>
+          <div class="figure-controls quadrature-observers" role="group" aria-label="Visible views">
+            <label class="check"><input type="checkbox" id="show-rotation" checked> Show rotation</label>
+            <label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label>
+          </div>
+          <svg class="quadrature-stage" id="carousel" role="img" aria-label="Edge-on rotation and the first observer's side view"></svg>
+          <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation controls">
+            <button type="button" id="reverse-rotation">Reverse direction</button>
+            <button type="button" id="carousel-play">Play</button>
+            <label class="field"><span>Rotation speed <span aria-hidden="true">|ω|</span></span><input id="carousel-speed" type="range" min="0.8" max="3.2" step="0.1" value="1.7"></label>
+          </div>
+        </div>
+        <div class="quadrature-spectra" role="group" aria-label="Observer spectra">
+          <div id="observer-camera" class="control-row" role="group" aria-label="Observer spectrum camera">
+            <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+            <button type="button" data-view="real" aria-pressed="false">Real</button>
+            <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+          </div>
+          <div class="observer-magnitudes">
+            <section>
+              <h3>Observer 1 · magnitude</h3>
+              <svg class="scene" id="observer-cosine-spectrum" role="img" tabindex="0"
+                aria-label="Observer 1 magnitude with equal impulses at both frequencies" aria-describedby="observer-camera-hint"></svg>
+            </section>
+            <section data-orthogonal-spectrum hidden>
+              <h3>Observer 2 · magnitude</h3>
+              <svg class="scene" id="observer-sine-spectrum" role="img" tabindex="0"
+                aria-label="Observer 2 magnitude with equal impulses at both frequencies" aria-describedby="observer-camera-hint"></svg>
+            </section>
+          </div>
+          <section data-orthogonal-spectrum hidden>
+            <h3>Observer 1 + j × Observer 2</h3>
+            <svg class="scene" id="observer-sum-spectrum" role="img" tabindex="0"
+              aria-label="Complex sum spectrum" aria-describedby="observer-camera-hint"></svg>
+            <div class="plot-key observer-weight-key" aria-label="Complex weights">
+              <span><i class="plot-blue"></i> Observer 1</span>
+              <span><i class="plot-orange plot-reference-weight"></i> Observer 2</span>
+              <span><i class="plot-orange"></i> j × Observer 2</span>
+              <span><i class="plot-neutral"></i> Sum</span>
+            </div>
+          </section>
+          <p class="gesture-note" id="observer-camera-hint">Drag any spectrum or use its arrow keys to rotate the views.</p>
+        </div>
       </div>
       <div class="screen-reader" id="rotation-status" aria-live="polite"></div>
       <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>The projections are <span data-tex="\cos(\omega t),\,\sin(\omega t)">cos(ωt), sin(ωt)</span>. Reversing the rotation preserves cosine and reverses sine. Viewed from above, positive frequency turns counterclockwise and negative frequency turns clockwise.</p></div></details>

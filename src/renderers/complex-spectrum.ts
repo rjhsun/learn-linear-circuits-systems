@@ -212,14 +212,17 @@ export function renderSpectrum(
   samples: readonly Sample[],
 ): string {
   if (view !== 'complex') return conventional(frame, spectrum, view, samples, selectedOmega);
-  const axes = coordinateAxes(frame, [
-    { from: [-1.72, 0, 0], to: [1.72, 0, 0], text: 'ω', primary: true },
-    { from: [0, -1.28, 0], to: [0, 1.28, 0], text: 'Re' },
-    { from: [0, 0, -1.28], to: [0, 0, 1.28], text: 'Im' },
-  ]);
-  return axes + (spectrum.kind === 'lines'
+  return renderSpectrumAxes(frame) + (spectrum.kind === 'lines'
     ? impulses3d(frame, spectrum, selectedOmega)
     : density3d(frame, spectrum, samples, selectedOmega));
+}
+
+export function renderSpectrumAxes(frame: StageFrame, realAxis = 'Re'): string {
+  return coordinateAxes(frame, [
+    { from: [-1.72, 0, 0], to: [1.72, 0, 0], text: 'ω', primary: true },
+    { from: [0, -1.28, 0], to: [0, 1.28, 0], text: realAxis },
+    { from: [0, 0, -1.28], to: [0, 0, 1.28], text: 'Im' },
+  ]);
 }
 
 export function pickDensityFrequency(

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { magnitude, phase, tau } from '../src/math/complex';
 import { cameraPresets, interpolateCamera, orthographicProjector, turnCamera } from '../src/visualization/orthographic';
 import { phaseSegments, sampleDensity, spectrumPlanePoint } from '../src/renderers/complex-spectrum';
+import { observerWeights } from '../src/renderers/observer-spectra';
 import { complexExponential, componentSum } from '../src/renderers/complex-helix';
 import { helixExample, spectrumExample } from '../src/renderers/review-models';
 
@@ -44,6 +45,20 @@ describe('shared orthographic camera', () => {
 });
 
 describe('spectrum models and projection', () => {
+  test('quadrature weights cancel at the frequency opposite the rotation', () => {
+    for (const direction of [-1, 1] as const) {
+      const weights = observerWeights(1.7, direction);
+      expect(weights.map(({ omega }) => omega)).toEqual([-1.7, 1.7]);
+      for (const { sign, cosine, sine, quadrature, sum } of weights) {
+        expect(magnitude(cosine)).toBe(Math.PI);
+        expect(magnitude(sine)).toBe(Math.PI);
+        expect(sine).toEqual({ re: 0, im: -sign * direction * Math.PI });
+        expect(quadrature.re).toBe(sign * direction * Math.PI);
+        expect(sum).toEqual({ re: sign === direction ? tau : 0, im: 0 });
+      }
+    }
+  });
+
   test('positive exponential and real sine/cosine use exact signed Fourier weights', () => {
     const exponential = spectrumExample('complex', 0.75, false);
     const sine = spectrumExample('sine', 0.75, false);
