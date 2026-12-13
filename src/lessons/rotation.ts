@@ -2,7 +2,7 @@ import 'katex/dist/katex.min.css';
 import { tau } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
-import { observerWeights, renderObserverSpectrum, renderObserverSum } from '../renderers/observer-spectra';
+import { observerWeights, renderObserverAddition, renderObserverSpectrum } from '../renderers/observer-spectra';
 import { mountPlot } from '../visualization/lesson-plot';
 import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
@@ -40,8 +40,12 @@ const spectrumCamera = mountOrthographicStages([
     options: { render: (frame) => ({ world: renderObserverSpectrum(frame, weights, 'sine') }) },
   },
   {
+    svg: element(quadrature, '#observer-vector-spectrum'),
+    options: { render: (frame) => ({ world: renderObserverAddition(frame, weights, 'vectors') }) },
+  },
+  {
     svg: sumSpectrum,
-    options: { render: (frame) => ({ world: renderObserverSum(frame, weights) }) },
+    options: { render: (frame) => ({ world: renderObserverAddition(frame, weights, 'sum') }) },
   },
 ], element(quadrature, '#observer-camera'));
 

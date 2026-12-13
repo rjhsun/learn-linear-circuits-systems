@@ -96,15 +96,15 @@
 .observer-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 0.55rem; }
 .observer-components > section { min-width: 0; }
 .quadrature-spectra .scene { --scene-height: clamp(13.5rem, 31svh, 16rem); }
-#observer-sum-spectrum { --scene-height: clamp(15rem, 34svh, 18rem); }
-.observer-weight-key { margin-top: 0.4rem; }
-.observer-weight-key .plot-reference-weight { border-top-style: dashed; opacity: 0.7; }
+.quadrature-spectra .observer-addition .scene { --scene-height: clamp(15rem, 34svh, 18rem); }
+.observer-vector-key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; }
+.observer-vector-key > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.observer-vector-key i { width: 0.9rem; border-top: 2px solid var(--series); }
 .observer-weight-cosine { --weight-color: var(--trace-a); }
 .observer-weight-sine, .observer-weight-quadrature { --weight-color: var(--trace-b); }
 .observer-weight-sum { --weight-color: var(--ink); }
 .observer-weight-shaft { fill: none; stroke: var(--weight-color); stroke-width: 2.15; }
 .observer-weight-head { fill: var(--weight-color); }
-#observer-sum-spectrum .observer-weight-sine { opacity: 0.55; stroke-dasharray: 3 3; }
 #observer-sum-spectrum .observer-weight-sum { stroke-width: 2.55; }
 .observer-vector-guide { fill: none; stroke: var(--axis); stroke-width: 1; }
 .observer-cancelled { fill: var(--plot-bg); stroke: var(--ink); stroke-width: 1.5; }

@@ -145,6 +145,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const orthogonalPoint = stage.locator('[data-observer="orthogonal"] .observer-point');
   const firstSpectrum = quadrature.locator('#observer-cosine-spectrum');
   const secondSpectrum = quadrature.locator('#observer-sine-spectrum');
+  const vectorSpectrum = quadrature.locator('#observer-vector-spectrum');
   const sumSpectrum = quadrature.locator('#observer-sum-spectrum');
   const speed = quadrature.getByRole('slider', { name: 'Rotation speed' });
   await expect(quadrature.getByRole('checkbox')).toHaveCount(1);
@@ -155,6 +156,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(orthogonalPoint).toHaveCount(0);
   await expect(firstSpectrum.locator('[data-observer-frequency]')).toHaveCount(2);
   await expect(secondSpectrum).toBeHidden();
+  await expect(vectorSpectrum).toBeHidden();
   await expect(sumSpectrum).toBeHidden();
   await expect(sidePoint).toHaveAttribute('cx', /\d/);
   const originalX = await sidePoint.getAttribute('cx');
@@ -167,6 +169,11 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(orthogonalPoint).toBeVisible();
   await expect(page.locator('#observer-sum-title .katex-mathml annotation')).toHaveText(String.raw`\cos(\omega t) + j\sin(\omega t)`);
   await expect(secondSpectrum.locator('[data-observer-frequency]')).toHaveCount(2);
+  await expect(vectorSpectrum.locator('.observer-weight-head.observer-weight-cosine')).toHaveCount(2);
+  await expect(vectorSpectrum.locator('.observer-weight-head.observer-weight-quadrature')).toHaveCount(2);
+  await expect(vectorSpectrum.locator('.observer-weight-sum')).toHaveCount(0);
+  await expect(sumSpectrum.locator('.observer-weight-head')).toHaveCount(1);
+  await expect(sumSpectrum.locator('.observer-weight-head.observer-weight-sum')).toHaveCount(1);
   await expect(sumSpectrum.locator('[data-result="impulse"]')).toHaveAttribute('data-observer-frequency', '-1.7');
   const originalFirstMarks = await firstSpectrum.locator('[data-observer-frequency]').evaluateAll((marks) => marks.map((mark) => mark.innerHTML));
   const originalSecondMarks = await secondSpectrum.locator('[data-observer-frequency]').evaluateAll((marks) => marks.map((mark) => mark.innerHTML));
@@ -185,7 +192,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const firstAxis = firstSpectrum.locator('.scene-axis.primary-axis');
   const axisBeforeRotation = await firstAxis.getAttribute('d');
   await sumSpectrum.press('ArrowRight');
-  for (const plot of [firstSpectrum, secondSpectrum, sumSpectrum]) {
+  for (const plot of [firstSpectrum, secondSpectrum, vectorSpectrum, sumSpectrum]) {
     await expect(plot).toHaveAttribute('data-camera', 'custom');
   }
   await expect(firstAxis).not.toHaveAttribute('d', axisBeforeRotation!);
@@ -200,6 +207,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(firstSpectrum).toHaveAttribute('data-camera', 'oblique');
   await orthogonal.uncheck();
   await expect(orthogonalPoint).toHaveCount(0);
+  await expect(vectorSpectrum).toBeHidden();
   await expect(sumSpectrum).toBeHidden();
   await expect(stage.locator('circle.observer-orbit')).toBeVisible();
   await expect(stage.locator('.observer-arrow')).toBeVisible();

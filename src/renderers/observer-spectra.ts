@@ -31,7 +31,7 @@ function vector(start: PlanePoint, end: PlanePoint, component: ObserverComponent
     : circle(start, 2.5, 'observer-weight-head' + style);
 }
 
-function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], component: 'cosine' | 'sine' | 'sum'): string {
+function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], view: 'cosine' | 'sine' | 'vectors' | 'sum'): string {
   const [left, right] = lines.map(({ omega }) => project(frame, omega));
   const axisStart = project(frame, -domain.omegaLimit);
   const axisEnd = project(frame, domain.omegaLimit);
@@ -40,8 +40,8 @@ function frequencyLabels(frame: StageFrame, lines: readonly ObserverLine[], comp
   const along = { x: (axisEnd.x - axisStart.x) / axisSpan, y: (axisEnd.y - axisStart.y) / axisSpan };
   const below = along.x >= 0 ? 1 : -1;
   const binSpan = Math.hypot(right.x - left.x, right.y - left.y);
-  const showSum = component === 'sum';
-  const gap = component === 'cosine' ? Math.max(2, (47 - binSpan) / 2) : Math.max(22, (58 - binSpan) / 2);
+  const showSum = view === 'sum';
+  const gap = view === 'cosine' ? Math.max(2, (47 - binSpan) / 2) : Math.max(22, (58 - binSpan) / 2);
   return lines.map(({ sign, sum }, index) => {
     const at = index === 0 ? left : right;
     const x = at.x + sign * along.x * gap - below * along.y * 16;
@@ -72,41 +72,43 @@ export function renderObserverSpectrum(frame: StageFrame, lines: readonly Observ
   }).join('') + frequencyLabels(zoomedFrame, lines, component);
 }
 
-function additionVectors(frame: StageFrame, { omega, cosine, sine, sum }: ObserverLine) {
+function additionVectors(frame: StageFrame, { omega, cosine, sum }: ObserverLine) {
   const start = project(frame, omega);
   const first = project(frame, omega, cosine);
   const end = project(frame, omega, sum);
-  const imaginary = project(frame, omega, sine);
-  const cancels = sum.re === 0;
-  const result = cancels ? circle(start, 4.2, 'observer-cancelled') : vector(start, end, 'sum');
-  const unfinished = vector(start, imaginary, 'sine');
   const realLength = Math.hypot(first.x - start.x, first.y - start.y);
-  if (realLength < 6) return unfinished + result;
+  if (realLength < 6) {
+    return circle(start, 3.5, 'observer-weight-head observer-weight-cosine')
+      + circle(start, 2, 'observer-weight-head observer-weight-quadrature');
+  }
+  if (sum.re !== 0) return vector(start, first, 'cosine') + vector(first, end, 'quadrature');
 
-  // Screen-space offsets keep collinear arrows visible without changing their complex weights.
+  // Separate the two opposing arrows on screen while preserving their head-to-tail connection.
   const normal = { x: (start.y - first.y) / realLength, y: (first.x - start.x) / realLength };
-  const middle = project(frame, 0);
-  const outward = (start.x - middle.x) * normal.x + (start.y - middle.y) * normal.y < 0 ? -1 : 1;
   const shift = (point: PlanePoint, pixels: number): PlanePoint => ({
-    x: point.x + outward * pixels * normal.x, y: point.y + outward * pixels * normal.y,
+    x: point.x + pixels * normal.x, y: point.y + pixels * normal.y,
   });
-  const cosineStart = shift(start, 9);
-  const cosineEnd = shift(first, 9);
-  const quadratureOffset = cancels ? 17 : 9;
-  const quadratureStart = shift(first, quadratureOffset);
-  const quadratureEnd = shift(end, quadratureOffset);
-  return unfinished
-    + line(start, cosineStart, 'observer-vector-guide')
-    + (cancels ? line(cosineEnd, quadratureStart, 'observer-vector-guide') : '')
-    + line(quadratureEnd, end, 'observer-vector-guide')
+  const cosineStart = shift(start, -4);
+  const cosineEnd = shift(first, -4);
+  const quadratureStart = shift(first, 4);
+  const quadratureEnd = shift(end, 4);
+  return line(cosineEnd, quadratureStart, 'observer-vector-guide')
+    + line(quadratureEnd, cosineStart, 'observer-vector-guide')
     + vector(cosineStart, cosineEnd, 'cosine')
-    + vector(quadratureStart, quadratureEnd, 'quadrature')
-    + result;
+    + vector(quadratureStart, quadratureEnd, 'quadrature');
 }
 
-export function renderObserverSum(frame: StageFrame, lines: readonly ObserverLine[]) {
+export function renderObserverAddition(frame: StageFrame, lines: readonly ObserverLine[], view: 'vectors' | 'sum') {
   const ordered = [...lines].sort((a, b) => project(frame, a.omega).depth - project(frame, b.omega).depth);
-  return renderSpectrumAxes(frame) + ordered.map((item) =>
-    '<g data-observer-frequency="' + item.omega + '" data-result="' + (item.sum.re === 0 ? 'zero' : 'impulse') + '">'
-    + additionVectors(frame, item) + '</g>').join('') + frequencyLabels(frame, lines, 'sum');
+  const bins = ordered.map((item) => {
+    const group = '<g data-observer-frequency="' + item.omega + '"';
+    if (view === 'vectors') return group + '>' + additionVectors(frame, item) + '</g>';
+
+    const start = project(frame, item.omega);
+    const cancels = item.sum.re === 0;
+    const result = cancels ? circle(start, 4.2, 'observer-cancelled')
+      : vector(start, project(frame, item.omega, item.sum), 'sum');
+    return group + ' data-result="' + (cancels ? 'zero' : 'impulse') + '">' + result + '</g>';
+  });
+  return renderSpectrumAxes(frame) + bins.join('') + frequencyLabels(frame, lines, view);
 }

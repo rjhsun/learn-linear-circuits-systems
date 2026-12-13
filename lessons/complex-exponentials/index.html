@@ -48,17 +48,22 @@
                 aria-label="Observer 2 complex spectrum with opposite imaginary weights" aria-describedby="observer-camera-hint"></svg>
             </section>
           </div>
-          <section aria-labelledby="observer-sum-title" data-orthogonal-spectrum hidden>
-            <h3 id="observer-sum-title"><span data-tex="\cos(\omega t) + j\sin(\omega t)">cos(ωt) + j sin(ωt)</span></h3>
-            <svg class="scene" id="observer-sum-spectrum" role="img" tabindex="0"
-              aria-label="Complex sum spectrum" aria-describedby="observer-camera-hint"></svg>
-            <div class="plot-key observer-weight-key" aria-label="Complex weights">
-              <span><i class="plot-blue"></i> Observer 1</span>
-              <span><i class="plot-orange plot-reference-weight"></i> Observer 2</span>
-              <span><i class="plot-orange"></i> j × Observer 2</span>
-              <span><i class="plot-neutral"></i> Sum</span>
-            </div>
-          </section>
+          <div class="observer-components observer-addition" data-orthogonal-spectrum hidden>
+            <section aria-labelledby="observer-vectors-title">
+              <h3 id="observer-vectors-title" class="observer-vector-key">
+                <span><i class="plot-blue"></i><span data-tex="\cos(\omega t)">cos(ωt)</span></span>
+                <span><i class="plot-orange"></i><span data-tex="j\sin(\omega t)">j sin(ωt)</span></span>
+              </h3>
+              <svg class="scene" id="observer-vector-spectrum" role="img" tabindex="0"
+                aria-label="Cosine and j times sine vectors arranged head to tail at each frequency"
+                aria-describedby="observer-camera-hint"></svg>
+            </section>
+            <section aria-labelledby="observer-sum-title">
+              <h3 id="observer-sum-title"><span data-tex="\cos(\omega t) + j\sin(\omega t)">cos(ωt) + j sin(ωt)</span></h3>
+              <svg class="scene" id="observer-sum-spectrum" role="img" tabindex="0"
+                aria-label="Complex sum spectrum" aria-describedby="observer-camera-hint"></svg>
+            </section>
+          </div>
           <p class="gesture-note" id="observer-camera-hint">Drag any spectrum or use its arrow keys to rotate the views.</p>
         </div>
       </div>
