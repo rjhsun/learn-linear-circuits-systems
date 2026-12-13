@@ -13,8 +13,8 @@
 .lesson-figure [hidden] { display: none !important; }
 .lesson-figure h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing: -0.031em; }
 .lesson-figure h3 { margin: 0.75rem 0 0.35rem; font-size: 1rem; }
-.figure-lead, .plot-note { margin: 0.3rem 0 0.85rem; color: var(--muted); font-size: 0.91rem; }
-.plot-note { margin: 0.55rem 0 0; }
+.lesson-figure h2 + :is(.plot-grid, .signal-flow, .mix-diagram) { margin-top: 0.7rem; }
+.plot-note { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.91rem; }
 .lesson-figure .math-details { margin-top: 0.85rem; border-bottom: 0; }
 .lesson-figure .math-details summary { font-size: 0.9rem; padding-bottom: 0.25rem; min-height: 2.35rem; }
 .lesson-figure .math-body { font-size: 0.91rem; }

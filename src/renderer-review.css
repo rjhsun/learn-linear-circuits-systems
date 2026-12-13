@@ -17,14 +17,13 @@
 .renderer-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 0.6rem 1.3rem;
   padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--stroke);
 }
 .renderer-heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.04em; }
-.renderer-heading p { margin: 0.25rem 0 0; color: var(--muted); }
 .example-control { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 0.87rem; }
 .example-control select {
   font: inherit;
@@ -162,5 +161,4 @@
   }
   .control-row button, .primary-control, .example-control select { min-height: 2.75rem; }
   .renderer-heading { padding-bottom: 0.65rem; }
-  .renderer-heading p { font-size: 0.89rem; }
 }

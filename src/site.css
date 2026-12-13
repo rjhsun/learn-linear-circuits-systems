@@ -124,12 +124,6 @@ h1 {
   font-weight: 680;
   letter-spacing: -0.058em;
 }
-.lede {
-  max-width: 37rem;
-  margin: 0.8rem 0 0;
-  font-size: clamp(1rem, 2vw, 1.17rem);
-  color: var(--muted);
-}
 
 .demo {
   --pair-gap: clamp(7.6rem, 14.5vw, 10.3rem);

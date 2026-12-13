@@ -14,7 +14,6 @@ function rendererMarkup(kind: string, mode: string): string {
     .replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
     .replace(/<select id="helix-example">[\s\S]*?<\/select>/,
       '<select id="helix-example"><option value="laplace" selected>Growth and decay</option></select>')
-    .replace('Rotate the view. Follow the moving point.', 'Change growth and rotation independently.')
     .replace('<label class="example-control" for="helix-example">', '<label class="example-control" for="helix-example" hidden>');
   if (mode === 'lesson') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
     .replace(/\s*<option value="(?:pulse|zero)">[^<]+<\/option>/g, '')
