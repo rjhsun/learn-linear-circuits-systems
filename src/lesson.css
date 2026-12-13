@@ -172,6 +172,7 @@
 .mix-sum > .flow-input, .mix-sum > .system-link, .mix-sum > .flow-output { grid-row: 2; }
 .mix-row .lesson-plot { height: clamp(6rem, 15svh, 9rem); }
 .mix-diagram .system-box strong { font-size: 0.77rem; padding-block: 0.44rem; }
+.mix-system .field-title { flex-wrap: nowrap; column-gap: 0.25rem; }
 .mix-system .tone-settings input { min-height: 2.75rem; accent-color: var(--tone-color); }
 .mix-sum .system-box { flex: 0 0 auto; }
 .tone-blue { --tone-color: var(--trace-a); }
