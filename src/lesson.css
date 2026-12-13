@@ -57,7 +57,7 @@
 .plot-muted { --series: var(--muted); stroke-dasharray: 4 3; }
 .plot-component { stroke-dasharray: 4 3; }
 .plot-key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; margin-block: 0.6rem 0; color: var(--muted); font-size: 0.83rem; }
-.plot-key span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.plot-key > span { display: inline-flex; align-items: center; gap: 0.35rem; }
 .plot-key i { width: 1rem; border-top: 2px solid var(--series, var(--ink)); }
 .plot-key i.plot-reference, .plot-key i.plot-muted { border-top-style: dashed; }
 .transform-mode { display: flex; flex-wrap: wrap; gap: 0.35rem; }

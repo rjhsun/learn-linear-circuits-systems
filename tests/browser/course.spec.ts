@@ -145,11 +145,15 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const sumCursor = euler.locator('[data-helix-tip="sum-track"] .cursor-dot');
   const helixView = euler.locator('#euler-helices');
   const endOn = euler.locator('#euler-end-on');
-  const cosineIdentity = euler.locator('[data-euler-identity="cosine"]');
-  const sineIdentity = euler.locator('[data-euler-identity="sine"]');
+  const cosineIdentity = euler.locator('#euler-identity [data-euler-content="cosine"]');
+  const sineIdentity = euler.locator('#euler-identity [data-euler-content="sine"]');
+  const legend = euler.getByRole('group', { name: 'Traces' });
+  const legendTerms = legend.locator('[data-euler-content]:not([hidden]) .katex-mathml annotation');
   await expect(cosineIdentity).toBeVisible();
   await expect(sineIdentity).toBeHidden();
   await expect(cosineIdentity.locator('.katex-mathml annotation')).toHaveText(String.raw`\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}`);
+  await expect(legendTerms).toHaveText([String.raw`e^{j\omega t}/2`, String.raw`e^{-j\omega t}/2`]);
+  await expect(legend.getByText('Sum', { exact: true })).toBeVisible();
   await expect(cosine).toHaveAttribute('aria-pressed', 'true');
   await expect(euler.locator('.helix-track')).toHaveCount(3);
   const timeAxes = page.locator('#complex-helix .scene-axis.primary-axis, #euler-helices .scene-axis.primary-axis');
@@ -180,6 +184,7 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   await expect(sineIdentity).toBeVisible();
   await expect(cosineIdentity).toBeHidden();
   await expect(sineIdentity.locator('.katex-mathml annotation')).toHaveText(String.raw`\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}`);
+  await expect(legendTerms).toHaveText([String.raw`e^{j\omega t}/(2j)`, String.raw`-e^{-j\omega t}/(2j)`]);
   await expect(sumTrack).not.toHaveAttribute('d', cosineTrack!);
   await expect(sumCursor).not.toHaveAttribute('cy', cosineHeight!);
   await expect(endOn.locator('.euler-zero.sum-track')).toBeVisible();
@@ -189,6 +194,7 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   await cosine.click();
   await expect(cosineIdentity).toBeVisible();
   await expect(sineIdentity).toBeHidden();
+  await expect(legendTerms).toHaveText([String.raw`e^{j\omega t}/2`, String.raw`e^{-j\omega t}/2`]);
   await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
   await expect(time).toHaveValue('0.05');
   const endOnBeforeTurning = await endOn.innerHTML();

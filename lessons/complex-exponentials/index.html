@@ -22,8 +22,8 @@
         <button type="button" data-euler-wave="cosine" aria-controls="euler-identity" aria-pressed="true">Cosine</button>
         <button type="button" data-euler-wave="sine" aria-controls="euler-identity" aria-pressed="false">Sine</button>
         <div class="euler-identity" id="euler-identity" aria-live="polite" aria-atomic="true">
-          <span data-euler-identity="cosine"><span data-tex="\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}">cos(ωt) = (exp(jωt) + exp(−jωt)) / 2</span></span>
-          <span data-euler-identity="sine" hidden><span data-tex="\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}">sin(ωt) = (exp(jωt) − exp(−jωt)) / (2j)</span></span>
+          <span data-euler-content="cosine"><span data-tex="\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}">cos(ωt) = (exp(jωt) + exp(−jωt)) / 2</span></span>
+          <span data-euler-content="sine" hidden><span data-tex="\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}">sin(ωt) = (exp(jωt) − exp(−jωt)) / (2j)</span></span>
         </div>
       </div>
       <div class="euler-views">
@@ -40,10 +40,12 @@
         </div>
         <svg class="scene" id="euler-end-on" role="img" aria-label="End-on complex plane. The imaginary components cancel and the sum stays on the real axis."></svg>
       </div>
-      <div class="plot-key" aria-label="Traces">
-        <span><i class="plot-blue"></i> Positive rotation</span>
-        <span><i class="plot-orange plot-component"></i> Negative rotation</span>
-        <span><i class="plot-neutral"></i> <span data-euler-sum>Cosine sum</span></span>
+      <div class="plot-key" role="group" aria-label="Traces">
+        <span data-euler-content="cosine"><i class="plot-blue"></i><span data-tex="e^{j\omega t}/2">exp(jωt) / 2</span></span>
+        <span data-euler-content="cosine"><i class="plot-orange plot-component"></i><span data-tex="e^{-j\omega t}/2">exp(−jωt) / 2</span></span>
+        <span data-euler-content="sine" hidden><i class="plot-blue"></i><span data-tex="e^{j\omega t}/(2j)">exp(jωt) / (2j)</span></span>
+        <span data-euler-content="sine" hidden><i class="plot-orange plot-component"></i><span data-tex="-e^{-j\omega t}/(2j)">−exp(−jωt) / (2j)</span></span>
+        <span><i class="plot-neutral"></i> Sum</span>
       </div>
       <div class="figure-controls euler-playback" role="group" aria-label="Time controls">
         <button type="button" id="euler-play">Play</button>

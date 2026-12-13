@@ -16,11 +16,10 @@ function sampleCycle(wave: Wave) {
 export function mountEulerFormula(root: HTMLElement) {
   const helices = element<SVGSVGElement>(root, '#euler-helices');
   const endOn = element<SVGSVGElement>(root, '#euler-end-on');
-  const sumName = element<HTMLElement>(root, '[data-euler-sum]');
   const clock = element<HTMLInputElement>(root, '#euler-time');
   const play = element<HTMLButtonElement>(root, '#euler-play');
   const buttons = root.querySelectorAll<HTMLButtonElement>('button[data-euler-wave]');
-  const identities = root.querySelectorAll<HTMLElement>('[data-euler-identity]');
+  const modeContent = root.querySelectorAll<HTMLElement>('[data-euler-content]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let endOnSize: ViewSize | null = null;
   let time = clock.valueAsNumber;
@@ -81,9 +80,8 @@ export function mountEulerFormula(root: HTMLElement) {
     const wave = button.dataset.eulerWave as Wave;
     if (button.getAttribute('aria-pressed') === 'true') return;
     for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-    for (const identity of identities) identity.hidden = identity.dataset.eulerIdentity !== wave;
+    for (const content of modeContent) content.hidden = content.dataset.eulerContent !== wave;
     geometry = sampleCycle(wave);
-    sumName.textContent = wave === 'cosine' ? 'Cosine sum' : 'Sine sum';
     helices.setAttribute('aria-label', 'Two counter-rotating helices and their real ' + wave + ' sum');
     renderTime();
   });
