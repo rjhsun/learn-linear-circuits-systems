@@ -30,10 +30,15 @@ function rendererMarkup(kind: string, mode: string): string {
         .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
         .replace('<!-- spectrum-tone-controls -->', controls)
         .replace('<!-- spectrum-inline-controls -->', signedFrequencyButtons + '<p class="scene-note" id="spectrum-state"></p>')
+        .replace('<!-- spectrum-gesture -->', '')
+        .replace('<!-- spectrum-meaning -->', '')
         .replace('<!-- spectrum-inspector -->', '');
     }
     const inspector = readFileSync(new URL('./src/templates/spectrum-inspector.html', import.meta.url), 'utf8');
     return markup.replace('<!-- spectrum-tone-controls -->', '').replace('<!-- spectrum-inline-controls -->', '')
+      .replace('aria-describedby="spectrum-state"', 'aria-describedby="spectrum-gesture spectrum-meaning spectrum-state"')
+      .replace('<!-- spectrum-gesture -->', '<p class="gesture-note" id="spectrum-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>')
+      .replace('<!-- spectrum-meaning -->', '<p class="figure-note" id="spectrum-meaning"></p>')
       .replace('<!-- spectrum-inspector -->', inspector.replace('<!-- spectrum-line-buttons -->', signedFrequencyButtons));
   }
   return markup;

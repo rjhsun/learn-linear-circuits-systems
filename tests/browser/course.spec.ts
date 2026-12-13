@@ -25,7 +25,8 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   for (const chapter of lessons) {
     expect((await page.goto(lesson(chapter)))?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('svg[role=img] path.series').first()).toHaveAttribute('d', /^M/);
+    const trace = chapter === 'complex-exponentials' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
+    await expect(page.locator(trace).first()).toHaveAttribute('d', /^M/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator('nav [aria-current=page]').first()).toHaveAttribute('href', lesson(chapter));
   }
@@ -317,6 +318,8 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(activeSignal).toHaveText('Complex exponential');
   await expect(marks).toHaveCount(1);
   await expect(spectrum.locator('.inspector')).toHaveCount(0);
+  await expect(spectrum.locator('#spectrum-gesture, #spectrum-meaning')).toHaveCount(0);
+  await expect(page.locator('#time-component')).toHaveCount(0);
   await signals.getByRole('button', { name: 'Sine', exact: true }).press('Space');
   await expect(activeSignal).toHaveText('Sine');
   await expect(marks).toHaveCount(2);
@@ -326,27 +329,25 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const phase = spectrum.getByRole('slider', { name: 'Phase', exact: true });
   const magnitude = spectrum.getByRole('slider', { name: 'Magnitude |C|' });
   const coordinates = spectrum.getByRole('group', { name: 'Coefficient coordinates' });
-  const realTrace = page.locator('#component-real .series');
-  const imaginaryTrace = page.locator('#component-imag .series');
+  const negativeShaft = spectrum.locator('[data-spectral-line="0"] .spectral-shaft');
   await negative.click();
   await expect(phase).toHaveValue('90');
-  await expect(page.locator('#component-note')).toContainText('−ω₀');
-  const traceBeforeFrequency = await realTrace.getAttribute('d');
+  const shaftBeforeFrequency = await negativeShaft.getAttribute('d');
   await frequency.press('End');
   await expect(negative).toHaveAttribute('value', '-18');
   await expect(negative).toHaveAttribute('aria-pressed', 'true');
-  await expect(realTrace).not.toHaveAttribute('d', traceBeforeFrequency!);
-  const traceBeforePhase = await imaginaryTrace.getAttribute('d');
+  await expect(negativeShaft).not.toHaveAttribute('d', shaftBeforeFrequency!);
+  const shaftBeforePhase = await negativeShaft.getAttribute('d');
   await phase.press('Home');
-  await expect(imaginaryTrace).not.toHaveAttribute('d', traceBeforePhase!);
-  const traceBeforeMode = await imaginaryTrace.getAttribute('d');
+  await expect(negativeShaft).not.toHaveAttribute('d', shaftBeforePhase!);
+  const shaftBeforeMode = await negativeShaft.getAttribute('d');
   await coordinates.getByRole('button', { name: 'Real / imaginary' }).click();
   await expect(phase).toBeHidden();
   const real = spectrum.getByRole('slider', { name: 'Real part Re C' });
   const imaginary = spectrum.getByRole('slider', { name: 'Imaginary part Im C' });
   await expect(real).toHaveAttribute('aria-valuetext', '−0.5');
   await expect(imaginary).toHaveAttribute('aria-valuetext', '0');
-  await expect(imaginaryTrace).toHaveAttribute('d', traceBeforeMode!);
+  await expect(negativeShaft).toHaveAttribute('d', shaftBeforeMode!);
   await setRange(real, '0.4');
   await setRange(imaginary, '0.3');
   await positive.click();
@@ -354,13 +355,13 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await coordinates.getByRole('button', { name: 'Magnitude / phase' }).click();
   await expect(magnitude).toHaveAttribute('aria-valuetext', '0.5');
   await expect(phase).toHaveAttribute('aria-valuetext', '−37 degrees');
-  const traceBeforeMagnitude = await realTrace.getAttribute('d');
+  const shaftBeforeMagnitude = await negativeShaft.getAttribute('d');
   await setRange(magnitude, '0.8');
-  await expect(realTrace).not.toHaveAttribute('d', traceBeforeMagnitude!);
+  await expect(negativeShaft).not.toHaveAttribute('d', shaftBeforeMagnitude!);
   await negative.click();
   await expect(phase).toHaveAttribute('aria-valuetext', '37 degrees');
   await signals.getByRole('button', { name: 'Sine', exact: true }).click();
-  await expect(page.locator('#component-note')).toContainText('−ω₀');
+  await expect(negative).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto(lesson('fourier-synthesis'));
   const sum = page.locator('#series-time .plot-blue.series');

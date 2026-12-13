@@ -34,9 +34,7 @@ export function mountSpectrum(root: HTMLElement) {
   const svg = element<SVGSVGElement>(root, 'svg.scene');
   const presetGroup = element<HTMLElement>(root, '.camera-presets');
   const viewGroup = element<HTMLElement>(root, '#spectrum-views');
-  const hint = element<HTMLElement>(root, '#spectrum-gesture');
   const lines = element<HTMLElement>(root, '#spectral-lines');
-  const meaning = element<HTMLElement>(root, '#spectrum-meaning');
   const stateNote = element<HTMLElement>(root, '#spectrum-state');
   const review = exampleSelect ? {
     values: element<HTMLElement>(root, '#spectrum-values'),
@@ -46,6 +44,8 @@ export function mountSpectrum(root: HTMLElement) {
     probe: element<HTMLInputElement>(root, '#spectral-probe'),
     probeControl: element<HTMLElement>(root, '#spectral-probe-control'),
     readout: element<HTMLElement>(root, '#spectrum-readout'),
+    hint: element<HTMLElement>(root, '#spectrum-gesture'),
+    meaning: element<HTMLElement>(root, '#spectrum-meaning'),
   } : null;
 
   const initialExample = (exampleSelect?.value
@@ -114,9 +114,9 @@ export function mountSpectrum(root: HTMLElement) {
     }
     for (const button of lineButtons) button.setAttribute('aria-pressed', String(Number(button.value) === selected));
     const entry = spectrum.kind === 'lines' ? spectrum.lines.find((line) => line.omega === selected) : null;
-    const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
     if (entry) toneControls?.select(entry.omega);
     if (review) {
+      const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
       review.readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
         : value ? 'ω = ' + format(selected) + ' rad/s   ·   X = ' + complexText(value)
         : 'Sample unavailable';
@@ -129,7 +129,6 @@ export function mountSpectrum(root: HTMLElement) {
         review.values.textContent = '';
       }
     }
-    root.dispatchEvent(new CustomEvent('spectral-selection', { detail: { omega: selected, value, label: entry?.label } }));
     stage.invalidate();
   }
 
@@ -141,11 +140,11 @@ export function mountSpectrum(root: HTMLElement) {
     if (review) {
       review.probeControl.hidden = !density;
       review.pulse.hidden = !density;
+      review.meaning.textContent = density
+        ? 'Trace the density curve and its shaded surface.'
+        : 'Impulse weights W = 2πC · Blue +ω · Orange −ω';
     }
     lines.hidden = density;
-    meaning.textContent = density
-      ? 'Trace the density curve and its shaded surface.'
-      : 'Impulse weights W = 2πC · Blue +ω · Orange −ω';
     lines.replaceChildren();
     lineButtons = [];
     if (spectrum.kind === 'lines') {
@@ -178,7 +177,7 @@ export function mountSpectrum(root: HTMLElement) {
     svg.dataset.spectrumView = view;
     for (const item of viewGroup.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
     presetGroup.hidden = view !== 'complex';
-    hint.hidden = view !== 'complex';
+    if (review) review.hint.hidden = view !== 'complex';
     stage.invalidate();
   });
   for (const button of exampleButtons) {

@@ -4,7 +4,7 @@ import type { Spectrum } from './complex-spectrum';
 
 type LineSpectrum = Extract<Spectrum, { kind: 'lines' }>;
 
-export const toneCoefficientLimit = 1.5;
+const toneCoefficientLimit = 1.5;
 
 export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: LineSpectrum, selected: number) => void) {
   const frequency = element<HTMLInputElement>(root, '#tone-frequency');
