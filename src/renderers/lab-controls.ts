@@ -147,7 +147,7 @@ export function mountSpectrum(root: HTMLElement) {
       review.lines.replaceChildren();
       review.probeControl.hidden = !density;
       review.pulse.hidden = !density;
-      renderMathText(review.meaning, density ? '' : String.raw`Impulse weights \(W=2\pi C\) · Blue \(+\omega\) · Orange \(-\omega\)`);
+      renderMathText(review.meaning, density ? '' : String.raw`Impulse weights \(2\pi c_k\) · Blue \(+\omega\) · Orange \(-\omega\)`);
       review.meaning.hidden = density;
     }
     lineButtons = [];
@@ -209,7 +209,7 @@ export function mountSpectrum(root: HTMLElement) {
   setExample(initialExample);
 }
 
-export function mountHelix(root: HTMLElement) {
+export function mountHelix(root: HTMLElement, fitFrame?: (frame: StageFrame) => StageFrame) {
   const svg = element<SVGSVGElement>(root, 'svg.scene');
   const example = element<HTMLSelectElement>(root, '#helix-example');
   const rate = element<HTMLInputElement>(root, '#helix-omega');
@@ -231,6 +231,7 @@ export function mountHelix(root: HTMLElement) {
 
   let drawnTrack: { frame: StageFrame; geometry: typeof geometry; html: string } | null = null;
   const stage = mountOrthographicStage(svg, element(root, '.camera-presets'), {
+    fitFrame,
     render(frame) {
       if (!drawnTrack || drawnTrack.frame !== frame || drawnTrack.geometry !== geometry) {
         drawnTrack = { frame, geometry, html: renderHelixTrack(frame, geometry) };

@@ -1,4 +1,5 @@
 import { mountHelix } from '../renderers/lab-controls';
+import { fitLaplaceHelix } from '../renderers/complex-helix';
 import { makeSignal, signalSpectrum } from '../math/signals';
 import { mountPlot, plotCoordinates } from '../visualization/lesson-plot';
 import type { XY } from '../visualization/lesson-plot';
@@ -7,7 +8,7 @@ import { displayNumber, element } from './dom';
 import { renderMathText } from './math-text';
 import { mountSpectralPanel } from './spectral-panel';
 
-mountHelix(element(document, '#complex-helix'));
+mountHelix(element(document, '#complex-helix'), fitLaplaceHelix);
 
 const root = element<HTMLElement>(document, '#weighted-step');
 const sigma = element<HTMLInputElement>(root, '#slice-sigma');

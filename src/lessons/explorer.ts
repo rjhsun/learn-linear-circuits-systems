@@ -34,7 +34,7 @@ const laplaceExpressions: Partial<Record<SignalKey, string>> = {
   causalCosine: String.raw`\frac{s}{s^2+\omega_0^2}`,
   causalSine: String.raw`\frac{\omega_0}{s^2+\omega_0^2}`,
   dampedTone: String.raw`\frac{s+a}{(s+a)^2+\omega_0^2}`,
-  burst: String.raw`\frac{W}{2}e^{-s t_0}\sum_{\epsilon=\pm1}\operatorname{sinhc}((s+\epsilon j\omega_0)W/2)`,
+  burst: String.raw`\frac{W}{2}e^{-s t_0}\allowbreak\,{\sum_{\epsilon=\pm1}\operatorname{sinhc}\bigl((s+\epsilon j\omega_0)W/2\bigr)}`,
   step: String.raw`\frac{e^{-s t_0}}{s}`,
   ramp: String.raw`\frac{e^{-s t_0}}{s^2}`,
   exponential: String.raw`\frac{e^{-s t_0}}{s+a}`,
@@ -47,7 +47,7 @@ const fourierExpressions: Partial<Record<SignalKey, string>> = {
   trianglePulse: String.raw`W e^{-j\omega t_0}\operatorname{sinc}^{2}(\omega W/2)`,
   impulse: String.raw`e^{-j\omega t_0}`,
   dampedTone: String.raw`\frac{a+j\omega}{(a+j\omega)^2+\omega_0^2}`,
-  burst: String.raw`\frac{W}{2}e^{-j\omega t_0}\sum_{\epsilon=\pm1}\operatorname{sinc}((\omega+\epsilon\omega_0)W/2)`,
+  burst: String.raw`\frac{W}{2}e^{-j\omega t_0}\allowbreak\,{\sum_{\epsilon=\pm1}\operatorname{sinc}\bigl((\omega+\epsilon\omega_0)W/2\bigr)}`,
   exponential: String.raw`\frac{e^{-j\omega t_0}}{a+j\omega}`,
   twoSided: String.raw`\frac{2a}{a^2+\omega^2}`,
   gaussian: String.raw`b\sqrt{2\pi}\,e^{-b^2\omega^2/2}`,
@@ -95,7 +95,7 @@ function render() {
   const formula = element<HTMLElement>(root, '#explorer-formula');
   const transform = laplace ? 'X(s)' : String.raw`X(j\omega)`;
   const expression = laplace ? laplaceExpressions[key]
-    : data.kind === 'lines' ? String.raw`2\pi\sum_k C_k\delta(\omega-\omega_k)` : fourierExpressions[key];
+    : data.kind === 'lines' ? String.raw`2\pi\sum_k c_k\delta(\omega-\omega_k)` : fourierExpressions[key];
   const equation = expression ? String.raw`\(${transform}=${expression}\)`
     : data.kind === 'unavailable' ? String.raw`No ordinary \(${transform}\).` : '';
   const details = [equation, laplace ? undefined : statement].filter(Boolean).join(expression ? ' · ' : ' ');

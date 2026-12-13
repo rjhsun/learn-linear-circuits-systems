@@ -17,17 +17,34 @@ const tools = [
 
 export const chapters = [...lessons, ...tools];
 
+function chapterHref(base: string, id: string): string {
+  return base + 'lessons/' + id + '/';
+}
+
 function courseNavigation(active: string, base: string, className: string): string {
   const group = (label: string, destinations: typeof lessons | typeof tools) =>
     '<div class="course-nav-group"><p>' + label + '</p><ul>'
     + destinations.map(([id, title]) => {
       const state = active === id ? ' aria-current="page"'
         : active === 'home' && id === lessons[0][0] ? ' class="start-chapter"' : '';
-      return '<li><a href="' + base + 'lessons/' + id + '/"' + state + '>' + title + '</a></li>';
+      return '<li><a href="' + chapterHref(base, id) + '"' + state + '>' + title + '</a></li>';
     }).join('') + '</ul></div>';
 
   return '<nav class="' + className + '" aria-label="Course">' + group('Chapters', lessons)
     + group('Tools', tools) + '</nav>';
+}
+
+function chapterNavigation(active: string, base: string): string {
+  const index = chapters.findIndex(([id]) => id === active);
+  if (index < 0) return '';
+  const previous = chapters[index - 1];
+  const next = chapters[index + 1];
+  return '<footer class="reading-width footer"><nav class="chapter-next" aria-label="Chapter navigation">'
+    + (previous
+      ? '<a href="' + chapterHref(base, previous[0]) + '" rel="prev"><span aria-hidden="true">←</span> ' + previous[1] + '</a>'
+      : '<a href="' + base + '" rel="prev">Overview</a>')
+    + (next ? '<a href="' + chapterHref(base, next[0]) + '" rel="next">' + next[1] + ' <span aria-hidden="true">→</span></a>' : '')
+    + '</nav></footer>';
 }
 
 function themeControl(): string {
@@ -38,8 +55,10 @@ function themeControl(): string {
 
 export function courseFrame(html: string, base: string): string {
   const marker = /<!-- course-frame:([a-z-]+) -->/;
-  if (!marker.test(html)) return html;
-  return html.replace(marker, (_comment, active: string) =>
+  const match = html.match(marker);
+  if (!match) return html;
+  const active = match[1];
+  return html.replace(marker,
     '<a class="skip-link" href="#main">Skip to content</a><header class="site-header course-header"><div class="header-inner">'
     + '<a class="brand" href="' + base + '" aria-label="Linear Circuits and Systems overview">'
     + 'Linear Circuits &amp; Systems</a>'
@@ -47,7 +66,8 @@ export function courseFrame(html: string, base: string): string {
     + '<details class="mobile-nav"><summary>Chapters</summary>' + courseNavigation(active, base, 'course-menu') + '</details>'
     + '</div></header><div class="course-layout"><aside class="course-rail">'
     + courseNavigation(active, base, 'course-nav') + '</aside><div class="course-content">',
-  ).replace('</body>', '</div></div>\n</body>');
+  ).replace('<!-- chapter-navigation -->', () => chapterNavigation(active, base))
+    .replace('</body>', '</div></div>\n</body>');
 }
 
 export function coursePreview(): string {

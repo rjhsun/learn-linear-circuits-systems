@@ -96,12 +96,11 @@
 .euler-playback button { min-width: 4.25rem; }
 .euler-views .helix-marker.sum-track .cursor-guide { stroke: var(--ink); stroke-dasharray: none; }
 #euler-formula .plot-key i.plot-component { border-top-style: dashed; }
-.euler-vector, .euler-projection, .euler-orbit { fill: none; }
-.euler-vector, .euler-projection { stroke: var(--mark); stroke-linecap: round; }
-.euler-vector { stroke-width: 2.35; }
-.euler-vector.sum-track { stroke-width: 2.85; }
+.euler-vector, .euler-orbit { fill: none; }
+.euler-vector { stroke: var(--mark); stroke-linecap: round; stroke-width: 2.35; }
+.euler-vector.negative { stroke-dasharray: 6 4; }
+.euler-vector.sum-track { stroke-width: 5.2; }
 .euler-vector-head { fill: var(--mark); }
-.euler-projection { stroke-width: 1.25; stroke-dasharray: 4 3; opacity: 0.75; }
 .euler-orbit { stroke: var(--axis); opacity: 0.6; }
 .euler-zero { fill: var(--plot-bg); stroke: var(--ink); stroke-width: 1.6; }
 @media (max-width: 23rem) {

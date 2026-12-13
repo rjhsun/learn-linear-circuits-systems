@@ -4,9 +4,23 @@ import { cameraPresets, interpolateCamera, orthographicProjector, turnCamera } f
 import { phaseSegments, sampleDensity, spectrumPlanePoint } from '../src/renderers/complex-spectrum';
 import { observerWeights } from '../src/renderers/observer-spectra';
 import { complexExponential, componentSum } from '../src/renderers/complex-helix';
+import { renderEulerEndOn } from '../src/renderers/euler-addition';
 import { helixExample, spectrumExample } from '../src/renderers/review-models';
 
 const size = { width: 540, height: 380 };
+
+test('Euler’s end-on arrows stay tip to tail at alignment and cancellation', () => {
+  const stage = { width: 242, height: 238 };
+  const aligned = renderEulerEndOn(stage, { re: 0.5, im: 0 }, { re: 0.5, im: 0 });
+  expect(aligned).toContain('class="euler-vector positive" d="M121.0 119.0L171.0 119.0"');
+  expect(aligned).toContain('class="euler-vector negative" d="M171.0 119.0L221.0 119.0"');
+  expect(aligned.indexOf('class="euler-vector sum-track"')).toBeLessThan(aligned.indexOf('class="euler-vector positive"'));
+
+  const cancelled = renderEulerEndOn(stage, { re: 0, im: 0.5 }, { re: 0, im: -0.5 });
+  expect(cancelled).toContain('class="euler-vector positive" d="M121.0 119.0L121.0 69.0"');
+  expect(cancelled).toContain('class="euler-vector negative" d="M121.0 69.0L121.0 119.0"');
+  expect(cancelled).toContain('class="euler-zero sum-track"');
+});
 
 describe('shared orthographic camera', () => {
   test('the axis-aligned presets show only their two respective dimensions', () => {

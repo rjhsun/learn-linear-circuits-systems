@@ -29,7 +29,7 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   const menu = page.locator('.course-header summary');
   if (isMobile) await menu.click();
   await expect(navigation.getByRole('link')).toHaveCount(7);
-  for (const chapter of lessons) {
+  for (const [index, chapter] of lessons.entries()) {
     expect((await page.goto(lesson(chapter)))?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
     const trace = chapter === 'complex-exponentials' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
@@ -37,6 +37,14 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (isMobile) await menu.click();
     await expect(navigation.locator('a[aria-current="page"]')).toHaveAttribute('href', lesson(chapter));
+    const chapterNavigation = page.getByRole('navigation', { name: 'Chapter navigation' });
+    await expect(chapterNavigation.locator('[rel="prev"]')).toHaveAttribute('href', index === 0 ? root : lesson(lessons[index - 1]));
+    const next = chapterNavigation.locator('[rel="next"]');
+    if (index + 1 < lessons.length) {
+      await expect(next).toHaveAttribute('href', lesson(lessons[index + 1]));
+    } else {
+      await expect(next).toHaveCount(0);
+    }
   }
   expect(failures).toEqual([]);
 });
@@ -244,6 +252,7 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const positiveTip = euler.locator('[data-helix-tip="positive"] .cursor-dot');
   const negativeTip = euler.locator('[data-helix-tip="negative"] .cursor-dot');
   const endOnVector = endOn.locator('.euler-vector-head.positive');
+  await expect(endOn.locator('.euler-vector-head.negative')).toHaveCount(1);
   const positiveStart = await positiveTip.getAttribute('cx');
   const negativeStart = await negativeTip.getAttribute('cx');
   const vectorStart = await endOnVector.getAttribute('d');
@@ -407,7 +416,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   ]);
   const frequency = spectrum.getByRole('slider', { name: 'Frequency |ω|' });
   const phase = spectrum.getByRole('slider', { name: 'Phase', exact: true });
-  const magnitude = spectrum.getByRole('slider', { name: 'Magnitude |C|' });
+  const magnitude = spectrum.getByRole('slider', { name: 'Magnitude |cₖ|' });
   const coordinates = spectrum.getByRole('group', { name: 'Coefficient coordinates' });
   const negativeLine = spectrumPlot.locator('[data-spectral-line="0"]');
   const negativeShaft = negativeLine.locator('.spectral-shaft');
@@ -426,8 +435,8 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const shaftBeforeMode = await negativeShaft.getAttribute('d');
   await coordinates.getByRole('button', { name: 'Real / imaginary' }).click();
   await expect(phase).toBeHidden();
-  const real = spectrum.getByRole('slider', { name: 'Real part Re C' });
-  const imaginary = spectrum.getByRole('slider', { name: 'Imaginary part Im C' });
+  const real = spectrum.getByRole('slider', { name: 'Real part Re cₖ' });
+  const imaginary = spectrum.getByRole('slider', { name: 'Imaginary part Im cₖ' });
   await expect(real).toHaveAttribute('aria-valuetext', '−0.5');
   await expect(imaginary).toHaveAttribute('aria-valuetext', '0');
   await expect(negativeShaft).toHaveAttribute('d', shaftBeforeMode!);
@@ -453,7 +462,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await setRange(page.locator('#series-count'), '15');
   await expect(sum).not.toHaveAttribute('d', startingSum!);
   await page.getByText('Show scaled envelope').click();
-  await expect(page.locator('#train-spectrum .axis-caption').last()).toHaveText('Raw cₙ');
+  await expect(page.locator('#train-spectrum .axis-caption').last()).toHaveText('Raw cₖ');
   await page.locator('#band-example').selectOption('burst');
   const burstSpectrum = page.locator('#band-spectrum');
   await expect(burstSpectrum.locator('path.series.plot-orange')).toHaveAttribute('d', /^M/);
@@ -522,7 +531,7 @@ test('explorer preserves signal identity on a view switch and reconstructs from 
   const rectangle = await trace.getAttribute('d');
   await page.locator('#explorer-signal').selectOption('cosine');
   await expect(trace).not.toHaveAttribute('d', rectangle!);
-  await expect(formula).toHaveText(String.raw`X(j\omega)=2\pi\sum_k C_k\delta(\omega-\omega_k)`);
+  await expect(formula).toHaveText(String.raw`X(j\omega)=2\pi\sum_k c_k\delta(\omega-\omega_k)`);
   const original = await trace.getAttribute('d');
   await page.locator('#explorer-mode').selectOption('laplace');
   await expect(page.locator('#explorer-spectrum .panel-unavailable')).toContainText('no open region');

@@ -404,7 +404,7 @@ h1 {
   margin-block-start: clamp(1.35rem, 3.2vw, 2.75rem);
   font-size: clamp(1rem, 1.75vw, 1.65rem);
 }
-.chapter-next > a { font-size: 0.9rem; }
+.chapter-next > a { gap: 0.35em; font-size: 0.9rem; }
 .course-preview { display: grid; gap: clamp(0.85rem, 2.5vw, 2.3rem); margin: clamp(1.55rem, 4.1vw, 3.75rem) 0 0; }
 .course-preview-plot {
   display: block;

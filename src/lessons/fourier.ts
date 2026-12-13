@@ -37,7 +37,7 @@ controls(harmonics, () => {
   seriesTime.update({ x: formWindow, y: [-1.38, 1.38], xLabel: 't / T', traces });
   const visibleOrder = Math.max(7, n + 1);
   coefficients.update({
-    x: [-visibleOrder, visibleOrder], y: [-0.75, 0.75], xLabel: 'n (±' + visibleOrder + ')', yLabel: 'Im cₙ',
+    x: [-visibleOrder, visibleOrder], y: [-0.75, 0.75], xLabel: 'k (±' + visibleOrder + ')', yLabel: 'Im cₖ',
     stems: Array.from({ length: n * 2 + 1 }, (_, i) => i - n)
       .filter((k) => seriesCoefficient(wave, k).im !== 0)
       .map((k) => ({ x: k, y: seriesCoefficient(wave, k).im,
@@ -67,7 +67,7 @@ controls(train, () => {
     { className: 'plot-orange plot-component', breaks: isolated.breaks, evaluate: (time) => isolated.at(time).re },
   ] });
   pulseSpectrum.update({ x: [-extent, extent], y: [-0.3, 1.15], xLabel: 'ω (rad/s)',
-    yLabel: scaled ? 'T cₙ and P(jω)' : 'Raw cₙ',
+    yLabel: scaled ? 'T cₖ and P(jω)' : 'Raw cₖ',
     stems: lines.map((line) => ({ x: line * omega0, y: transform(line * omega0) / (scaled ? 1 : t) })),
     traces: scaled ? [{ className: 'plot-reference', evaluate: transform }] : [],
   });
@@ -96,7 +96,7 @@ controls(duration, () => {
     inTime.update({ x: [-3, 3], y: [-1.12, 1.12], xLabel: 't (s)',
       traces: [{ evaluate: (t) => synthesise(terms, t).re, className: 'plot-blue' }] });
     inFrequency.update({ x: [-44, 44], y: [-3.7, 3.7], xLabel: 'ω (rad/s)',
-      yLabel: sine ? 'Im W' : 'Re W', stemsAreImpulses: true,
+      yLabel: sine ? 'Im(2πcₖ)' : 'Re(2πcₖ)', stemsAreImpulses: true,
       stems: terms.map(({ omega, coefficient }) => {
         const weight = scale(coefficient, tau);
         return { x: omega, y: sine ? weight.im : weight.re, className: 'plot-orange' };

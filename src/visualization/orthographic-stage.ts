@@ -8,6 +8,7 @@ export interface StageFrame extends ViewSize {
 
 interface StageOptions {
   render: (frame: StageFrame) => { world: string; overlay?: string };
+  fitFrame?: (frame: StageFrame) => StageFrame;
   select?: (point: PlanePoint, target: EventTarget | null) => void;
   rotatable?: () => boolean;
 }
@@ -160,7 +161,8 @@ export function mountOrthographicStages(
       if (size.width <= 1 || size.height <= 1) return;
       if (!renderedView || renderedView.camera !== camera || renderedView.size !== size
         || renderedView.frame.preset !== preset) {
-        renderedView = { camera, size, frame: { ...size, project: orthographicProjector(camera, size), preset } };
+        const frame = { ...size, project: orthographicProjector(camera, size), preset };
+        renderedView = { camera, size, frame: options.fitFrame?.(frame) ?? frame };
       }
       const markup = options.render(renderedView.frame);
       if (worldMarkup !== markup.world) {
