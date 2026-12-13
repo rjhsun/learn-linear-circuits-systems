@@ -18,7 +18,7 @@
       <h1>LTI fundamentals</h1>
     </header>
 
-    <figure class="demo" aria-labelledby="figure-title">
+    <figure class="demo" id="superposition" aria-labelledby="figure-title">
       <div class="figure-header">
         <h2 id="figure-title">Superposition</h2>
       </div>
@@ -61,14 +61,14 @@
               <h3 class="row-heading">Second pulse</h3>
             </div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
-          <div class="plot" id="second-input" role="img" aria-label="Second input. A later trapezoidal pulse slopes up and back down.">
+          <div class="plot" id="second-input" role="img" aria-label="Second input. A trapezoidal pulse rises and falls gradually.">
             <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
               <path d="M0 50H400" class="zero-line" />
               <path class="trace second" data-trace="main" />
             </svg>
           </div>
-          <div class="plot" id="second-output" role="img" aria-label="Second output. The trapezoid response starts later and decays after the input ends.">
+          <div class="plot" id="second-output" role="img" aria-label="Second output. The response follows the trapezoidal pulse and decays after it ends.">
             <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0V100M200 0V100M300 0V100M0 6H400M0 28H400M0 72H400M0 94H400" class="grid" />
               <path d="M0 50H400" class="zero-line" />
@@ -79,13 +79,18 @@
           </div>
         </div>
         <fieldset class="weights">
-          <legend class="screen-reader">Weights for the combined input</legend>
+          <legend class="screen-reader">Pulse weights and time shifts</legend>
           <div class="weight-control first">
             <div class="weight-label">
               <label for="weight-a">First<span class="weight-term"> pulse</span> <i>A</i></label>
               <output id="weight-a-value" for="weight-a" aria-live="off">+1</output>
             </div>
             <input type="range" id="weight-a" aria-label="First pulse A" min="-1" max="1" value="1" step="0.05">
+            <div class="weight-label">
+              <label for="shift-a">Time shift</label>
+              <output id="shift-a-value" for="shift-a" aria-live="off">0 ms</output>
+            </div>
+            <input type="range" id="shift-a" aria-label="First pulse time shift" min="-1" max="5" step="0.1" value="0">
           </div>
           <div class="weight-control second">
             <div class="weight-label">
@@ -93,6 +98,11 @@
               <output id="weight-b-value" for="weight-b" aria-live="off">+0.65</output>
             </div>
             <input type="range" id="weight-b" aria-label="Second pulse B" min="-1" max="1" value="0.65" step="0.05">
+            <div class="weight-label">
+              <label for="shift-b">Time shift</label>
+              <output id="shift-b-value" for="shift-b" aria-live="off">0 ms</output>
+            </div>
+            <input type="range" id="shift-b" aria-label="Second pulse time shift" min="-3" max="2" step="0.1" value="0">
           </div>
           <button class="reset" id="reset-weights" type="button">Reset</button>
         </fieldset>
@@ -138,13 +148,13 @@
     </figure>
 
     <section class="reading-width lesson-explanation" aria-label="Interpreting the figure">
-      <p>Set <i>A</i> to +1 and <i>B</i> to −1. Watch the inputs cancel and the output decay.</p>
+      <p>Set <i>A</i> to +1 and <i>B</i> to −1. Slide the pulses until their flat parts overlap and cancel.</p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
           <p>If the two pulses produce <i>y</i>₁ and <i>y</i>₂ separately, their weighted sum produces:</p>
           <span data-tex="y=Ay_1+By_2" data-display>y = Ay₁ + By₂</span>
-          <p>The filter is a first-order RC low-pass at initial rest. The plots span 12 ms and the filter time constant is 0.8 ms. Its output obeys</p>
+          <p>The filter is a first-order RC low-pass at initial rest. The plots span 14 ms and the filter time constant is 0.8 ms. Its output obeys</p>
           <span data-tex="\tau\,\frac{dy}{dt}+y=x,\qquad y(0)=0." data-display>τ dy/dt + y = x, with y(0) = 0.</span>
           <p>Adding or scaling solutions also adds or scales their inputs in this equation. The solid trace is computed by sending the summed input through the filter. The dashed traces come from the two separate runs, scaled by <i>A</i> and <i>B</i>.</p>
         </div>

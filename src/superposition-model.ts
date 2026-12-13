@@ -1,6 +1,6 @@
 import type { LinearSignal } from './math/linear-signal';
 
-export const durationSeconds = 0.012;
+export const durationSeconds = 0.014;
 export const tauSeconds = 0.0008;
 
 export const firstPulse: LinearSignal = [

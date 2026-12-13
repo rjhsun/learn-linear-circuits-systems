@@ -21,6 +21,10 @@ export function evaluateLinear(signal: LinearSignal, timeSeconds: number): numbe
   return piece.value + piece.slopePerSecond * (timeSeconds - piece.startSeconds);
 }
 
+export function shiftLinear(signal: LinearSignal, seconds: number): LinearSignal {
+  return signal.map((piece) => ({ ...piece, startSeconds: piece.startSeconds + seconds }));
+}
+
 export function combineLinear(
   first: LinearSignal,
   second: LinearSignal,

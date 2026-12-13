@@ -51,6 +51,45 @@ test('loads from the project path and keeps reference traces fixed when either w
   expect(unexpectedRequests).toEqual([]);
 });
 
+test('shifts the two pulses independently and resets their timing', async ({ page }) => {
+  await page.goto(lesson + '#superposition');
+  const firstInput = page.locator('#first-input [data-trace=main]');
+  const firstResponse = page.locator('#first-output [data-trace=main]');
+  const secondInput = page.locator('#second-input [data-trace=main]');
+  const secondResponse = page.locator('#second-output [data-trace=main]');
+  const sum = page.locator('#combined-output [data-trace=main]');
+  const secondComponent = page.locator('#combined-output [data-trace=second]');
+  await expect(sum).toHaveAttribute('d', /^M/);
+  const before = await Promise.all(
+    [firstInput, firstResponse, secondInput, secondResponse, sum, secondComponent].map((trace) => trace.getAttribute('d')),
+  );
+  const shiftA = page.getByRole('slider', { name: 'First pulse time shift' });
+  const shiftB = page.getByRole('slider', { name: 'Second pulse time shift' });
+  await shiftA.press('ArrowLeft');
+  await expect(shiftA).toHaveValue('-0.1');
+  await expect(firstInput).not.toHaveAttribute('d', before[0]!);
+  await expect(firstResponse).not.toHaveAttribute('d', before[1]!);
+  await expect(secondInput).toHaveAttribute('d', before[2]!);
+  await expect(secondResponse).toHaveAttribute('d', before[3]!);
+  await expect(sum).not.toHaveAttribute('d', before[4]!);
+  await expect(secondComponent).toHaveAttribute('d', before[5]!);
+
+  const shiftedFirst = await firstResponse.getAttribute('d');
+  await shiftB.press('ArrowRight');
+  await expect(shiftB).toHaveValue('0.1');
+  await expect(secondInput).not.toHaveAttribute('d', before[2]!);
+  await expect(secondResponse).not.toHaveAttribute('d', before[3]!);
+  await expect(secondComponent).not.toHaveAttribute('d', before[5]!);
+  await expect(firstResponse).toHaveAttribute('d', shiftedFirst!);
+
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(shiftA).toHaveValue('0');
+  await expect(shiftB).toHaveValue('0');
+  await expect(firstInput).toHaveAttribute('d', before[0]!);
+  await expect(secondInput).toHaveAttribute('d', before[2]!);
+  await expect(sum).toHaveAttribute('d', before[4]!);
+});
+
 test('supports light, dark and system colors across reloads and local chapter links', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto(lesson);

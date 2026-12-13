@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { combineLinear, evaluateLinear } from '../src/math/linear-signal';
+import { combineLinear, evaluateLinear, shiftLinear } from '../src/math/linear-signal';
 import { rcLowPass } from '../src/math/rc-low-pass';
 import { durationSeconds, firstPulse, secondPulse, tauSeconds } from '../src/superposition-model';
 
@@ -41,6 +41,22 @@ describe('pulse superposition', () => {
 
       for (const t of times) {
         expect(combined(t)).toBeCloseTo(a * first(t) + b * second(t), 12);
+      }
+    },
+  );
+
+  test.each([[-0.001, 0.002], [0.005, -0.003]])(
+    'independent shifts preserve the weighted sum of responses (%s, %s)',
+    (shiftA, shiftB) => {
+      const first = rcLowPass(firstPulse, tauSeconds);
+      const second = rcLowPass(secondPulse, tauSeconds);
+      const shiftedFirst = shiftLinear(firstPulse, shiftA);
+      const shiftedSecond = shiftLinear(secondPulse, shiftB);
+      const combined = rcLowPass(combineLinear(shiftedFirst, shiftedSecond, 0.8, -0.6), tauSeconds);
+
+      for (let i = 0; i <= 280; i += 1) {
+        const t = durationSeconds * i / 280;
+        expect(combined(t)).toBeCloseTo(0.8 * first(t - shiftA) - 0.6 * second(t - shiftB), 12);
       }
     },
   );
