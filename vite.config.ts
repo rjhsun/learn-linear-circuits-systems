@@ -11,7 +11,6 @@ const spectrumSignalButtons = `<div class="control-row" id="spectrum-signals" ro
           <button type="button" value="complex" aria-pressed="true">Complex exponential</button>
           <button type="button" value="cosine" aria-pressed="false">Cosine</button>
           <button type="button" value="sine" aria-pressed="false">Sine</button>
-          <button type="button" value="multiple" aria-pressed="false">Three real tones</button>
         </div>`;
 
 function rendererMarkup(kind: string, mode: string): string {
@@ -25,12 +24,16 @@ function rendererMarkup(kind: string, mode: string): string {
       '<select id="helix-example"><option value="laplace" selected>Growth and decay</option></select>')
     .replace('<label class="example-control" for="helix-example">', '<label class="example-control" for="helix-example" hidden>');
   if (kind === 'complex-spectrum') {
-    if (mode === 'lesson') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure spectrum-lesson"')
-      .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
-      .replace('<!-- spectrum-inline-controls -->', signedFrequencyButtons + '<p class="scene-note" id="spectrum-state"></p>')
-      .replace('<!-- spectrum-inspector -->', '');
+    if (mode === 'lesson') {
+      const controls = readFileSync(new URL('./src/templates/spectrum-tone-controls.html', import.meta.url), 'utf8');
+      return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure spectrum-lesson"')
+        .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
+        .replace('<!-- spectrum-tone-controls -->', controls)
+        .replace('<!-- spectrum-inline-controls -->', signedFrequencyButtons + '<p class="scene-note" id="spectrum-state"></p>')
+        .replace('<!-- spectrum-inspector -->', '');
+    }
     const inspector = readFileSync(new URL('./src/templates/spectrum-inspector.html', import.meta.url), 'utf8');
-    return markup.replace('<!-- spectrum-inline-controls -->', '')
+    return markup.replace('<!-- spectrum-tone-controls -->', '').replace('<!-- spectrum-inline-controls -->', '')
       .replace('<!-- spectrum-inspector -->', inspector.replace('<!-- spectrum-line-buttons -->', signedFrequencyButtons));
   }
   return markup;

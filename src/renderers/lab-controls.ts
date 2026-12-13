@@ -8,6 +8,7 @@ import { pickDensityFrequency, renderSpectrum, sampleDensity, spectrumPlanePoint
 import type { SpectrumView } from './complex-spectrum';
 import { helixExample, spectrumExample } from './review-models';
 import type { HelixExample, SpectrumExample } from './review-models';
+import { mountSpectrumToneControls } from './spectrum-tone-controls';
 
 function element<T extends Element>(root: ParentNode, selector: string): T {
   const result = root.querySelector<T>(selector);
@@ -59,6 +60,12 @@ export function mountSpectrum(root: HTMLElement) {
   let samples: ReturnType<typeof sampleDensity> = [];
   let lastFrame: StageFrame | null = null;
   let lineButtons: HTMLButtonElement[] = [];
+  const toneHost = root.querySelector<HTMLElement>('#spectrum-tone-controls');
+  const toneControls = toneHost ? mountSpectrumToneControls(toneHost, (next, omega) => {
+    spectrum = next;
+    for (const [index, line] of next.lines.entries()) lineButtons[index].value = String(line.omega);
+    choose(omega);
+  }) : null;
 
   function setStateNote(text: string) {
     if (stateNote.textContent !== text) stateNote.textContent = text;
@@ -108,6 +115,7 @@ export function mountSpectrum(root: HTMLElement) {
     for (const button of lineButtons) button.setAttribute('aria-pressed', String(Number(button.value) === selected));
     const entry = spectrum.kind === 'lines' ? spectrum.lines.find((line) => line.omega === selected) : null;
     const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
+    if (entry) toneControls?.select(entry.omega);
     if (review) {
       review.readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
         : value ? 'ω = ' + format(selected) + ' rad/s   ·   X = ' + complexText(value)
@@ -127,6 +135,7 @@ export function mountSpectrum(root: HTMLElement) {
 
   function setExample(example: SpectrumExample) {
     spectrum = loadExample(example);
+    if (toneControls && spectrum.kind === 'lines') spectrum = toneControls.reset(spectrum);
     for (const button of exampleButtons) button.setAttribute('aria-pressed', String(button.value === example));
     const density = spectrum.kind === 'density';
     if (review) {
@@ -147,7 +156,7 @@ export function mountSpectrum(root: HTMLElement) {
         button.value = String(entry.omega);
         button.textContent = entry.label;
         button.className = entry.omega < 0 ? 'negative-button' : 'positive-button';
-        button.addEventListener('click', () => choose(entry.omega));
+        button.addEventListener('click', () => choose(Number(button.value)));
         lines.append(button);
         lineButtons.push(button);
       }

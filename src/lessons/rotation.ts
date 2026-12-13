@@ -3,6 +3,7 @@ import { tau } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
 import { observerWeights, renderObserverAddition, renderObserverSpectrum } from '../renderers/observer-spectra';
+import { toneCoefficientLimit } from '../renderers/spectrum-tone-controls';
 import { mountPlot } from '../visualization/lesson-plot';
 import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
@@ -164,7 +165,8 @@ const realPlot = mountPlot(element(document, '#component-real'), 'Real projectio
 const imaginaryPlot = mountPlot(element(document, '#component-imag'), 'Imaginary projection of the selected spectral line contribution');
 spectrum.addEventListener('spectral-selection', (event) => {
   const { omega, value, label: name } = (event as CustomEvent<{ omega: number; value: Complex; label: string }>).detail;
-  const window = { x: [0, 0.75] as const, y: [-1.1, 1.1] as const, xLabel: 't (s)' };
+  const amplitude = toneCoefficientLimit + 0.1;
+  const window = { x: [0, 0.75] as const, y: [-amplitude, amplitude] as const, xLabel: 't (s)' };
   realPlot.update({ ...window, traces: [{ className: 'plot-blue',
     evaluate: (t) => (value.re * Math.cos(omega * t) - value.im * Math.sin(omega * t)) / tau }] });
   imaginaryPlot.update({ ...window, traces: [{ className: 'plot-orange',
