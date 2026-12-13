@@ -100,7 +100,7 @@ test('supports light, dark and system colors across reloads and local chapter li
 
   await theme.selectOption('light');
   await expect(html).toHaveAttribute('data-theme', 'light');
-  expect(await html.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(systemPage);
+  expect(await html.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(255, 255, 255)');
   await page.reload();
   await expect(theme).toHaveValue('light');
   await theme.selectOption('dark');
@@ -108,7 +108,9 @@ test('supports light, dark and system colors across reloads and local chapter li
 
   await page.getByRole('link', { name: 'Learn Linear Circuits and Systems overview', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(root + '$'));
-  await page.locator('.chapter-index').getByRole('link', { name: /^LTI fundamentals/ }).click();
+  const menu = page.locator('.course-header summary');
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Course' }).getByRole('link', { name: 'LTI fundamentals' }).click();
   await expect(page).toHaveURL(new RegExp(lesson + '$'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

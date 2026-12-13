@@ -87,7 +87,6 @@
 .scene[data-spectrum-view="magnitude"], .scene[data-spectrum-view="phase"] { cursor: crosshair; }
 .plot-views { margin-bottom: 0.55rem; }
 .camera-presets { margin-top: 0.55rem; }
-.gesture-note { font-size: 0.78rem; color: var(--muted); margin: 0.4rem 0 0; }
 
 .inspector {
   align-self: start;
@@ -139,6 +138,7 @@
 .scene-axis.primary-axis { stroke: var(--muted); stroke-width: 1.15; }
 .axis-head { fill: var(--axis); }
 .axis-label, .frequency-label {
+  font-family: KaTeX_Main, system-ui, sans-serif;
   font-size: 12px;
   font-weight: 580;
   fill: var(--muted);

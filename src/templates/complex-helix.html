@@ -15,14 +15,14 @@
       <div class="renderer-grid">
         <div class="scene-column">
           <svg class="scene" role="img" tabindex="0" aria-label="Complex helix plot"
-            aria-describedby="helix-gesture helix-meaning"></svg>
+            aria-describedby="helix-gesture"></svg>
             <div class="control-row camera-presets" role="group" aria-label="Helix camera">
               <button type="button" data-view="oblique" aria-pressed="true">3D</button>
               <button type="button" data-view="real" aria-pressed="false">Real</button>
               <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
               <button type="button" data-view="end" aria-pressed="false">End-on</button>
             </div>
-            <p class="gesture-note" id="helix-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>
+            <p class="screen-reader" id="helix-gesture">Use arrow keys to rotate the plot. Press Home to reset.</p>
         </div>
         <div class="inspector">
           <div class="scene-slider">
@@ -35,18 +35,18 @@
           <button id="helix-play" class="primary-control" type="button">Play</button>
           <div class="scene-slider">
             <div class="slider-label">
-              <label for="helix-omega">Rotation speed |ω|</label>
+              <label for="helix-omega">Rotation speed <span data-tex="|\omega|">|ω|</span></label>
               <output id="helix-omega-value" for="helix-omega" aria-live="off">4.71 rad/s</output>
             </div>
-            <input id="helix-omega" type="range" min="0.25" max="3" step="0.05" value="1.5">
+            <input id="helix-omega" aria-label="Rotation speed |ω|" type="range" min="0.25" max="3" step="0.05" value="1.5">
           </div>
           <div id="sigma-controls" hidden>
             <div class="scene-slider">
               <div class="slider-label">
-                <label for="helix-sigma">Growth rate σ</label>
+                <label for="helix-sigma">Growth rate <span data-tex="\sigma">σ</span></label>
                 <output id="helix-sigma-value" for="helix-sigma" aria-live="off">−0.24 s⁻¹</output>
               </div>
-              <input id="helix-sigma" type="range" min="-0.3" max="0.3" step="0.01" value="-0.24">
+              <input id="helix-sigma" aria-label="Growth rate σ" type="range" min="-0.3" max="0.3" step="0.01" value="-0.24">
             </div>
             <div class="control-row mode-presets" role="group" aria-label="Growth and rotation examples">
               <button id="pure-rotation" type="button">Pure rotation</button>
@@ -60,5 +60,4 @@
         <li data-part="negative" hidden><span class="swatch second"></span> Negative rotation</li>
         <li data-part="sum" hidden><span class="swatch total"></span> Real sum</li>
       </ul>
-      <p class="figure-note" id="helix-meaning"></p>
     </section>

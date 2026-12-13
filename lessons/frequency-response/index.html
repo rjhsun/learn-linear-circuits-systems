@@ -11,7 +11,7 @@
   <script type="module" src="/src/lessons/frequency.ts"></script>
 </head>
 <body>
-  <!-- site-header:frequency-response -->
+  <!-- course-frame:frequency-response -->
   <main id="main" class="lesson lesson-body">
     <header class="lesson-intro reading-width"><h1>Frequency response</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to change the waveforms.</p></noscript>
@@ -32,7 +32,7 @@
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
-          <p>For a running sinusoid, <span data-tex="y(t)=G\sin(\omega t+\phi)">y(t) = G sin(ωt + φ)</span>. Gain changes the height, and phase shifts the peaks by a fraction of a cycle. Frequency stays fixed. At zero gain, phase is undefined.</p>
+          <p>For a running sinusoid, <span data-tex="y(t)=G\sin(\omega t+\phi)">y(t) = G sin(ωt + φ)</span>. Gain scales the wave. Phase shifts it within the cycle. Frequency stays fixed.</p>
           <p>The dashed line shows the original input. Switching the source on introduces a startup transient.</p>
         </div>
       </details>
@@ -46,7 +46,7 @@
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
             <div class="system-box" role="group" aria-label="Tone 1 LTI settings">
-              <strong>LTI · ω₀</strong>
+              <strong>LTI · <span data-tex="\omega_0">ω₀</span></strong>
               <div class="tone-settings">
                 <label class="field" for="mix-gain-1">
                   <span class="field-title">Gain <output id="mix-gain-1-value" for="mix-gain-1" aria-live="off">0.8</output></span>
@@ -67,7 +67,7 @@
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
             <div class="system-box" role="group" aria-label="Tone 2 LTI settings">
-              <strong>LTI · 2ω₀</strong>
+              <strong>LTI · <span data-tex="2\omega_0">2ω₀</span></strong>
               <div class="tone-settings">
                 <label class="field" for="mix-gain-2">
                   <span class="field-title">Gain <output id="mix-gain-2-value" for="mix-gain-2" aria-live="off">0.56</output></span>
@@ -88,7 +88,7 @@
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
             <div class="system-box" role="group" aria-label="Tone 3 LTI settings">
-              <strong>LTI · 3ω₀</strong>
+              <strong>LTI · <span data-tex="3\omega_0">3ω₀</span></strong>
               <div class="tone-settings">
                 <label class="field" for="mix-gain-3">
                   <span class="field-title">Gain <output id="mix-gain-3-value" for="mix-gain-3" aria-live="off">0.41</output></span>
@@ -118,12 +118,12 @@
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
-          <p>The inputs stay fixed. At each frequency, gain scales the output and phase shift moves it in time. Use Phase only to set every gain to 1 and keep the selected phase shifts.</p>
-          <p>Add the three inputs to obtain the bottom-left trace. Add their three responses to obtain the bottom-right trace. The sum row has a wider amplitude scale.</p>
+          <p>Phase only sets all gains to 1.</p>
+          <p>The sum row uses a wider amplitude scale.</p>
         </div>
       </details>
     </section>
   </main>
-  <footer class="reading-width footer chapter-next"><a href="../lti-fundamentals/">← LTI fundamentals</a><a href="../complex-exponentials/">Complex rotation →</a></footer>
+  <footer class="reading-width footer chapter-next"><a href="../lti-fundamentals/">← LTI fundamentals</a><a href="../complex-exponentials/">Complex frequency →</a></footer>
 </body>
 </html>

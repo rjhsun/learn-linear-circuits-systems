@@ -1,5 +1,5 @@
 import type { Roc } from '../math/transforms';
-import { label, line, pixel } from './scene-svg';
+import { circle, label, line, pixel } from './scene-svg';
 
 export function mountRocPlane(svg: SVGSVGElement, bounds: readonly [number, number], onPick?: (sigma: number) => void) {
   let current: { roc: Roc | null; sigma: number } | null = null;
@@ -25,6 +25,7 @@ export function mountRocPlane(svg: SVGSVGElement, bounds: readonly [number, numb
       .map((v) => line({ x: x(v), y: 12 }, { x: x(v), y: height - 16 }, 'series plot-reference')).join('') : '';
     const slice = line({ x: x(sigma), y: 10 }, { x: x(sigma), y: height - 18 }, 'series plot-orange');
     svg.innerHTML = region + axes + limits + slice
+      + circle({ x: x(sigma), y: y() }, 3, 'stem-dot plot-orange')
       + label({ x: width - 12, y: y() - 7 }, 'σ', 'axis-caption')
       + label({ x: x(0) - 4, y: 16 }, 'jω', 'axis-caption', 'end')
       + label({ x: x(sigma), y: height - 5 }, 'slice', 'axis-caption')

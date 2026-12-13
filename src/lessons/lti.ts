@@ -3,6 +3,7 @@ import { firstPulse, tauSeconds } from '../superposition-model';
 import { evaluateLinear } from '../math/linear-signal';
 import { rcLowPass } from '../math/rc-low-pass';
 import { mountPlot } from '../visualization/lesson-plot';
+import type { Trace } from '../visualization/lesson-plot';
 import { controls, displayNumber, element } from './dom';
 
 const original = (t: number) => evaluateLinear(firstPulse, t);
@@ -32,39 +33,65 @@ controls(shift, () => {
 const contrast = element<HTMLElement>(document, '#contrasts');
 const type = element<HTMLSelectElement>(contrast, '#contrast-case');
 const parameter = element<HTMLInputElement>(contrast, '#contrast-parameter');
-const parameterLabel = element<HTMLElement>(contrast, 'label:has(#contrast-parameter) .field-title');
+const parameterLabel = element<HTMLElement>(contrast, '#contrast-parameter-label');
 const parameterValue = element<HTMLOutputElement>(contrast, '#contrast-parameter-value');
-const note = element<HTMLElement>(contrast, '#contrast-note');
-const a = mountPlot(element(contrast, '#contrast-a'), 'Output with the change first');
-const b = mountPlot(element(contrast, '#contrast-b'), 'Output with the system first');
-const pulse = (t: number) => Math.max(0, 1 - Math.abs(t - 0.0045) / 0.0027);
+const clockKey = element<HTMLElement>(contrast, '#contrast-clock-key');
+const changeBlocks = contrast.querySelectorAll('[data-change]');
+const systemBlocks = contrast.querySelectorAll('[data-system-name]');
+const classifications = contrast.querySelectorAll('[data-system-kind]');
+const sharedInput = mountPlot(element(contrast, '#contrast-input'), 'Shared triangular input');
+const changed = mountPlot(element(contrast, '#contrast-intermediate-a'), 'Intermediate waveform after the change');
+const transformed = mountPlot(element(contrast, '#contrast-intermediate-b'), 'Intermediate waveform after the system');
+const a = mountPlot(element(contrast, '#contrast-a'), 'Output A: change, then system');
+const b = mountPlot(element(contrast, '#contrast-b'), 'Output B: system, then change');
+
+const pulseCenter = 0.0045;
+const pulseHalfWidth = 0.0027;
+const pulseBreaks = [pulseCenter - pulseHalfWidth, pulseCenter, pulseCenter + pulseHalfWidth];
+const pulse = (t: number) => Math.max(0, 1 - Math.abs(t - pulseCenter) / pulseHalfWidth);
 const clock = (t: number) => Math.cos(2 * Math.PI * 210 * t);
+const clockTrace: Trace = { evaluate: clock, className: 'plot-reference' };
+type Waveform = (t: number) => number;
+const defaultScale = 2;
+const defaultDelay = 0.9;
+
 function drawContrast() {
-  const multiplyByClock = type.value === 'clock';
-  const label = multiplyByClock ? 'Input delay' : 'Input scale';
-  parameterLabel.firstChild!.textContent = label;
-  parameter.setAttribute('aria-label', label);
-  for (const item of contrast.querySelectorAll('[data-change]')) item.textContent = multiplyByClock ? 'Delay' : 'Scale by A';
-  for (const item of contrast.querySelectorAll('[data-system-name]')) item.textContent = multiplyByClock ? 'Multiply by clock' : 'Square';
-  for (const item of contrast.querySelectorAll('[data-system-kind]')) {
-    item.textContent = multiplyByClock ? 'Linear but time-varying' : 'Nonlinear';
-  }
-  for (const item of contrast.querySelectorAll('[data-clock-glyph]')) item.toggleAttribute('hidden', !multiplyByClock);
-  for (const item of contrast.querySelectorAll('[data-square-glyph]')) item.toggleAttribute('hidden', multiplyByClock);
+  const clockMode = type.value === 'clock';
   const value = parameter.valueAsNumber;
-  parameterValue.value = displayNumber(value) + (multiplyByClock ? ' ms' : '×');
-  const d = value / 1_000;
-  const traceA = multiplyByClock ? (t: number) => pulse(t - d) * clock(t) : (t: number) => (value * pulse(t)) ** 2;
-  const traceB = multiplyByClock ? (t: number) => pulse(t - d) * clock(t - d) : (t: number) => value * pulse(t) ** 2;
-  const range = { ...window, y: multiplyByClock ? [-1.1, 1.1] as const : [-0.2, 7] as const };
-  a.update({ ...range, traces: [{ evaluate: traceA, className: 'plot-blue' }] });
-  b.update({ ...range, traces: [{ evaluate: traceB, className: 'plot-orange' }] });
-  note.textContent = multiplyByClock
-    ? 'Delay the input. Watch the clock stay fixed.'
-    : 'Compare the output scaled by A² with the one scaled by A.';
+  const formatted = displayNumber(value);
+  const delaySeconds = value / 1_000;
+  const change = clockMode ? (waveform: Waveform) => (t: number) => waveform(t - delaySeconds)
+    : (waveform: Waveform) => (t: number) => value * waveform(t);
+  const system = clockMode ? (waveform: Waveform) => (t: number) => waveform(t) * clock(t)
+    : (waveform: Waveform) => (t: number) => waveform(t) ** 2;
+
+  parameterLabel.textContent = clockMode ? 'Input delay' : 'Input scale';
+  parameterValue.value = clockMode ? formatted + ' ms' : '×' + formatted;
+  parameter.setAttribute('aria-valuetext', formatted + (clockMode ? ' milliseconds' : ' times'));
+  for (const block of changeBlocks) block.textContent = clockMode ? 'Delay ' + formatted + ' ms' : 'Scale ×' + formatted;
+  for (const block of systemBlocks) block.textContent = clockMode ? 'Multiply by clock' : 'Square';
+  for (const label of classifications) label.textContent = clockMode ? 'Linear but time-varying' : 'Nonlinear';
+  clockKey.hidden = !clockMode;
+  for (const plot of [sharedInput, changed]) {
+    if (clockMode) plot.svg.setAttribute('aria-describedby', clockKey.id);
+    else plot.svg.removeAttribute('aria-describedby');
+  }
+
+  const intermediateA = change(pulse);
+  const intermediateB = system(pulse);
+  const changedBreaks = clockMode ? pulseBreaks.map((t) => t + delaySeconds) : pulseBreaks;
+  const range = { ...window, y: clockMode ? [-1.1, 1.1] as const : [-0.18, 1.08 * Math.max(defaultScale ** 2, value ** 2)] as const };
+  const overlay = clockMode ? [clockTrace] : [];
+
+  sharedInput.update({ ...range, traces: [...overlay, { evaluate: pulse, breaks: pulseBreaks, className: 'plot-neutral' }] });
+  changed.update({ ...range, traces: [...overlay, { evaluate: intermediateA, breaks: changedBreaks, className: 'plot-blue' }] });
+  transformed.update({ ...range, traces: [{ evaluate: intermediateB, breaks: pulseBreaks, className: 'plot-orange' }] });
+  a.update({ ...range, traces: [{ evaluate: system(intermediateA), breaks: changedBreaks, className: 'plot-blue' }] });
+  b.update({ ...range, traces: [{ evaluate: change(intermediateB), breaks: changedBreaks, className: 'plot-orange' }] });
 }
+
 type.addEventListener('change', () => {
-  parameter.value = type.value === 'clock' ? '0.9' : '1.5';
+  parameter.value = String(type.value === 'clock' ? defaultDelay : defaultScale);
   drawContrast();
 });
 parameter.addEventListener('input', drawContrast);

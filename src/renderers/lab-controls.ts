@@ -1,6 +1,6 @@
 import '../renderer-review.css';
 import { magnitude, phase } from '../math/complex';
-import type { Complex } from '../math/complex';
+import { complexTex, frequencyTex, mathNumber, renderMathText } from '../lessons/math-text';
 import { mountOrthographicStage } from '../visualization/orthographic-stage';
 import type { StageFrame } from '../visualization/orthographic-stage';
 import { sampleHelix, renderHelixCursor, renderHelixTrack } from './complex-helix';
@@ -18,16 +18,6 @@ function element<T extends Element>(root: ParentNode, selector: string): T {
 
 const count = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 const format = (value: number) => count.format(Math.abs(value) < 1e-9 ? 0 : value).replace('-', '−');
-function complexText({ re, im }: Complex, unit = 1): string {
-  const symbol = unit === Math.PI ? 'π' : '';
-  const number = (v: number) => symbol && Math.abs(v - unit) < 1e-12 ? symbol : format(v / unit) + symbol;
-  const real = re === 0 ? '' : (re < 0 ? '−' : '') + number(Math.abs(re));
-  if (im === 0) return real || '0';
-  const sign = im < 0 ? '−' : '+';
-  const separator = real ? ' ' + sign + ' ' : im < 0 ? sign : '';
-  return real + separator + 'j' + number(Math.abs(im));
-}
-
 export function mountSpectrum(root: HTMLElement) {
   const exampleSelect = root.querySelector<HTMLSelectElement>('#spectrum-example');
   const exampleButtons = [...root.querySelectorAll<HTMLButtonElement>('#spectrum-signals button')];
@@ -85,8 +75,7 @@ export function mountSpectrum(root: HTMLElement) {
         const collapsed = spectrum.kind === 'lines' && spectrum.lines.length > 1
           && Math.hypot(across.x - other.x, across.y - other.y) < 26;
         const edge = Math.hypot(tip.x - start.x, tip.y - start.y) < 7;
-        const overlapHint = review ? 'Select by signed label when arrows overlap.' : 'Rotate to separate the lines.';
-        setStateNote(edge ? 'This nonzero vector is viewed edge-on.' : collapsed ? overlapHint : '');
+        setStateNote(edge ? 'This nonzero vector is viewed edge-on.' : collapsed ? 'Spectral lines overlap in this view.' : '');
       } else {
         setStateNote('');
       }
@@ -132,16 +121,17 @@ export function mountSpectrum(root: HTMLElement) {
     }
     if (review) {
       const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
-      review.readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
-        : value ? 'ω = ' + format(selected) + ' rad/s   ·   X = ' + complexText(value)
-        : 'Sample unavailable';
+      const frequency = String.raw`\(${frequencyTex(selected)}\)`;
+      renderMathText(review.readout, entry
+        ? String.raw`\(${entry.label.replace('−', '-').replace('ω₀', '\\omega_0')}\) · \(W=${complexTex(entry.value, Math.PI)}\)`
+        : value ? String.raw`${frequency} · \(X=${complexTex(value)}\)` : 'Sample unavailable');
       if (value) {
         const angle = phase(value);
-        const numericValue = entry ? ' · W = ' + complexText(value) : '';
-        review.values.textContent = 'ω ' + format(selected) + ' rad/s' + numericValue + ' · magnitude ' + format(magnitude(value))
-          + ' · phase ' + (angle === null ? 'undefined' : format(angle * 180 / Math.PI) + '°');
+        const numericValue = entry ? String.raw` · \(W=${complexTex(value)}\)` : '';
+        const phaseTex = angle === null ? 'undefined' : String.raw`\(${mathNumber(angle * 180 / Math.PI)}^\circ\)`;
+        renderMathText(review.values, String.raw`${frequency}${numericValue} · magnitude \(${mathNumber(magnitude(value))}\) · phase ${phaseTex}`);
       } else {
-        review.values.textContent = '';
+        renderMathText(review.values, '');
       }
     }
     stage.invalidate();
@@ -157,9 +147,8 @@ export function mountSpectrum(root: HTMLElement) {
       review.lines.replaceChildren();
       review.probeControl.hidden = !density;
       review.pulse.hidden = !density;
-      review.meaning.textContent = density
-        ? 'Trace the density curve and its shaded surface.'
-        : 'Impulse weights W = 2πC · Blue +ω · Orange −ω';
+      renderMathText(review.meaning, density ? '' : String.raw`Impulse weights \(W=2\pi C\) · Blue \(+\omega\) · Orange \(-\omega\)`);
+      review.meaning.hidden = density;
     }
     lineButtons = [];
     if (spectrum.kind === 'lines') {
@@ -232,7 +221,6 @@ export function mountHelix(root: HTMLElement) {
   const sigmaText = element<HTMLOutputElement>(root, '#helix-sigma-value');
   const play = element<HTMLButtonElement>(root, '#helix-play');
   const legend = element<HTMLElement>(root, '#helix-key');
-  const hint = element<HTMLElement>(root, '#helix-meaning');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let seconds = clock.valueAsNumber;
   let geometry = sampleHelix(helixExample('positive', rate.valueAsNumber * Math.PI, damping.valueAsNumber));
@@ -291,9 +279,6 @@ export function mountHelix(root: HTMLElement) {
     for (const item of legend.querySelectorAll<HTMLElement>('[data-part]')) {
       item.hidden = item.dataset.part === 'sum' ? !pair : !pair && item.dataset.part !== (mode === 'negative' ? 'negative' : 'positive');
     }
-    hint.textContent = pair ? 'Compare both helices with the real sum.'
-      : mode === 'laplace' ? 'Change the growth rate on a shared scale.'
-      : 'Reverse rotation. Compare the real view.';
     rateText.value = format(rate.valueAsNumber * Math.PI) + ' rad/s';
     sigmaText.value = format(damping.valueAsNumber) + ' s⁻¹';
     stage.invalidate();

@@ -18,6 +18,8 @@ export interface PlotSpec {
   stems?: readonly { x: number; y: number; className?: string }[];
   stemsAreImpulses?: boolean;
   guides?: readonly number[];
+  cursor?: number;
+  level?: { value: number; label: string };
   band?: Interval;
   areas?: readonly { points: readonly XY[]; className?: string }[];
 }
@@ -93,6 +95,14 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
     const areas = (spec.areas ?? []).map((area) => '<path class="' + (area.className ?? 'band') + '" d="'
       + pathData(area.points.map(at)) + 'Z"/>').join('');
     const guides = (spec.guides ?? []).map((x) => line(at([x, spec.y[0]]), at([x, spec.y[1]]), 'series plot-reference')).join('');
+    const level = spec.level
+      ? line(at([spec.x[0], spec.level.value]), at([spec.x[1], spec.level.value]), 'series plot-level')
+        + label({ x: c.right - 3, y: c.y(spec.level.value) - 5 }, spec.level.label, 'axis-caption', 'end')
+      : '';
+    const cursor = spec.cursor === undefined ? '' :
+      line({ x: c.x(spec.cursor), y: c.top }, { x: c.x(spec.cursor), y: c.bottom }, 'plot-cursor')
+      + circle({ x: c.x(spec.cursor), y: c.top }, 3.5, 'plot-cursor-grip')
+      + line({ x: c.x(spec.cursor), y: c.top - 12 }, { x: c.x(spec.cursor), y: c.bottom }, 'plot-cursor-hit');
     const traces = (spec.traces ?? []).map((trace) => {
       const path = '<path class="series ' + trace.className + '" d="'
         + traceSamples(trace, spec.x, trace.samples ?? Math.min(540, c.width)).map((part) => pathData(part.map(at))).join('') + '"/>';
@@ -124,7 +134,7 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
       + (spec.yLabel ? label({ x: c.left, y: 13 }, spec.yLabel, 'axis-caption', 'start') : '');
     svg.innerHTML = '<defs><clipPath id="' + id + '"><rect x="' + (c.left - 1) + '" y="' + (c.top - 1)
       + '" width="' + (c.right - c.left + 2) + '" height="' + (c.bottom - c.top + 2) + '"/></clipPath></defs>'
-      + '<g clip-path="url(#' + id + ')">' + grid + band + areas + guides + traces + stems + '</g>' + captions;
+      + '<g clip-path="url(#' + id + ')">' + grid + band + areas + guides + level + traces + stems + '</g>' + cursor + captions;
   }
 
   function request() {

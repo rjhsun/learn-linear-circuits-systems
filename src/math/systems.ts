@@ -28,7 +28,8 @@ export interface System {
   regular: (t: number) => number;
   atoms: readonly Atom[];
   step: (t: number) => number;
-  formula: string;
+  transferFunctionTex: string;
+  frequencyResponseTex: string;
 }
 
 export function secondOrderKernel(t: number, omega: number, q: number) {
@@ -57,7 +58,8 @@ export function makeSystem(key: SystemKey, settings: SystemSettings): System {
   if (key === 'delay') {
     return { key, settings, roc: entire, regular: () => 0, atoms: [{ t: delay, weight: 1 }],
       transfer: (s) => exp(scale(s, -delay)), step: (t) => unitStep(t - delay),
-      formula: 'H(s) = exp(−sτᵈ)' };
+      transferFunctionTex: String.raw`H(s)=e^{-s\tau^{\mathrm d}}`,
+      frequencyResponseTex: String.raw`H(j\omega)=e^{-j\omega\tau^{\mathrm d}}` };
   }
   if (key === 'rcLow' || key === 'rcHigh') {
     const low = key === 'rcLow';
@@ -66,7 +68,8 @@ export function makeSystem(key: SystemKey, settings: SystemSettings): System {
       regular: (t) => t >= 0 ? (low ? 1 : -1) * omega * Math.exp(-omega * t) : 0,
       atoms: low ? [] : [{ t: 0, weight: 1 }],
       step: (t) => t < 0 ? 0 : low ? -Math.expm1(-omega * t) : Math.exp(-omega * t),
-      formula: low ? 'H(s) = ωc / (s + ωc)' : 'H(s) = s / (s + ωc)' };
+      transferFunctionTex: String.raw`H(s)=\frac{${low ? '\\omega_c' : 's'}}{s+\omega_c}`,
+      frequencyResponseTex: String.raw`H(j\omega)=\frac{${low ? '\\omega_c' : 'j\\omega'}}{j\omega+\omega_c}` };
   }
   const low = key === 'rlcLow';
   const a = omega / (2 * quality);
@@ -82,7 +85,8 @@ export function makeSystem(key: SystemKey, settings: SystemSettings): System {
       const { k, derivative } = kernel(t);
       return low ? 1 - derivative - 2 * a * k : 2 * a * k;
     },
-    formula: low ? 'H(s) = ωn² / [s² + (ωn/Q)s + ωn²]' : 'H(s) = (ωn/Q)s / [s² + (ωn/Q)s + ωn²]',
+    transferFunctionTex: String.raw`H(s)=\frac{${low ? '\\omega_n^2' : '(\\omega_n/Q)s'}}{s^2+(\omega_n/Q)s+\omega_n^2}`,
+    frequencyResponseTex: String.raw`H(j\omega)=\frac{${low ? '\\omega_n^2' : 'j(\\omega_n/Q)\\omega'}}{\omega_n^2-\omega^2+j(\omega_n/Q)\omega}`,
   };
 }
 
@@ -120,7 +124,7 @@ export interface TimeResponse {
   value: (t: number) => number;
   breaks: readonly number[];
   atoms: readonly Atom[];
-  note: string;
+  note?: string;
   samples?: number;
 }
 
@@ -141,13 +145,11 @@ export function systemOutput(input: Signal, system: System, lo: number, hi: numb
       value: (t) => input.atoms.reduce((sum, atom) => sum + atom.weight * system.regular(t - atom.t), 0),
       breaks: input.atoms.map((atom) => atom.t),
       atoms: input.atoms.flatMap((a) => system.atoms.map((b) => ({ t: a.t + b.t, weight: a.weight * b.weight }))),
-      note: 'Read the impulse weights at the arrows.',
     };
   }
   if (system.key === 'delay') {
     const delay = system.settings.delay;
-    return { value: (t) => input.at(t - delay).re, breaks: inputBreaks.map((t) => t + delay), atoms: [],
-      note: 'Compare the shifted waveform with the input.' };
+    return { value: (t) => input.at(t - delay).re, breaks: inputBreaks.map((t) => t + delay), atoms: [] };
   }
   if (input.periodic?.wave === 'square' && (system.key === 'rcLow' || system.key === 'rcHigh')) {
     const low = (t: number) => squareRcLow(t, input.periodic!.omega, system.settings.omega);

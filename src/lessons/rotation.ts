@@ -1,4 +1,3 @@
-import 'katex/dist/katex.min.css';
 import { tau } from '../math/complex';
 import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
 import { observerWeights, renderObserverAddition, renderObserverSpectrum } from '../renderers/observer-spectra';

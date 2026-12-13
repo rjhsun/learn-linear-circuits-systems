@@ -21,19 +21,27 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => { if (response.status() >= 400) failures.push(response.url()); });
   await page.goto(root);
-  await expect(page.locator('.chapter-index a')).toHaveCount(7);
+  await expect(page.getByRole('heading', { name: 'Signals and systems' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start learning' })).toHaveAttribute('href', 'lessons/lti-fundamentals/');
+  await expect(page.locator('.course-preview-plot .trace')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const navigation = page.getByRole('navigation', { name: 'Course', exact: true });
+  const menu = page.locator('.course-header summary');
+  if (isMobile) await menu.click();
+  await expect(navigation.getByRole('link')).toHaveCount(7);
   for (const chapter of lessons) {
     expect((await page.goto(lesson(chapter)))?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
     const trace = chapter === 'complex-exponentials' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
     await expect(page.locator(trace).first()).toHaveAttribute('d', /^M/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('nav [aria-current=page]').first()).toHaveAttribute('href', lesson(chapter));
+    if (isMobile) await menu.click();
+    await expect(navigation.locator('a[aria-current="page"]')).toHaveAttribute('href', lesson(chapter));
   }
   expect(failures).toEqual([]);
 });
 
-test('system blocks explain the signal paths and the counterexamples', async ({ page }) => {
+test('system blocks show each stage of the Non-LTI examples', async ({ page, isMobile }) => {
   await page.goto(lesson('lti-fundamentals'));
   await expect(page.getByRole('heading', { name: 'LTI fundamentals', level: 1 })).toBeVisible();
   const superposition = page.locator('.demo');
@@ -48,19 +56,62 @@ test('system blocks explain the signal paths and the counterexamples', async ({ 
   await setRange(page.locator('#shift-delay'), '2.2');
   await expect(shifted).not.toHaveAttribute('d', first!);
 
-  await page.getByText('Compare two paths', { exact: true }).click();
-  const changeFirst = page.locator('#contrasts .counter-path').first();
-  const systemFirst = page.locator('#contrasts .counter-path').last();
-  await expect(changeFirst.locator('[data-system-name]')).toHaveText('Multiply by clock');
-  await expect(systemFirst.locator('[data-clock-glyph]')).toBeVisible();
-  const classification = page.locator('#contrasts [data-system-block] [data-system-kind]');
-  await expect(classification).toHaveText(['Linear but time-varying', 'Linear but time-varying']);
-  await page.locator('#contrast-case').selectOption('square');
-  await expect(changeFirst.locator('.pipeline-block').first()).toHaveText('Scale by A');
+  if (isMobile) await page.setViewportSize({ width: 320, height: 650 });
+  const contrast = page.getByRole('region', { name: 'Non-LTI example' });
+  const settings = contrast.getByRole('combobox', { name: 'System' });
+  const changeFirst = contrast.getByRole('group', { name: 'Change first' });
+  const systemFirst = contrast.getByRole('group', { name: 'System first' });
+  const classification = contrast.locator('[data-system-kind]');
+  const stages = contrast.locator('svg.lesson-plot');
+  await expect(settings).toHaveValue('square');
+  await expect(contrast.getByRole('slider', { name: 'Input scale' })).toHaveValue('2');
+  await expect(stages).toHaveCount(5);
+  await expect(changeFirst.locator('[data-change]')).toHaveText('Scale ×2');
   await expect(systemFirst.locator('[data-system-name]')).toHaveText('Square');
-  await expect(systemFirst.locator('[data-square-glyph]')).toBeVisible();
   await expect(classification).toHaveText(['Nonlinear', 'Nonlinear']);
-  await expect(page.locator('#contrast-note')).toContainText('A²');
+  await expect(contrast.getByText('Fixed clock', { exact: true })).toBeHidden();
+
+  const traces = contrast.locator('path.series');
+  await expect(traces).toHaveCount(5);
+  const peaks = await traces.evaluateAll((paths) => paths.map((path) => {
+    const heights = Array.from(path.getAttribute('d')!.matchAll(/[ML][-\d.]+ ([-\d.]+)/g), (point) => Number(point[1]));
+    return heights[0] - Math.min(...heights);
+  }));
+  for (const [index, expected] of [1, 2, 4, 1, 2].entries()) {
+    expect(peaks[index] / peaks[0]).toBeCloseTo(expected, 1);
+  }
+
+  const outputA = contrast.locator('#contrast-a svg');
+  const outputB = contrast.locator('#contrast-b svg');
+  if (isMobile) {
+    expect((await outputA.boundingBox())?.y).toBeCloseTo((await outputB.boundingBox())!.y);
+    expect((await outputA.boundingBox())?.x).toBeLessThan((await outputB.boundingBox())!.x);
+  } else {
+    expect((await outputA.boundingBox())?.x).toBeCloseTo((await outputB.boundingBox())!.x);
+    expect((await outputA.boundingBox())?.y).toBeLessThan((await outputB.boundingBox())!.y);
+  }
+
+  await settings.selectOption('clock');
+  const clockDelay = contrast.getByRole('slider', { name: 'Input delay' });
+  await expect(clockDelay).toHaveValue('0.9');
+  await expect(classification).toHaveText(['Linear but time-varying', 'Linear but time-varying']);
+  await expect(changeFirst.locator('[data-change]')).toHaveText('Delay 0.9 ms');
+  await expect(systemFirst.locator('[data-system-name]')).toHaveText('Multiply by clock');
+  await expect(contrast.getByText('Fixed clock', { exact: true })).toBeVisible();
+  await expect(contrast.locator('#contrast-input path.plot-reference')).toHaveCount(1);
+  await expect(contrast.locator('#contrast-intermediate-a path.plot-reference')).toHaveCount(1);
+  await expect(contrast.locator('path.plot-reference')).toHaveCount(2);
+  const delayedPulse = contrast.locator('#contrast-intermediate-a path.plot-blue');
+  const clockProduct = contrast.locator('#contrast-intermediate-b path.plot-orange');
+  const beforeDelay = await delayedPulse.getAttribute('d');
+  const beforeProduct = await clockProduct.getAttribute('d');
+  await setRange(clockDelay, '2.4');
+  await expect(delayedPulse).not.toHaveAttribute('d', beforeDelay!);
+  await expect(clockProduct).toHaveAttribute('d', beforeProduct!);
+  expect(await outputA.locator('path.plot-blue').getAttribute('d')).not.toBe(await outputB.locator('path.plot-orange').getAttribute('d'));
+  await settings.selectOption('square');
+  await expect(contrast.getByRole('slider', { name: 'Input scale' })).toHaveValue('2');
+  await expect(contrast.locator('path.plot-reference')).toHaveCount(0);
 });
 
 test('one tone exposes live settings and three fixed inputs have independent LTI responses', async ({ page }) => {
@@ -228,9 +279,11 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   expect(await endOn.innerHTML()).toBe(endOnBeforeTurning);
 });
 
-test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
+test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(lesson('complex-exponentials'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Complex frequency' })).toBeVisible();
+  await expect(page.locator('#helix-title')).not.toContainText('helix of');
   await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText('e^{j\\omega t}');
   await expect(page.getByRole('heading', { name: 'Distinguishing positive and negative frequency' })).toBeVisible();
   const quadrature = page.locator('#quadrature');
@@ -325,7 +378,9 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(activeSignal).toHaveText('Sine');
   await expect(marks).toHaveCount(2);
   await expect(spectrum.getByRole('group', { name: 'Signed frequency' })).toHaveCount(0);
-  await expect(spectrum.locator('.phase-scale > span')).toHaveText(['−π', '−π/2', '0', 'π/2', 'π']);
+  await expect(spectrum.locator('.phase-scale .katex-mathml annotation')).toHaveText([
+    String.raw`-\pi`, String.raw`-\pi/2`, '0', String.raw`\pi/2`, String.raw`\pi`,
+  ]);
   const frequency = spectrum.getByRole('slider', { name: 'Frequency |ω|' });
   const phase = spectrum.getByRole('slider', { name: 'Phase', exact: true });
   const magnitude = spectrum.getByRole('slider', { name: 'Magnitude |C|' });
@@ -374,36 +429,95 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await setRange(page.locator('#series-count'), '15');
   await expect(sum).not.toHaveAttribute('d', startingSum!);
   await page.getByText('Show scaled envelope').click();
-  await expect(page.locator('#train-note')).toContainText('raw series coefficients');
+  await expect(page.locator('#train-spectrum .axis-caption').last()).toHaveText('Raw cₙ');
   await page.locator('#band-example').selectOption('burst');
-  await expect(page.locator('#band-note')).toContainText('lobes narrow');
+  const burstSpectrum = page.locator('#band-spectrum');
+  await expect(burstSpectrum.locator('path.series.plot-orange')).toHaveAttribute('d', /^M/);
   await page.getByText('Show all-time limit').click();
-  await expect(page.locator('#band-note')).toContainText('two weighted impulses');
+  await expect(burstSpectrum.locator('path.series.plot-orange')).toHaveCount(0);
+  // Each impulse has a shaft and an arrowhead.
+  await expect(burstSpectrum.locator('path.stem.plot-orange')).toHaveCount(4);
 
   await page.goto(lesson('laplace'));
-  await expect(page.locator('#slice-status')).toContainText('inside the ROC');
-  await setRange(page.locator('#slice-sigma'), '-0.5');
-  await expect(page.locator('#slice-status')).toContainText('outside');
-  await expect(page.locator('#laplace-spectrum .panel-unavailable')).toBeVisible();
-  await setRange(page.locator('#slice-sigma'), '1');
-  await expect(page.locator('#laplace-spectrum .density-surface')).toHaveAttribute('d', /^M/);
-  await expect(page.locator('#laplace-spectrum .density-curve')).not.toHaveCSS('stroke', 'none');
+  await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText(String.raw`e^{st}=e^{\sigma t}e^{j\omega t}`);
+  const weight = page.getByRole('region', { name: 'Why weight a signal?' });
+  const sigma = weight.getByRole('slider', { name: 'Weighting σ' });
+  const end = weight.getByRole('slider', { name: 'Observation end' });
+  const input = weight.locator('#laplace-step-input path.series');
+  const weighted = weight.locator('#step-weights');
+  const area = weight.locator('#step-accumulation svg');
+  const slice = weight.locator('#laplace-spectrum');
+  await expect(sigma).toHaveValue('0');
+  await expect(weight.locator('#step-limit-status')).toHaveText('No finite limit');
+  await expect(weighted.locator('.step-area-strip')).toHaveCount(3);
+  await expect(area).toHaveAccessibleName(/Area 3\. No finite limit/);
+  await expect(slice).toBeHidden();
+  await expect(input).toHaveAttribute('d', /^M/);
+  const original = await input.getAttribute('d');
+
+  if (!isMobile) {
+    const grip = weighted.locator('.plot-cursor-grip');
+    await grip.scrollIntoViewIfNeeded();
+    const box = (await grip.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 22, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(async () => Number(await end.inputValue())).toBeGreaterThan(3);
+  }
+
+  await setRange(end, '7');
+  await expect(weighted.locator('.step-area-strip')).toHaveCount(7);
+  await expect(area).toHaveAccessibleName(/Area 7\. No finite limit/);
+  await setRange(sigma, '1');
+  await expect(weight.locator('#step-limit-status')).toHaveText('Finite limit');
+  await expect(area).toHaveAccessibleName(/Area approximately 1\. Approaches 1/);
+  await expect(area.locator('.plot-level')).toHaveAttribute('d', /^M/);
+  await expect(input).toHaveAttribute('d', original!);
+
+  await weight.getByText('Frequency slice', { exact: true }).click();
+  await expect(slice.locator('.density-surface')).toHaveAttribute('d', /^M/);
+  await expect(slice.locator('.density-curve')).not.toHaveCSS('stroke', 'none');
+  await expect(weight.locator('#roc-plane .stem-dot')).toBeVisible();
+  await setRange(sigma, '0');
+  await expect(slice.locator('.panel-unavailable')).toContainText('no ordinary Fourier integral');
+  await setRange(sigma, '-0.5');
+  await expect(slice.locator('.panel-unavailable')).toContainText('outside');
+  await expect(weight.locator('#step-weight-status')).toContainText('exceeds the plot range');
+  await expect(weight.locator('#step-limit-status')).toHaveText('No finite limit');
 });
 
 test('explorer preserves signal identity on a view switch and reconstructs from a band', async ({ page }) => {
   await page.goto(lesson('transform-explorer'));
+  await page.getByText('Mathematical details', { exact: true }).click();
+  const formula = page.locator('#explorer-formula .katex-mathml annotation');
+  await expect(formula.first()).toHaveText(String.raw`X(j\omega)=W e^{-j\omega t_0}\operatorname{sinc}(\omega W/2)`);
   const trace = page.locator('#explorer-time path.series');
   await expect(trace).toHaveAttribute('d', /^M/);
   const rectangle = await trace.getAttribute('d');
   await page.locator('#explorer-signal').selectOption('cosine');
   await expect(trace).not.toHaveAttribute('d', rectangle!);
+  await expect(formula).toHaveText(String.raw`X(j\omega)=2\pi\sum_k C_k\delta(\omega-\omega_k)`);
   const original = await trace.getAttribute('d');
   await page.locator('#explorer-mode').selectOption('laplace');
   await expect(page.locator('#explorer-spectrum .panel-unavailable')).toContainText('no open region');
   await expect(trace).toHaveAttribute('d', original!);
+  await expect(page.locator('#explorer-formula')).toContainText('No ordinary');
+  await expect(formula).toHaveText('X(s)');
   await page.locator('#explorer-signal').selectOption('causalCosine');
+  await expect(formula).toHaveText(String.raw`X(s)=\frac{s}{s^2+\omega_0^2}`);
+  await expect(page.locator('#explorer-roc .katex-mathml annotation')).toHaveText(String.raw`\sigma > 0`);
   await expect(page.locator('#explorer-spectrum .density-surface')).toHaveAttribute('d', /^M/);
+  await page.locator('#explorer-mode').selectOption('fourier');
+  await expect(page.locator('#explorer-formula')).toContainText('No ordinary');
+  await expect(formula.first()).toHaveText(String.raw`X(j\omega)`);
+  await page.locator('#explorer-signal').selectOption('twoSided');
+  await expect(formula.first()).toHaveText(String.raw`X(j\omega)=\frac{2a}{a^2+\omega^2}`);
+  await page.locator('#explorer-mode').selectOption('laplace');
+  await expect(formula).toHaveText(String.raw`X(s)=\frac{2a}{a^2-s^2}`);
+  await expect(page.locator('#explorer-roc .katex-mathml annotation')).toHaveText(String.raw`-1 < \sigma < 1`);
   await page.locator('#explorer-signal').selectOption('rectangle');
+  await expect(formula).toHaveText(String.raw`X(s)=W e^{-s t_0}\operatorname{sinhc}(sW/2)`);
   await page.getByText('Reconstruct a selected band').click();
   await expect(page.locator('#reconstruction-spectrum .band')).toBeVisible();
   await expect(page.locator('#reconstruction-time .plot-blue')).toHaveAttribute('d', /^M/);
@@ -413,6 +527,11 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await page.goto(lesson('calculator'));
   await expect(page.locator('#calc-input')).toHaveValue('square');
   await expect(page.locator('#system-choices [data-system=rcLow]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByText('Mathematical details', { exact: true }).click();
+  const transfer = page.locator('#system-formula .katex-mathml annotation');
+  const product = page.locator('#system-product-formula .katex-mathml annotation');
+  await expect(transfer).toHaveText(String.raw`H(j\omega)=\frac{\omega_c}{j\omega+\omega_c}`);
+  await expect(product).toHaveText(String.raw`Y(j\omega)=H(j\omega)X(j\omega)`);
   const trace = page.locator('#calc-time-out path.series.plot-orange');
   await expect(trace).toHaveAttribute('d', /^M/);
   await expect(page.locator('#calc-time-in .plot-violet')).toHaveCount(0);
@@ -420,12 +539,16 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await expect(page.locator('#calc-time-in .plot-violet')).toHaveAttribute('d', /^M/);
   const steady = await trace.getAttribute('d');
   await page.locator('#calc-mode').selectOption('laplace');
+  await expect(transfer).toHaveText(String.raw`H(s)=\frac{\omega_c}{s+\omega_c}`);
+  await expect(product).toHaveText('Y(s)=H(s)X(s)');
   await expect(page.locator('#calc-spectrum .panel-unavailable')).toContainText('no open region');
   await expect(trace).toHaveAttribute('d', steady!);
   await page.locator('#calc-preset').selectOption('pulse');
   await expect(page.locator('#system-choices [data-system=rcHigh]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(transfer).toHaveText(String.raw`H(j\omega)=\frac{j\omega}{j\omega+\omega_c}`);
   await page.getByText('Visualize convolution').click();
   await expect(page.locator('#convolution-note')).toContainText('impulse contribution');
+  await expect(page.locator('#convolution-note .katex-mathml annotation')).toHaveCount(3);
   await expect(page.locator('#convolution-product .negative-area')).toHaveAttribute('d', /^M/);
   await page.locator('#calc-preset').selectOption('impulse');
   await expect(page.locator('#calc-time-out .stem')).toHaveCount(2);

@@ -1,12 +1,34 @@
-export const chapters = [
-  ['lti-fundamentals', 'LTI fundamentals', 'Mix pulses and shift them in time.'],
-  ['frequency-response', 'Frequency response', 'Change a tone or mix three.'],
-  ['complex-exponentials', 'Complex rotation', 'Rotate a helix. Reveal signed frequencies.'],
-  ['fourier-synthesis', 'Fourier synthesis', 'Build a wave from harmonics.'],
-  ['laplace', 'Laplace', 'Move the slice. Find where it converges.'],
-  ['transform-explorer', 'Transform explorer', 'Explore a signal and its transform.'],
-  ['calculator', 'LTI calculator', 'Put a signal through a circuit.'],
+import { rcLowPass } from './src/math/rc-low-pass.ts';
+import { durationSeconds, firstPulse, secondPulse, tauSeconds } from './src/superposition-model.ts';
+import { plotSize, tracePath } from './src/visualization/time-plot.ts';
+
+const lessons = [
+  ['lti-fundamentals', 'LTI fundamentals'],
+  ['frequency-response', 'Frequency response'],
+  ['complex-exponentials', 'Complex frequency'],
+  ['fourier-synthesis', 'Fourier synthesis'],
+  ['laplace', 'Laplace'],
 ] as const;
+
+const tools = [
+  ['transform-explorer', 'Transform explorer'],
+  ['calculator', 'LTI calculator'],
+] as const;
+
+export const chapters = [...lessons, ...tools];
+
+function courseNavigation(active: string, base: string, className: string): string {
+  const group = (label: string, destinations: typeof lessons | typeof tools) =>
+    '<div class="course-nav-group"><p>' + label + '</p><ul>'
+    + destinations.map(([id, title]) => {
+      const state = active === id ? ' aria-current="page"'
+        : active === 'home' && id === lessons[0][0] ? ' class="start-chapter"' : '';
+      return '<li><a href="' + base + 'lessons/' + id + '/"' + state + '>' + title + '</a></li>';
+    }).join('') + '</ul></div>';
+
+  return '<nav class="' + className + '" aria-label="Course">' + group('Chapters', lessons)
+    + group('Tools', tools) + '</nav>';
+}
 
 function themeControl(): string {
   return '<label class="theme-control"><span class="screen-reader">Color theme</span><select data-appearance>'
@@ -14,24 +36,31 @@ function themeControl(): string {
     + '<option value="dark">Dark</option></select></label>';
 }
 
-export function siteHeader(active: string, base: string): string {
-  const links = chapters.map(([id, title]) =>
-    '<a href="' + base + 'lessons/' + id + '/"' + (active === id ? ' aria-current="page"' : '') + '>' + title + '</a>',
-  ).join('');
-  return '<a class="skip-link" href="#main">Skip to content</a><header class="site-header course-header"><div class="header-inner">'
+export function courseFrame(html: string, base: string): string {
+  const marker = /<!-- course-frame:([a-z-]+) -->/;
+  if (!marker.test(html)) return html;
+  return html.replace(marker, (_comment, active: string) =>
+    '<a class="skip-link" href="#main">Skip to content</a><header class="site-header course-header"><div class="header-inner">'
     + '<a class="brand" href="' + base + '" aria-label="Learn Linear Circuits and Systems overview">'
-    + '<svg viewBox="0 0 28 28" aria-hidden="true"><rect x=".5" y=".5" width="27" height="27" rx="6" fill="none" stroke="currentColor"/>'
-    + '<path d="M4.5 16h4l2-6 3.4 10 3.2-12 2.4 8h4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/></svg>'
-    + '<span>Learn Linear Circuits <span class="brand-tail">&amp; Systems</span></span></a>'
-    + '<nav class="desktop-nav" aria-label="Chapters">' + links + '</nav>'
+    + 'Learn Linear Circuits &amp; Systems</a>'
     + themeControl()
-    + '<details class="mobile-nav"><summary>Chapters</summary><nav aria-label="Chapters">' + links + '</nav></details>'
-    + '</div></header>';
+    + '<details class="mobile-nav"><summary>Chapters</summary>' + courseNavigation(active, base, 'course-menu') + '</details>'
+    + '</div></header><div class="course-layout"><aside class="course-rail">'
+    + courseNavigation(active, base, 'course-nav') + '</aside><div class="course-content">',
+  ).replace('</body>', '</div></div>\n</body>');
 }
 
-export function chapterIndex(base: string): string {
-  return '<ol class="chapter-index">' + chapters.map(([id, title, description]) =>
-    '<li><a href="' + base + 'lessons/' + id + '/"><strong>' + title + '</strong><span>' + description
-    + '</span><span class="index-arrow" aria-hidden="true">→</span></a></li>',
-  ).join('') + '</ol>';
+export function coursePreview(): string {
+  const grid = 'M80 0V100M160 0V100M240 0V100M320 0V100M0 25H400M0 50H400M0 75H400';
+  return [firstPulse, secondPulse].map((pulse, index) => {
+    const response = rcLowPass(pulse, tauSeconds);
+    const points = Array.from({ length: 161 }, (_, sample) => {
+      const seconds = durationSeconds * sample / 160;
+      return { seconds, value: response(seconds) };
+    });
+    return '<svg class="course-preview-plot" viewBox="0 0 ' + plotSize.width + ' ' + plotSize.height
+      + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="grid" d="' + grid
+      + '" /><path class="trace ' + (index === 0 ? 'first' : 'second') + '" d="' + tracePath(points, durationSeconds)
+      + '" transform="translate(0 -15) scale(1 1.5)" /></svg>';
+  }).join('');
 }

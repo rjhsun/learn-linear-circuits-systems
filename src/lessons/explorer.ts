@@ -1,10 +1,10 @@
-import 'katex/dist/katex.min.css';
 import { magnitude, tau } from '../math/complex';
 import { makeSignal, periodicBreaks, signalSpectrum, synthesise } from '../math/signals';
 import type { SignalKey } from '../math/signals';
 import { integrate } from '../math/transforms';
 import { mountPlot } from '../visualization/lesson-plot';
 import { displayNumber, element } from './dom';
+import { mathNumber, renderMathText } from './math-text';
 import { mountSpectralPanel } from './spectral-panel';
 
 const root = element<HTMLElement>(document, '#explorer');
@@ -27,27 +27,40 @@ const usesWidth: SignalKey[] = ['rectangle', 'trianglePulse', 'burst', 'gaussian
 const usesRate: SignalKey[] = ['dampedTone', 'exponential', 'twoSided'];
 const usesShift: SignalKey[] = ['rectangle', 'trianglePulse', 'impulse', 'burst', 'step', 'ramp', 'exponential'];
 
-const expressions: Partial<Record<SignalKey, string>> = {
-  rectangle: 'X(s) = W exp(−s t₀) sinhc(sW/2)',
-  trianglePulse: 'X(s) = W exp(−s t₀) sinhc²(sW/2)',
-  impulse: 'X(s) = exp(−s t₀)',
-  causalCosine: 'X(s) = s / (s² + ω₀²)',
-  causalSine: 'X(s) = ω₀ / (s² + ω₀²)',
-  dampedTone: 'X(s) = (s + a) / [(s + a)² + ω₀²]',
-  step: 'X(s) = exp(−s t₀) / s',
-  ramp: 'X(s) = exp(−s t₀) / s²',
-  exponential: 'X(s) = exp(−s t₀) / (s + a)',
-  twoSided: 'X(s) = 2a / (a² − s²)',
-  gaussian: 'X(s) = b√(2π) exp(b²s²/2)',
-  sinc: 'X(jω) = π/Ω inside the band |ω| < Ω',
+const laplaceExpressions: Partial<Record<SignalKey, string>> = {
+  rectangle: String.raw`W e^{-s t_0}\operatorname{sinhc}(sW/2)`,
+  trianglePulse: String.raw`W e^{-s t_0}\operatorname{sinhc}^{2}(sW/2)`,
+  impulse: String.raw`e^{-s t_0}`,
+  causalCosine: String.raw`\frac{s}{s^2+\omega_0^2}`,
+  causalSine: String.raw`\frac{\omega_0}{s^2+\omega_0^2}`,
+  dampedTone: String.raw`\frac{s+a}{(s+a)^2+\omega_0^2}`,
+  burst: String.raw`\frac{W}{2}e^{-s t_0}\sum_{\epsilon=\pm1}\operatorname{sinhc}((s+\epsilon j\omega_0)W/2)`,
+  step: String.raw`\frac{e^{-s t_0}}{s}`,
+  ramp: String.raw`\frac{e^{-s t_0}}{s^2}`,
+  exponential: String.raw`\frac{e^{-s t_0}}{s+a}`,
+  twoSided: String.raw`\frac{2a}{a^2-s^2}`,
+  gaussian: String.raw`b\sqrt{2\pi}\,e^{b^2s^2/2}`,
+};
+
+const fourierExpressions: Partial<Record<SignalKey, string>> = {
+  rectangle: String.raw`W e^{-j\omega t_0}\operatorname{sinc}(\omega W/2)`,
+  trianglePulse: String.raw`W e^{-j\omega t_0}\operatorname{sinc}^{2}(\omega W/2)`,
+  impulse: String.raw`e^{-j\omega t_0}`,
+  dampedTone: String.raw`\frac{a+j\omega}{(a+j\omega)^2+\omega_0^2}`,
+  burst: String.raw`\frac{W}{2}e^{-j\omega t_0}\sum_{\epsilon=\pm1}\operatorname{sinc}((\omega+\epsilon\omega_0)W/2)`,
+  exponential: String.raw`\frac{e^{-j\omega t_0}}{a+j\omega}`,
+  twoSided: String.raw`\frac{2a}{a^2+\omega^2}`,
+  gaussian: String.raw`b\sqrt{2\pi}\,e^{-b^2\omega^2/2}`,
+  sinc: String.raw`\frac{\pi}{\Omega},\quad |\omega|<\Omega`,
 };
 
 function render() {
   const key = signalChoice.value as SignalKey;
   const laplace = mode.value === 'laplace';
   omega.min = key === 'complex' ? '-22' : '2';
-  const omegaTitle = omega.closest('label')!.querySelector('.field-title')!.firstChild!;
-  omegaTitle.textContent = key === 'complex' ? 'Signed angular frequency ' : key === 'sinc' ? 'Half-bandwidth Ω ' : 'Angular frequency ';
+  const omegaTitle = element<HTMLElement>(root, '#explorer-omega-label');
+  renderMathText(omegaTitle, key === 'complex' ? 'Signed angular frequency'
+    : key === 'sinc' ? String.raw`Half-bandwidth \(\Omega\)` : 'Angular frequency');
   const settings = { omega: omega.valueAsNumber, width: width.valueAsNumber, rate: rate.valueAsNumber, shift: shift.valueAsNumber };
   const current = makeSignal(key, settings);
   const maxOmega = Math.max(24, 3.2 * settings.omega);
@@ -75,14 +88,21 @@ function render() {
   element<HTMLElement>(root, '#complex-time-key').hidden = key !== 'complex';
   const roc = current.laplace?.roc;
   const statement = !roc ? 'No ordinary bilateral ROC.' : !Number.isFinite(roc.lower) && !Number.isFinite(roc.upper)
-    ? 'ROC: all finite σ.' : Number.isFinite(roc.upper)
-      ? 'ROC: ' + displayNumber(roc.lower) + ' < σ < ' + displayNumber(roc.upper) + '.'
-      : 'ROC: σ > ' + displayNumber(roc.lower) + '.';
-  const expression = expressions[key] ?? (data.kind === 'lines' ? 'The stems show weighted impulses.' : '');
-  element(root, '#explorer-formula').textContent = expression + (expression ? ' · ' : '') + statement
-    + (laplace && data.kind !== 'unavailable' ? ' The plot fits this slice.' : '');
+    ? String.raw`ROC: all finite \(\sigma\).`
+    : Number.isFinite(roc.upper)
+      ? String.raw`ROC: \(${mathNumber(roc.lower)} < \sigma < ${mathNumber(roc.upper)}\).`
+      : String.raw`ROC: \(\sigma > ${mathNumber(roc.lower)}\).`;
+  const formula = element<HTMLElement>(root, '#explorer-formula');
+  const transform = laplace ? 'X(s)' : String.raw`X(j\omega)`;
+  const expression = laplace ? laplaceExpressions[key]
+    : data.kind === 'lines' ? String.raw`2\pi\sum_k C_k\delta(\omega-\omega_k)` : fourierExpressions[key];
+  const equation = expression ? String.raw`\(${transform}=${expression}\)`
+    : data.kind === 'unavailable' ? String.raw`No ordinary \(${transform}\).` : '';
+  const details = [equation, laplace ? undefined : statement].filter(Boolean).join(expression ? ' · ' : ' ');
+  renderMathText(formula, details);
+  formula.hidden = !details;
   const rocNote = element<HTMLElement>(root, '#explorer-roc');
-  rocNote.textContent = statement;
+  renderMathText(rocNote, statement);
   rocNote.hidden = !laplace || !roc;
   spectrum.set(data, maxOmega);
   if (!optional.open) return;
@@ -91,8 +111,9 @@ function render() {
   const frequencyWindow = Math.max(maxOmega, limit + 1);
   const x = [-frequencyWindow, frequencyWindow] as const;
   const status = element<HTMLElement>(root, '#reconstruction-state');
+  status.hidden = data.kind !== 'unavailable';
   if (data.kind === 'unavailable') {
-    status.textContent = 'Reconstruction needs an available transform. ' + data.reason;
+    status.textContent = data.reason;
     bandPlot.update({ x, y: [0, 1], xLabel: 'ω (rad/s)' });
     reconstruction.update({ ...timeDomain, traces: [{ ...original, className: 'plot-reference' }] });
     return;
@@ -124,10 +145,6 @@ function render() {
     { evaluate: inverse, className: 'plot-blue' }],
     stems: current.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-reference' })), stemsAreImpulses: true,
   });
-  status.textContent = data.kind === 'lines'
-    ? 'The curve sums ' + terms.length + ' signed lines in the shaded band. Periodic series displays are bounded by the plotted frequency window.'
-    : 'Approximate real-part reconstruction from the shaded band by numerical quadrature.'
-      + (laplace ? ' Inversion uses the selected vertical line.' : '');
 }
 
 for (const control of [signalChoice, mode, omega, width, rate, shift, sigma, bandwidth]) {

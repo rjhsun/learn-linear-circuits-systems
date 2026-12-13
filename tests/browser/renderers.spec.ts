@@ -13,11 +13,11 @@ test('signed impulse selection persists through camera and spectrum views', asyn
   const readout = spectrum.locator('#spectrum-readout');
   await expect(view.locator('[data-mark=arrow]')).toHaveCount(2);
   await spectrum.getByRole('button', { name: '−ω₀', exact: true }).click();
-  await expect(readout).toContainText('−ω₀');
-  await expect(readout).toContainText('W = jπ');
+  const readoutMath = readout.locator('.katex-mathml annotation');
+  await expect(readoutMath).toHaveText([String.raw`-\omega_0`, String.raw`W=j\pi`]);
   const positiveMark = view.locator('[data-spectral-line="1"] .spectral-head');
   await positiveMark.click();
-  await expect(readout).toContainText('W = −jπ');
+  await expect(readoutMath).toHaveText([String.raw`+\omega_0`, String.raw`W=-j\pi`]);
   await spectrum.getByRole('button', { name: '−ω₀', exact: true }).click();
   await spectrum.getByRole('button', { name: 'Real', exact: true }).click();
   await expect(view.locator('[data-mark=edge]')).toHaveCount(2);
@@ -31,7 +31,7 @@ test('signed impulse selection persists through camera and spectrum views', asyn
   await spectrum.getByRole('button', { name: 'End-on', exact: true }).click();
   await expect(spectrum.locator('#spectrum-state')).toContainText('overlap');
   await spectrum.getByRole('button', { name: '−2ω₀', exact: true }).click();
-  await expect(readout).toContainText('−2ω₀');
+  await expect(readoutMath.first()).toHaveText(String.raw`-2\omega_0`);
   await view.press('ArrowRight');
   await expect(view).toHaveAttribute('data-camera', 'custom');
   await view.press('Home');

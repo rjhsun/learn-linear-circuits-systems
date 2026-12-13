@@ -7,12 +7,9 @@ import type { Spectrum, SpectrumView } from '../renderers/complex-spectrum';
 import { mountOrthographicStage } from '../visualization/orthographic-stage';
 import type { StageFrame } from '../visualization/orthographic-stage';
 import { displayNumber, element } from './dom';
+import { complexTex, frequencyTex, mathNumber, renderMathText } from './math-text';
 
-export const frequencyText = (omega: number) => displayNumber(omega) + ' rad/s';
-
-export function complexText(z: Complex): string {
-  return displayNumber(z.re) + (z.im < -1e-10 ? ' − j' : ' + j') + displayNumber(Math.abs(z.im));
-}
+const frequencyText = (omega: number) => displayNumber(omega) + ' rad/s';
 
 interface PanelOptions {
   name: string;
@@ -89,14 +86,15 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
       range.value = String(omega);
       value = spectrum.valueAt(omega);
     }
-    const displayed = frequencyText(omega);
-    const type = spectrum.kind === 'lines' ? 'Weight W' : 'Spectral density';
-    readout.textContent = displayed + ' · ' + (value ? type : 'Value unavailable');
+    const lines = spectrum.kind === 'lines';
+    const quantity = lines ? String.raw`Weight \(W\)` : 'Spectral density';
+    renderMathText(readout, String.raw`\(${frequencyTex(omega)}\) · ${value ? quantity : 'Value unavailable'}`);
     if (value) {
       const angle = phase(value);
-      detail.textContent = type + ' = ' + complexText(value) + ' · magnitude ' + displayNumber(magnitude(value))
-        + ' · phase ' + (angle === null ? 'undefined' : displayNumber(angle * 180 / Math.PI) + '°');
-    } else detail.textContent = '';
+      const phaseTex = angle === null ? 'undefined' : String.raw`\(${mathNumber(angle * 180 / Math.PI)}^\circ\)`;
+      const complex = lines ? String.raw`\(W=${complexTex(value)}\)` : String.raw`Spectral density \(${complexTex(value)}\)`;
+      renderMathText(detail, String.raw`${complex} · magnitude \(${mathNumber(magnitude(value))}\) · phase ${phaseTex}`);
+    } else renderMathText(detail, '');
     options.onProbe?.(omega, value);
     stage.invalidate();
   }
@@ -106,7 +104,7 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
       spectrum = null;
       body.hidden = true;
       unavailable.hidden = false;
-      unavailable.textContent = data.kind === 'unavailable' ? data.reason : 'No spectral lines lie in this window.';
+      renderMathText(unavailable, data.kind === 'unavailable' ? data.reason : 'No spectral lines lie in this window.');
       options.onProbe?.(omega, null);
       return;
     }

@@ -1,4 +1,3 @@
-import 'katex/dist/katex.min.css';
 import { magnitude, phase, scale, tau } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { makeSignal, periodicBreaks, signalSpectrum, synthesise } from '../math/signals';
@@ -11,7 +10,8 @@ import { mountPlot } from '../visualization/lesson-plot';
 import type { Trace, XY } from '../visualization/lesson-plot';
 import { drawVectorPair, miniatureResponse, schematic } from './calculator-diagram';
 import { displayNumber, element } from './dom';
-import { complexText, frequencyText, mountSpectralPanel } from './spectral-panel';
+import { complexTex, frequencyTex, mathNumber, renderMathText } from './math-text';
+import { mountSpectralPanel } from './spectral-panel';
 
 const root = element<HTMLElement>(document, '#calculator');
 const preset = element<HTMLSelectElement>(root, '#calc-preset');
@@ -218,19 +218,23 @@ function updateProbe() {
   // Retain the input scale for attenuation and expand equally for both vectors when needed.
   const standard = spectrumX.kind === 'lines' ? Math.PI : 1;
   drawVectorPair(vect, source, result, Math.max(standard, sourceMagnitude, targetMagnitude));
-  const location = frequencyText(currentFrequency);
+  const location = String.raw`\(${frequencyTex(currentFrequency)}\)`;
   const phi = h ? phase(h) : null;
-  element(root, '#calc-vector-values').textContent = source && result && h
-    ? location + ' · X ' + complexText(source) + ' · Y ' + complexText(result) + ' · |H| '
-      + displayNumber(magnitude(h)) + (phi === null ? ' · phase undefined' : ' · H phase ' + displayNumber(phi * 180 / Math.PI) + '°')
-    : location + ' · ' + (spectrumX.kind === 'lines' && !source
-      ? 'Choose a signed input or output line to compare its weight.'
-      : 'Input or output transform unavailable on this slice.');
+  const phaseValue = phi === null ? 'undefined' : String.raw`\(${mathNumber(phi * 180 / Math.PI)}^\circ\)`;
+  const vectorDetails = source && result && h
+    ? String.raw`\(X=${complexTex(source)}\) · \(Y=${complexTex(result)}\) · \(|H|=${mathNumber(magnitude(h))}\) · phase ${phaseValue}`
+    : spectrumX.kind === 'lines' && !source ? 'No input line at this frequency.'
+      : 'Input or output transform unavailable on this slice.';
+  renderMathText(element(root, '#calc-vector-values'), location + ' · ' + vectorDetails);
   drawTime();
 }
 
 function updateSpectrum() {
   const laplace = mode.value === 'laplace';
+  const formula = laplace ? system.transferFunctionTex : system.frequencyResponseTex;
+  const argument = laplace ? 's' : String.raw`j\omega`;
+  renderMathText(element(root, '#system-formula'), String.raw`\(${formula}\)`);
+  renderMathText(element(root, '#system-product-formula'), String.raw`\(Y(${argument})=H(${argument})X(${argument})\)`);
   currentSlice = laplace ? sigma.valueAsNumber : 0;
   sigma.closest('label')!.hidden = !laplace;
   highlightTone.closest('label')!.hidden = fourier.kind !== 'lines';
@@ -241,9 +245,6 @@ function updateSpectrum() {
     ? { kind: 'density', at: (omega) => system.transfer({ re: currentSlice, im: omega }) }
     : { kind: 'unavailable', reason: 'This slice falls outside the causal ROC of the system.' };
   const selected = role.value === 'input' ? spectrumX : role.value === 'output' ? spectrumY : spectrumH;
-  const sliceNote = element<HTMLElement>(root, '#calc-slice-note');
-  sliceNote.textContent = laplace ? 'Use the same slice for X, H, and Y.' : '';
-  sliceNote.hidden = !laplace;
   panel.set(selected, omegaLimit, currentFrequency);
 }
 
@@ -270,8 +271,10 @@ function auxiliary() {
     traces: [{ evaluate: system.regular, className: 'plot-blue', breaks: [0] }],
     stems: system.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-orange' })), stemsAreImpulses: true,
   });
-  element(root, '#system-impulse-note').textContent = 'The response magnitude is omitted below −45 dB. '
-    + (system.atoms.length ? 'Impulse arrows show weights. The continuous curve is the regular part of h(t).' : 'The impulse response is an ordinary function for this system.');
+  renderMathText(element(root, '#system-impulse-note'),
+    String.raw`The response magnitude is omitted below \(-45\,\mathrm{dB}\).` + (system.atoms.length
+      ? String.raw` Impulse arrows show weights. The continuous curve is the regular part of \(h(t)\).`
+      : ' The impulse response is an ordinary function for this system.'));
 }
 
 function drawConvolution() {
@@ -283,7 +286,7 @@ function drawConvolution() {
   const values = causalConvolution(input, system, t);
   if (!values || input.atoms.length) {
     plots.hidden = true;
-    note.textContent = 'Select a finite pulse, a burst, a switched-on tone, or a step to inspect the ordinary overlap.';
+    renderMathText(note, 'The overlap plot requires a finite-start input without impulses.');
     return;
   }
   plots.hidden = false;
@@ -308,9 +311,9 @@ function drawConvolution() {
   frequencyPanels.convolution.update({ x: xTime, y: timeRange, xLabel: 't (s)', guides: [t], traces: [{
     className: 'plot-orange', evaluate: output.value, breaks: output.breaks,
   }] });
-  note.textContent = 'Signed area ≈ ' + displayNumber(values.regular)
-    + (system.atoms.length ? ' · impulse contribution ' + displayNumber(values.direct) : '')
-    + ' · output at t = ' + displayNumber(output.value(t)) + '.';
+  renderMathText(note, String.raw`Signed area \(\approx${mathNumber(values.regular)}\)`
+    + (system.atoms.length ? String.raw` · impulse contribution \(${mathNumber(values.direct)}\)` : '')
+    + String.raw` · \(y(t)=${mathNumber(output.value(t))}\).`);
 }
 
 function refreshControls() {
@@ -341,14 +344,19 @@ function recompute() {
   timeRange = chooseTimeRange();
   fourier = signalSpectrum(input, 'fourier', 0, omegaLimit);
   refreshControls();
-  element(root, '#system-formula').textContent = system.formula;
-  element(root, '#calculation-note').textContent = output.note;
+  const calculationNote = element<HTMLElement>(root, '#calculation-note');
+  calculationNote.textContent = output.note ?? '';
+  calculationNote.hidden = !output.note;
   const c = 1e-6;
-  element(root, '#component-values').textContent = systemKey === 'delay' ? 'An ideal delay is specified by τᵈ.'
-    : systemKey.startsWith('rc') ? 'For example, C = 1 µF and R = '
-      + displayNumber(1 / (settings.omega * c) / 1000) + ' kΩ realize this cutoff.'
-      : 'For example, C = 1 µF, L = ' + displayNumber(1 / (c * settings.omega ** 2))
-        + ' H and R = ' + displayNumber(1 / (c * settings.omega * settings.quality) / 1000) + ' kΩ realize this ωₙ and Q.';
+  const resistance = systemKey.startsWith('rc') ? 1 / (settings.omega * c) : 1 / (c * settings.omega * settings.quality);
+  const capacitance = String.raw`\(C=1\,\mu\mathrm{F}\)`;
+  const resistor = String.raw`\(R=${mathNumber(resistance / 1000)}\,\mathrm{k}\Omega\)`;
+  const inductor = String.raw`\(L=${mathNumber(1 / (c * settings.omega ** 2))}\,\mathrm{H}\)`;
+  renderMathText(element(root, '#component-values'), systemKey === 'delay'
+    ? String.raw`An ideal delay is specified by \(\tau^{\mathrm d}\).`
+    : systemKey.startsWith('rc')
+      ? `For example, ${capacitance} and ${resistor} realize this cutoff.`
+      : String.raw`For example, ${capacitance}, ${inductor} and ${resistor} realize this \(\omega_n\) and \(Q\).`);
   updateSpectrum();
   auxiliary();
   drawConvolution();

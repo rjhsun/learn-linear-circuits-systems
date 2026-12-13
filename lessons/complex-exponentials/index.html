@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Complex rotation · Learn Linear Circuits &amp; Systems</title>
+  <title>Complex frequency · Learn Linear Circuits &amp; Systems</title>
   <meta name="description" content="See how rotation becomes sine, cosine, and signed frequency.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
@@ -11,9 +11,9 @@
   <script type="module" src="/src/lessons/rotation.ts"></script>
 </head>
 <body>
-  <!-- site-header:complex-exponentials -->
+  <!-- course-frame:complex-exponentials -->
   <main id="main" class="lesson lesson-body">
-    <header class="lesson-intro reading-width"><h1>Complex rotation</h1></header>
+    <header class="lesson-intro reading-width"><h1>Complex frequency</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <!-- renderer:complex-helix:rotation -->
     <section class="lesson-figure" id="euler-formula" aria-labelledby="euler-title">
@@ -36,7 +36,7 @@
             <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
             <button type="button" data-view="end" aria-pressed="false">End-on</button>
           </div>
-          <p class="gesture-note" id="euler-camera-hint">Drag to rotate the 3D view. Use arrow keys to turn and Home to reset.</p>
+          <p class="screen-reader" id="euler-camera-hint">Use arrow keys to rotate. Press Home to reset.</p>
         </div>
         <svg class="scene" id="euler-end-on" role="img" aria-label="End-on complex plane. The imaginary components cancel and the sum stays on the real axis."></svg>
       </div>
@@ -63,7 +63,7 @@
           <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation controls">
             <button type="button" id="reverse-rotation">Reverse direction</button>
             <button type="button" id="carousel-play">Play</button>
-            <label class="field"><span>Rotation speed <span aria-hidden="true">|ω|</span></span><input id="carousel-speed" type="range" min="0.8" max="3.2" step="0.1" value="1.7"></label>
+            <label class="field"><span>Rotation speed <span aria-hidden="true"><span data-tex="|\omega|">|ω|</span></span></span><input id="carousel-speed" type="range" min="0.8" max="3.2" step="0.1" value="1.7"></label>
           </div>
         </div>
         <div class="quadrature-spectra" role="group" aria-label="Observer spectra">
@@ -100,7 +100,7 @@
                 aria-label="Complex sum spectrum" aria-describedby="observer-camera-hint"></svg>
             </section>
           </div>
-          <p class="gesture-note" id="observer-camera-hint">Drag any spectrum or use its arrow keys to rotate the views.</p>
+          <p class="screen-reader" id="observer-camera-hint">Use arrow keys on any spectrum to rotate all the views.</p>
         </div>
       </div>
       <div class="screen-reader" id="rotation-status" aria-live="polite"></div>

@@ -11,7 +11,7 @@
   <script type="module" src="/src/lessons/laplace.ts"></script>
 </head>
 <body>
-  <!-- site-header:laplace -->
+  <!-- course-frame:laplace -->
   <main id="main" class="lesson lesson-body">
     <header class="lesson-intro reading-width"><h1>From Fourier to Laplace</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
@@ -20,14 +20,67 @@
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
-          <p>Each point <span data-tex="s=\sigma+j\omega">s = σ + jω</span> specifies the time function <span data-tex="e^{st}=e^{\sigma t}(\cos\omega t+j\sin\omega t)">exp(st) = exp(σt)[cos(ωt) + j sin(ωt)]</span>. The real coordinate σ changes the envelope. The imaginary coordinate changes rotation.</p>
+          <p>Each point <span data-tex="s=\sigma+j\omega">s = σ + jω</span> specifies the time function <span data-tex="e^{st}=e^{\sigma t}(\cos\omega t+j\sin\omega t)">exp(st) = exp(σt)[cos(ωt) + j sin(ωt)]</span>. The real coordinate <span data-tex="\sigma">σ</span> changes the envelope. The imaginary coordinate changes rotation.</p>
         </div>
       </details>
     </section>
     <section class="lesson-figure" id="weighted-step" aria-labelledby="weighted-step-title">
       <h2 id="weighted-step-title">Why weight a signal?</h2>
-      <div class="figure-controls"><label class="field"><span class="field-title">Slice position σ <output id="slice-sigma-value" for="slice-sigma" aria-live="off">0.8 s⁻¹</output></span><input id="slice-sigma" type="range" min="-1" max="2.5" step="0.05" value="0.8"></label></div><div class="plot-grid"><div><p class="mini-caption">Original step and weighted step</p><div id="step-weights"></div></div><div><p class="mini-caption">s-plane and region of convergence</p><svg id="roc-plane" class="lesson-plot" role="img" aria-label="Region of convergence for the unit step"></svg></div></div><div class="plot-key"><span><i class="plot-reference"></i>Original step</span><span><i class="plot-blue"></i>Weighted step</span></div><p class="plot-note" id="slice-status"></p><div id="laplace-spectrum"></div>
-      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p><span data-tex="X(\sigma+j\omega)=\mathcal{F}\{x(t)e^{-\sigma t}\}">X(σ + jω) = Fourier{x(t) exp(−σt)}</span>. For the step, the ordinary bilateral transform is <span data-tex="1/s,\ \sigma>0">1/s with σ &gt; 0</span>. Inversion integrates along a single vertical line inside the ROC. The synthesis factors along that line share the same real exponent.</p></div></details>
+      <div class="step-integral-flow">
+        <div class="step-integral-input">
+          <p class="mini-caption">Input <span data-tex="u(t)">u(t)</span></p>
+          <div id="laplace-step-input"></div>
+        </div>
+        <span class="connection step-integral-connection" aria-hidden="true"></span>
+        <div class="step-integral-block" role="group" aria-labelledby="step-integral-title">
+          <div class="step-integral-heading">
+            <h3 id="step-integral-title">Laplace transform</h3>
+            <span class="mini-caption"><span data-tex="\omega=0">ω = 0</span></span>
+          </div>
+          <div class="figure-controls step-integral-controls">
+            <label class="field">
+              <span class="field-title"><span id="step-window-label">Observation end</span>
+                <output id="step-window-value" for="step-window" aria-live="off">3 s</output>
+              </span>
+              <input id="step-window" aria-labelledby="step-window-label" type="range" min="0" max="8" step="0.1" value="3">
+            </label>
+            <label class="field">
+              <span class="field-title"><span>Weighting <span data-tex="\sigma">σ</span></span>
+                <output id="slice-sigma-value" for="slice-sigma" aria-live="off">0 s⁻¹</output>
+              </span>
+              <input id="slice-sigma" aria-label="Weighting σ" type="range" min="-1" max="2.5" step="0.05" value="0">
+            </label>
+          </div>
+          <div class="step-integral-charts">
+            <div>
+              <p class="mini-caption">Step × weight <span data-tex="u(t)e^{-\sigma t}">u(t) exp(−σt)</span></p>
+              <div id="step-weights"></div>
+              <p class="plot-note" id="step-weight-status" hidden></p>
+            </div>
+            <div>
+              <p class="mini-caption step-area-caption">Accumulated area <span id="step-limit-status" role="status">No finite limit</span></p>
+              <div id="step-accumulation"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <details class="math-details" id="step-frequency-slice">
+        <summary>Frequency slice</summary>
+        <div class="math-body step-slice-layout">
+          <div>
+            <p class="mini-caption">Region of convergence</p>
+            <svg id="roc-plane" class="lesson-plot" role="img" aria-label="Region of convergence for the unit step"></svg>
+          </div>
+          <div id="laplace-spectrum"></div>
+        </div>
+      </details>
+      <details class="math-details">
+        <summary>Mathematical details</summary>
+        <div class="math-body">
+          <p>At <span data-tex="\omega=0">ω = 0</span>, the area through time <span data-tex="T">T</span> is <span data-tex="\int_0^T e^{-\sigma t}\,dt">∫₀ᵀ exp(−σt) dt</span>. Its limit as <span data-tex="T">T</span> grows gives <span data-tex="X(\sigma)=1/\sigma">X(σ) = 1/σ</span> for <span data-tex="\sigma>0">σ &gt; 0</span>.</p>
+          <p>At every frequency, <span data-tex="X(\sigma+j\omega)=\mathcal{F}\{x(t)e^{-\sigma t}\}">X(σ + jω) = Fourier{x(t) exp(−σt)}</span>. The ordinary bilateral transform of the step is <span data-tex="X(s)=1/s,\quad\sigma>0">X(s) = 1/s for σ &gt; 0</span>. Inversion integrates along a single vertical line inside the region of convergence.</p>
+        </div>
+      </details>
     </section>
   </main>
   <footer class="reading-width footer chapter-next"><a href="../fourier-synthesis/">← Fourier synthesis</a><a href="../transform-explorer/">Transform explorer →</a></footer>

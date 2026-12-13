@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
 import { defineConfig } from 'vite';
-import { chapters, chapterIndex, siteHeader } from './site-pages.ts';
+import { chapters, courseFrame, coursePreview } from './site-pages.ts';
 
 const base = '/learn-linear-circuits-systems/';
 
@@ -13,13 +13,18 @@ const spectrumSignalButtons = `<div class="control-row" id="spectrum-signals" ro
           <button type="button" value="sine" aria-pressed="false">Sine</button>
         </div>`;
 
+function lessonHelixMarkup(markup: string): string {
+  return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"');
+}
+
 function rendererMarkup(kind: string, mode: string): string {
   const markup = readFileSync(new URL('./src/templates/' + kind + '.html', import.meta.url), 'utf8');
-  if (mode === 'rotation') return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
-    .replace('>Complex helix</h2>', '>Complex helix of <span data-tex="e^{j\\omega t}">e^(jωt)</span></h2>')
+  if (mode === 'rotation') return lessonHelixMarkup(markup)
+    .replace('>Complex helix</h2>', '>Complex helix <span data-tex="e^{j\\omega t}">e^(jωt)</span></h2>')
     .replace(/\s*<option value="laplace">[^<]+<\/option>/, '');
-  if (mode === 'laplace') return markup
-    .replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
+  if (mode === 'laplace') return lessonHelixMarkup(markup)
+    .replace('>Complex helix</h2>',
+      String.raw`>Complex helix <span data-tex="e^{st}=e^{\sigma t}e^{j\omega t}">e^(st) = e^(σt)e^(jωt)</span></h2>`)
     .replace(/<select id="helix-example">[\s\S]*?<\/select>/,
       '<select id="helix-example"><option value="laplace" selected>Growth and decay</option></select>')
     .replace('<label class="example-control" for="helix-example">', '<label class="example-control" for="helix-example" hidden>');
@@ -37,7 +42,7 @@ function rendererMarkup(kind: string, mode: string): string {
     const inspector = readFileSync(new URL('./src/templates/spectrum-inspector.html', import.meta.url), 'utf8');
     return markup.replace('<!-- spectrum-tone-controls -->', '').replace('<!-- spectrum-inline-controls -->', '')
       .replace('aria-describedby="spectrum-state"', 'aria-describedby="spectrum-gesture spectrum-meaning spectrum-state"')
-      .replace('<!-- spectrum-gesture -->', '<p class="gesture-note" id="spectrum-gesture">Drag to rotate. On touch, start sideways. Use the arrow keys when the plot has focus.</p>')
+      .replace('<!-- spectrum-gesture -->', '<p class="screen-reader" id="spectrum-gesture">Use arrow keys to rotate the complex view. Press Home to reset.</p>')
       .replace('<!-- spectrum-meaning -->', '<p class="figure-note" id="spectrum-meaning"></p>')
       .replace('<!-- spectrum-inspector -->', inspector.replace('<!-- spectrum-line-buttons -->', signedFrequencyButtons));
   }
@@ -63,8 +68,8 @@ export default defineConfig({
       name: 'typeset-authored-equations',
       // Authored spans also contain readable source fallback before compilation.
       transformIndexHtml(html) {
-        return html.replace(/<!-- site-header:([a-z-]+) -->/, (_comment, id: string) => siteHeader(id, base))
-          .replace('<!-- chapter-index -->', chapterIndex(base))
+        return courseFrame(html, base)
+          .replace('<!-- course-preview -->', () => coursePreview())
           .replace(/<!-- renderer:(complex-spectrum|complex-helix):([a-z]+) -->/g,
             (_comment, kind: string, mode: string) => rendererMarkup(kind, mode))
           .replace(

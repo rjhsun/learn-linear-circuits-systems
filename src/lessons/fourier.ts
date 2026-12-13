@@ -71,8 +71,6 @@ controls(train, () => {
     stems: lines.map((line) => ({ x: line * omega0, y: transform(line * omega0) / (scaled ? 1 : t) })),
     traces: scaled ? [{ className: 'plot-reference', evaluate: transform }] : [],
   });
-  element(train, '#train-note').textContent = scaled
-    ? 'Compare the scaled coefficients with the envelope.' : 'Read the raw series coefficients P/T.';
 });
 
 const duration = element<HTMLElement>(document, '#band-duration');
@@ -104,7 +102,6 @@ controls(duration, () => {
         return { x: omega, y: sine ? weight.im : weight.re, className: 'plot-orange' };
       }),
     });
-    element(duration, '#band-note').textContent = 'Compare the two weighted impulses, W = 2πC.';
   } else if (burst) {
     const signal = makeSignal('burst', { omega: 11, width, shift: 0, rate: 1, burstSine: carrier.value === 'sin' });
     const at = (w: number) => signal.laplace!.value({ re: 0, im: w });
@@ -114,12 +111,10 @@ controls(duration, () => {
       traces: [{ className: 'plot-orange', evaluate: (w) => carrier.value === 'sin' ? at(w).im : at(w).re }],
       guides: [-11, 11],
     });
-    element(duration, '#band-note').textContent = 'Lengthen the burst. Watch the lobes narrow.';
   } else {
     inTime.update({ x: [-3, 3], y: [-1.55, 6.1], xLabel: 't (s)',
       traces: [{ evaluate: (t) => bandImpulse(omega, t), className: 'plot-blue' }] });
     inFrequency.update({ x: [-22, 22], y: [-0.15, 1.15], xLabel: 'ω (rad/s)', yLabel: 'Unit density', band: [-omega, omega],
       traces: [{ evaluate: (w) => Math.abs(w) <= omega ? 1 : 0, breaks: [-omega, omega], className: 'plot-orange' }] });
-    element(duration, '#band-note').textContent = 'Widen the band. Watch the peak rise.';
   }
 });

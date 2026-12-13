@@ -222,7 +222,7 @@ export function signalSpectrum(signal: Signal, mode: 'fourier' | 'laplace', sigm
     }
     if (signal.fourier) return signal.fourier;
     if (signal.key === 'step' || signal.key === 'ramp') {
-      return { kind: 'unavailable', reason: 'The generalized Fourier transform involves singular terms. Use a valid Laplace slice to see an ordinary density.' };
+      return { kind: 'unavailable', reason: 'The generalized Fourier transform involves singular terms.' };
     }
   }
   if (!signal.laplace) {
