@@ -79,10 +79,19 @@
 #euler-formula { --lesson-width: 66rem; }
 .euler-modes { gap: 0.45rem; }
 .euler-views { display: grid; gap: 0.65rem; }
-.euler-views .scene { --scene-height: clamp(14.5rem, 37svh, 20rem); cursor: default; touch-action: auto; }
+.euler-views .scene { --scene-height: clamp(14.5rem, 37svh, 20rem); }
+#euler-end-on { cursor: default; touch-action: auto; }
 .euler-playback { align-items: center; margin-bottom: 0; }
 .euler-playback .field { width: auto; }
 .euler-playback button { min-width: 4.25rem; }
+.euler-identities {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.7rem 2.1rem;
+  margin-top: 0.9rem;
+}
 .euler-views .helix-marker.sum-track .cursor-guide { stroke: var(--ink); stroke-dasharray: none; }
 #euler-formula .plot-key i.plot-component { border-top-style: dashed; }
 .euler-vector, .euler-projection, .euler-orbit { fill: none; }

@@ -12,16 +12,16 @@ interface StageOptions {
   rotatable?: () => boolean;
 }
 
-export function mountOrthographicStage(svg: SVGSVGElement, presets: HTMLElement, options: StageOptions) {
+export function mountOrthographicStage(svg: SVGSVGElement, presets: HTMLElement | null, options: StageOptions) {
   return mountOrthographicStages([{ svg, options }], presets);
 }
 
 export function mountOrthographicStages(
   stages: readonly { svg: SVGSVGElement; options: StageOptions }[],
-  presets: HTMLElement,
+  presets: HTMLElement | null,
 ) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const buttons = [...presets.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  const buttons = presets?.querySelectorAll<HTMLButtonElement>('[data-view]') ?? [];
   let preset: CameraPreset | null = 'oblique';
   let camera = cameraPresets.oblique;
   let pendingFrame = 0;
@@ -71,7 +71,7 @@ export function mountOrthographicStages(
     invalidate();
   }
 
-  presets.addEventListener('click', (event) => {
+  presets?.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-view]');
     if (button) setPreset(button.dataset.view as CameraPreset);
   });

@@ -132,7 +132,7 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   await expect(sum).toHaveAttribute('d', summed!);
 });
 
-test('Euler’s formula links the helix sum to the end-on vectors', async ({ page }) => {
+test('Euler’s formula links the helix sum to the end-on vectors', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(lesson('complex-exponentials') + '#euler-formula');
   const euler = page.locator('#euler-formula');
@@ -143,7 +143,13 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const sine = euler.getByRole('button', { name: 'Sine', exact: true });
   const sumTrack = euler.locator('.helix-track.sum-track');
   const sumCursor = euler.locator('[data-helix-tip="sum-track"] .cursor-dot');
+  const helixView = euler.locator('#euler-helices');
   const endOn = euler.locator('#euler-end-on');
+  const identities = euler.getByRole('group', { name: 'Sine and cosine identities' });
+  await expect(identities.locator('.katex-mathml annotation')).toHaveText([
+    String.raw`\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}`,
+    String.raw`\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}`,
+  ]);
   await expect(cosine).toHaveAttribute('aria-pressed', 'true');
   await expect(euler.locator('.helix-track')).toHaveCount(3);
   const timeAxes = page.locator('#complex-helix .scene-axis.primary-axis, #euler-helices .scene-axis.primary-axis');
@@ -180,6 +186,23 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   await cosine.click();
   await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
   await expect(time).toHaveValue('0.05');
+  const endOnBeforeTurning = await endOn.innerHTML();
+  if (isMobile) {
+    await helixView.press('ArrowRight');
+  } else {
+    await helixView.scrollIntoViewIfNeeded();
+    const chart = (await helixView.boundingBox())!;
+    await page.mouse.move(chart.x + chart.width / 2, chart.y + chart.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(chart.x + chart.width / 2 + 50, chart.y + chart.height / 2 + 12, { steps: 5 });
+    await page.mouse.up();
+  }
+  await expect(helixView).toHaveAttribute('data-camera', 'custom');
+  await expect(sumTrack).not.toHaveAttribute('d', cosineTrack!);
+  expect(await endOn.innerHTML()).toBe(endOnBeforeTurning);
+  await helixView.press('Home');
+  await expect(helixView).toHaveAttribute('data-camera', 'oblique');
+  await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
 });
 
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
