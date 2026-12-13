@@ -38,13 +38,22 @@
 }
 .renderer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13.5rem, 17rem); gap: 1.2rem; margin-top: 0.95rem; }
 .spectrum-lesson .renderer-grid { grid-template-columns: minmax(0, 1fr); }
-.spectrum-lesson .frequency-choices { margin-top: 0.55rem; }
 .spectrum-lesson .scene-note { margin: 0.4rem 0 0; }
 .spectrum-tone-controls { margin-bottom: 0.65rem; }
 .spectrum-tone-inputs, .spectrum-coefficient-inputs { display: grid; gap: 0.35rem 1rem; }
 .spectrum-tone-inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin-top: 0.6rem; }
 .spectrum-coefficient-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .spectrum-tone-inputs .scene-slider input { height: 2.75rem; }
+.phase-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.35rem 0.6rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.phase-scale > span { display: flex; flex-direction: column; align-items: center; width: 0; white-space: nowrap; }
+.phase-scale > span::before { content: ''; height: 0.25rem; margin-bottom: 0.15rem; border-inline-start: 1px solid var(--axis); }
 @media (max-width: 34rem) {
   .spectrum-tone-inputs { grid-template-columns: minmax(0, 1fr); }
 }

@@ -34,9 +34,9 @@ export function mountSpectrum(root: HTMLElement) {
   const svg = element<SVGSVGElement>(root, 'svg.scene');
   const presetGroup = element<HTMLElement>(root, '.camera-presets');
   const viewGroup = element<HTMLElement>(root, '#spectrum-views');
-  const lines = element<HTMLElement>(root, '#spectral-lines');
   const stateNote = element<HTMLElement>(root, '#spectrum-state');
   const review = exampleSelect ? {
+    lines: element<HTMLElement>(root, '#spectral-lines'),
     values: element<HTMLElement>(root, '#spectrum-values'),
     pulse: element<HTMLElement>(root, '#pulse-controls'),
     width: element<HTMLInputElement>(root, '#pulse-width'),
@@ -63,7 +63,6 @@ export function mountSpectrum(root: HTMLElement) {
   const toneHost = root.querySelector<HTMLElement>('#spectrum-tone-controls');
   const toneControls = toneHost ? mountSpectrumToneControls(toneHost, (next, omega) => {
     spectrum = next;
-    for (const [index, line] of next.lines.entries()) lineButtons[index].value = String(line.omega);
     choose(omega);
   }) : null;
 
@@ -83,10 +82,11 @@ export function mountSpectrum(root: HTMLElement) {
         const tip = frame.project(spectrumPlanePoint(spectrum, selected, entry.value));
         const across = frame.project([1.65, 0, 0]);
         const other = frame.project([-1.65, 0, 0]);
-        const collapsed = Math.hypot(across.x - other.x, across.y - other.y) < 26;
+        const collapsed = spectrum.kind === 'lines' && spectrum.lines.length > 1
+          && Math.hypot(across.x - other.x, across.y - other.y) < 26;
         const edge = Math.hypot(tip.x - start.x, tip.y - start.y) < 7;
-        setStateNote(edge ? 'This nonzero vector is viewed edge-on.'
-          : collapsed ? 'Select by signed label when arrows overlap.' : '');
+        const overlapHint = review ? 'Select by signed label when arrows overlap.' : 'Rotate to separate the lines.';
+        setStateNote(edge ? 'This nonzero vector is viewed edge-on.' : collapsed ? overlapHint : '');
       } else {
         setStateNote('');
       }
@@ -103,6 +103,14 @@ export function mountSpectrum(root: HTMLElement) {
       }
     },
   });
+  if (toneControls) svg.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || spectrum.kind !== 'lines' || spectrum.lines.length < 2) return;
+    const other = spectrum.lines.find((line) => line.omega !== selected);
+    if (other) {
+      event.preventDefault();
+      choose(other.omega);
+    }
+  });
 
   function choose(omega: number) {
     // The slider and plot share one continuous probe even after a click between steps.
@@ -114,7 +122,14 @@ export function mountSpectrum(root: HTMLElement) {
     }
     for (const button of lineButtons) button.setAttribute('aria-pressed', String(Number(button.value) === selected));
     const entry = spectrum.kind === 'lines' ? spectrum.lines.find((line) => line.omega === selected) : null;
-    if (entry) toneControls?.select(entry.omega);
+    if (entry && toneControls) {
+      toneControls.select(entry.omega);
+      const shortcuts = spectrum.kind === 'lines' && spectrum.lines.length > 1;
+      svg.setAttribute('aria-label', 'Complex spectrum plot. Selected ' + entry.label
+        + (shortcuts ? '. Press Enter to switch lines.' : '.'));
+      if (shortcuts) svg.setAttribute('aria-keyshortcuts', 'Enter');
+      else svg.removeAttribute('aria-keyshortcuts');
+    }
     if (review) {
       const value = spectrum.kind === 'density' ? spectrum.valueAt(selected) : entry?.value;
       review.readout.textContent = entry ? entry.label + '   ·   W = ' + complexText(entry.value, Math.PI)
@@ -138,26 +153,28 @@ export function mountSpectrum(root: HTMLElement) {
     for (const button of exampleButtons) button.setAttribute('aria-pressed', String(button.value === example));
     const density = spectrum.kind === 'density';
     if (review) {
+      review.lines.hidden = density;
+      review.lines.replaceChildren();
       review.probeControl.hidden = !density;
       review.pulse.hidden = !density;
       review.meaning.textContent = density
         ? 'Trace the density curve and its shaded surface.'
         : 'Impulse weights W = 2πC · Blue +ω · Orange −ω';
     }
-    lines.hidden = density;
-    lines.replaceChildren();
     lineButtons = [];
     if (spectrum.kind === 'lines') {
       samples = [];
-      for (const entry of spectrum.lines) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.value = String(entry.omega);
-        button.textContent = entry.label;
-        button.className = entry.omega < 0 ? 'negative-button' : 'positive-button';
-        button.addEventListener('click', () => choose(Number(button.value)));
-        lines.append(button);
-        lineButtons.push(button);
+      if (review) {
+        for (const entry of spectrum.lines) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.value = String(entry.omega);
+          button.textContent = entry.label;
+          button.className = entry.omega < 0 ? 'negative-button' : 'positive-button';
+          button.addEventListener('click', () => choose(Number(button.value)));
+          review.lines.append(button);
+          lineButtons.push(button);
+        }
       }
       choose(spectrum.lines.find((line) => line.omega > 0)?.omega ?? spectrum.lines[0].omega);
     } else {

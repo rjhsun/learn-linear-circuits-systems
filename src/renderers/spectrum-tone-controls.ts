@@ -5,6 +5,13 @@ import type { Spectrum } from './complex-spectrum';
 type LineSpectrum = Extract<Spectrum, { kind: 'lines' }>;
 
 const toneCoefficientLimit = 1.5;
+const phaseMarks: Partial<Record<number, string>> = {
+  [-180]: '−π',
+  [-90]: '−π/2',
+  0: '0',
+  90: 'π/2',
+  180: 'π',
+};
 
 export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: LineSpectrum, selected: number) => void) {
   const frequency = element<HTMLInputElement>(root, '#tone-frequency');
@@ -19,9 +26,9 @@ export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: 
   let positivePhase = 0;
   let selectedSign = 1;
 
-  function setControl(input: HTMLInputElement, value: number, units = '') {
+  function setControl(input: HTMLInputElement, value: number, text = displayNumber(value)) {
     if (input.valueAsNumber !== value) input.value = String(value);
-    input.setAttribute('aria-valuetext', displayNumber(value) + units);
+    input.setAttribute('aria-valuetext', text);
   }
 
   function setCartesianRange(input: HTMLInputElement, value: number, other: number) {
@@ -33,9 +40,11 @@ export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: 
   }
 
   function syncControls() {
-    setControl(frequency, frequency.valueAsNumber, ' radians per second');
+    const angularFrequency = frequency.valueAsNumber;
+    setControl(frequency, angularFrequency, displayNumber(angularFrequency) + ' radians per second');
     setControl(radius, magnitude(coefficient));
-    setControl(angle, Math.round(selectedSign * positivePhase * 180 / Math.PI), ' degrees');
+    const degrees = Math.round(selectedSign * positivePhase * 180 / Math.PI);
+    setControl(angle, degrees, (phaseMarks[degrees] ?? displayNumber(degrees * Math.PI / 180)) + ' radians');
     setCartesianRange(realPart, coefficient.re, coefficient.im);
     setCartesianRange(imaginaryPart, selectedSign * coefficient.im, coefficient.re);
   }

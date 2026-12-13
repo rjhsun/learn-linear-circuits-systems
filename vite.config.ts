@@ -29,7 +29,7 @@ function rendererMarkup(kind: string, mode: string): string {
       return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure spectrum-lesson"')
         .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
         .replace('<!-- spectrum-tone-controls -->', controls)
-        .replace('<!-- spectrum-inline-controls -->', signedFrequencyButtons + '<p class="scene-note" id="spectrum-state"></p>')
+        .replace('<!-- spectrum-inline-controls -->', '<p class="scene-note" id="spectrum-state"></p>')
         .replace('<!-- spectrum-gesture -->', '')
         .replace('<!-- spectrum-meaning -->', '')
         .replace('<!-- spectrum-inspector -->', '');
