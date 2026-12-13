@@ -1,28 +1,7 @@
 import { add } from '../math/complex';
 import type { Complex } from '../math/complex';
 import type { PlanePoint, ViewSize } from '../visualization/orthographic';
-import type { StageFrame } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData } from '../visualization/scene-svg';
-
-export function makeEulerHelixFrame({ width, height }: ViewSize): StageFrame {
-  const yaw = 0.49;
-  const timeScale = Math.max(1, width - 76) / 3.36;
-  const tilt = Math.asin(Math.min(0.58, height * 0.105 / (1.68 * timeScale * Math.tan(yaw))));
-  const complexScale = Math.min(104, height * 0.315, width * 0.275);
-
-  return {
-    width, height, preset: 'oblique',
-    project([t, re, im]) {
-      const time = t * timeScale;
-      const vertical = re * Math.cos(tilt) + im * Math.cos(yaw) * Math.sin(tilt);
-      return {
-        x: width / 2 + time - complexScale * Math.sin(yaw) * im,
-        y: height / 2 - time * Math.tan(yaw) * Math.sin(tilt) - complexScale * vertical,
-        depth: re * Math.sin(tilt) + (t * Math.sin(yaw) + im * Math.cos(yaw)) * Math.cos(tilt),
-      };
-    },
-  };
-}
 
 function vector(start: PlanePoint, end: PlanePoint, style: string): string {
   const length = Math.hypot(end.x - start.x, end.y - start.y);

@@ -1,7 +1,8 @@
 import { tau } from '../math/complex';
 import { complexExponential, renderHelixCursor, renderHelixTrack, sampleHelix } from '../renderers/complex-helix';
-import { makeEulerHelixFrame, renderEulerEndOn } from '../renderers/euler-addition';
+import { renderEulerEndOn } from '../renderers/euler-addition';
 import { helixExample } from '../renderers/review-models';
+import { cameraPresets, orthographicProjector } from '../visualization/orthographic';
 import type { ViewSize } from '../visualization/orthographic';
 import type { StageFrame } from '../visualization/orthographic-stage';
 import { element } from './dom';
@@ -26,6 +27,8 @@ export function mountEulerFormula(root: HTMLElement) {
   let endOnSize: ViewSize | null = null;
   let time = clock.valueAsNumber;
   let geometry = sampleCycle('cosine');
+  let wantsPlay = !motion.matches;
+  let visible = false;
   let frame = 0;
   let previous: number | null = null;
 
@@ -45,19 +48,24 @@ export function mountEulerFormula(root: HTMLElement) {
     }
   }
 
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    previous = null;
-    play.textContent = motion.matches ? 'Step' : 'Play';
+  function syncPlayback() {
+    const action = motion.matches ? 'Step' : wantsPlay ? 'Pause' : 'Play';
+    if (play.textContent !== action) play.textContent = action;
+    if (wantsPlay && visible && !document.hidden) {
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = null;
+    }
   }
 
   function tick(now: number) {
-    if (previous !== null) time = Math.min(1, time + Math.min(now - previous, 50) / 4_800);
+    frame = 0;
+    if (previous !== null) time = (time + Math.min(now - previous, 50) / 4_800) % 1;
     previous = now;
     renderTime();
-    if (time < 1) frame = requestAnimationFrame(tick);
-    else stop();
+    syncPlayback();
   }
 
   for (const button of buttons) button.addEventListener('click', () => {
@@ -71,31 +79,37 @@ export function mountEulerFormula(root: HTMLElement) {
     renderTime();
   });
   clock.addEventListener('input', () => {
-    stop();
+    wantsPlay = false;
+    syncPlayback();
     time = clock.valueAsNumber;
     renderTime();
   });
   play.addEventListener('click', () => {
-    if (frame) stop();
-    else if (motion.matches) {
+    if (motion.matches) {
       time = time >= 1 ? 0 : Math.min(1, time + 0.05);
       renderTime();
     } else {
-      if (time >= 1) time = 0;
-      play.textContent = 'Pause';
-      frame = requestAnimationFrame(tick);
+      wantsPlay = !wantsPlay;
+      syncPlayback();
     }
   });
-  motion.addEventListener('change', stop);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && frame) stop(); }).observe(root);
+  motion.addEventListener('change', () => {
+    if (motion.matches) wantsPlay = false;
+    syncPlayback();
+  });
+  document.addEventListener('visibilitychange', syncPlayback);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncPlayback();
+  }).observe(root);
 
   const resize = new ResizeObserver((entries) => {
     for (const { target, contentRect: { width, height } } of entries) {
       if (width <= 1 || height <= 1) continue;
       target.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
       if (target === helices) {
-        helixFrame = makeEulerHelixFrame({ width, height });
+        const size = { width, height };
+        helixFrame = { ...size, preset: 'oblique', project: orthographicProjector(cameraPresets.oblique, size) };
         renderTracks();
       } else {
         endOnSize = { width, height };
@@ -105,5 +119,5 @@ export function mountEulerFormula(root: HTMLElement) {
   });
   resize.observe(helices);
   resize.observe(endOn);
-  stop();
+  syncPlayback();
 }

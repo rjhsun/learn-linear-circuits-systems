@@ -95,6 +95,7 @@
 .euler-zero { fill: var(--plot-bg); stroke: var(--ink); stroke-width: 1.6; }
 @media (min-width: 41rem) {
   .euler-views { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); }
+  .euler-views .scene { --scene-height: clamp(17rem, 43svh, 23rem); }
 }
 
 #quadrature { --lesson-width: 72rem; }

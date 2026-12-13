@@ -133,8 +133,8 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
 });
 
 test('Euler’s formula links the helix sum to the end-on vectors', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(lesson('complex-exponentials'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(lesson('complex-exponentials') + '#euler-formula');
   const euler = page.locator('#euler-formula');
   await expect(page.locator('#euler-formula + #quadrature')).toHaveCount(1);
   await expect(euler.getByRole('heading', { name: 'Euler’s formula' })).toBeVisible();
@@ -146,6 +146,25 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const endOn = euler.locator('#euler-end-on');
   await expect(cosine).toHaveAttribute('aria-pressed', 'true');
   await expect(euler.locator('.helix-track')).toHaveCount(3);
+  const timeAxes = page.locator('#complex-helix .scene-axis.primary-axis, #euler-helices .scene-axis.primary-axis');
+  await expect(timeAxes).toHaveCount(2);
+  const [standaloneAngle, eulerAngle] = await timeAxes.evaluateAll((paths) => paths.map((node) => {
+    const path = node as SVGPathElement;
+    const start = path.getPointAtLength(0);
+    const tip = path.getPointAtLength(path.getTotalLength());
+    return Math.atan2(tip.y - start.y, tip.x - start.x);
+  }));
+  expect(eulerAngle).toBeCloseTo(standaloneAngle, 2);
+  const positiveTip = euler.locator('[data-helix-tip="positive"] .cursor-dot');
+  const negativeTip = euler.locator('[data-helix-tip="negative"] .cursor-dot');
+  const endOnVector = endOn.locator('.euler-vector-head.positive');
+  const positiveStart = await positiveTip.getAttribute('cx');
+  const negativeStart = await negativeTip.getAttribute('cx');
+  const vectorStart = await endOnVector.getAttribute('d');
+  await expect(positiveTip).not.toHaveAttribute('cx', positiveStart!);
+  await expect(negativeTip).not.toHaveAttribute('cx', negativeStart!);
+  await expect(endOnVector).not.toHaveAttribute('d', vectorStart!);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const cosineTrack = await sumTrack.getAttribute('d');
   await time.press('Home');
   await expect(endOn.locator('.euler-vector-head.sum-track')).toBeVisible();
