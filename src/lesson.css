@@ -78,14 +78,15 @@
 
 #euler-formula { --lesson-width: 66rem; }
 .euler-modes {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  max-width: 20.5rem;
   align-items: center;
   gap: clamp(0.25rem, 1.1vw, 0.6rem);
 }
 .euler-modes button { min-inline-size: 2.75rem; }
-.euler-identity { text-align: center; white-space: nowrap; font-size: clamp(0.82rem, 3.9vw, 1rem); }
+.euler-identity {
+  margin-inline-start: clamp(0.1rem, 0.7vw, 0.55rem);
+  white-space: nowrap;
+  font-size: clamp(0.82rem, 3.9vw, 1rem);
+}
 .euler-views { display: grid; align-items: start; gap: 0.65rem; }
 .euler-views .scene { --scene-height: clamp(14.5rem, 37svh, 20rem); }
 #euler-end-on { cursor: default; touch-action: auto; }
