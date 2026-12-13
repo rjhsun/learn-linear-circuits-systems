@@ -164,23 +164,16 @@
 .tone-settings label { display: grid; min-width: 0; font-size: 0.81rem; }
 .tone-settings input { width: 100%; margin: 0; min-height: 2.1rem; accent-color: var(--trace-a); }
 
-.mix-diagram { --mix-system-column: clamp(4.75rem, 10vw, 7.45rem); }
+.mix-diagram { --mix-system-column: clamp(10.6rem, 24vw, 13rem); }
 .mix-diagram .signal-flow { --system-column: var(--mix-system-column); }
 .mix-column-labels { color: var(--muted); font-size: 0.79rem; font-weight: 650; margin-block: 0.3rem; }
 .mix-row + .mix-row { margin-top: 0.62rem; }
 .mix-sum > h3 { grid-column: 1; grid-row: 1; }
-.mix-row > .flow-input, .mix-row > .system-link, .mix-row > .flow-output { grid-row: 2; }
+.mix-sum > .flow-input, .mix-sum > .system-link, .mix-sum > .flow-output { grid-row: 2; }
 .mix-row .lesson-plot { height: clamp(6rem, 15svh, 9rem); }
 .mix-diagram .system-box strong { font-size: 0.77rem; padding-block: 0.44rem; }
-.mix-controls {
-  grid-column: 1 / -1; grid-row: 1;
-  display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); column-gap: clamp(0.55rem, 2vw, 1.1rem);
-  align-items: center; width: min(100%, 32rem); font-size: 0.84rem;
-}
-.mix-field { display: grid; min-width: 0; }
-.mix-field > span { display: flex; justify-content: space-between; align-items: baseline; gap: 0.3rem; }
-.mix-field output { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mix-field input { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--tone-color); }
+.mix-system .tone-settings input { min-height: 2.75rem; accent-color: var(--tone-color); }
+.mix-sum .system-box { flex: 0 0 auto; }
 .tone-blue { --tone-color: var(--trace-a); }
 .tone-orange { --tone-color: var(--trace-b); }
 .tone-violet { --tone-color: light-dark(#8125bc, #d29bff); }
@@ -208,7 +201,14 @@
   .connection::before, .connection::after { right: 0.11rem; }
   .connection::after { width: 0.23rem; height: 0.23rem; }
   .mix-diagram { --mix-system-column: 3.47rem; }
-  .mix-diagram .system-box strong { font-size: 0.67rem; padding-inline: 0.13rem; }
+  .mix-diagram .system-box strong { font-size: 0.75rem; }
+  .mix-row > .mix-system { display: contents; }
+  .mix-system .system-box { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.35rem; }
+  .mix-row[data-tone] > .flow-input,
+  .mix-row[data-tone] > .flow-output,
+  .mix-system > .connection { grid-row: 2; }
+  .mix-system > .connection { grid-column: 2; margin-inline: 0.15rem; }
+  .mix-system > .connection:last-child { display: none; }
   .one-tone-flow { grid-template-columns: minmax(0, 1fr); }
   .one-tone-flow > .flow-input, .one-tone-flow > .system-link, .one-tone-flow > .flow-output { grid-column: 1; }
   .one-tone-flow > .flow-input { grid-row: 1; }

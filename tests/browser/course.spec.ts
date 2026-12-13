@@ -57,7 +57,7 @@ test('system blocks explain the signal paths and the counterexamples', async ({ 
   await expect(page.locator('#contrast-note')).toContainText('A²');
 });
 
-test('one tone exposes live settings and each tone has independent amplitude and phase', async ({ page }) => {
+test('one tone exposes live settings and three fixed inputs have independent LTI responses', async ({ page }) => {
   await page.goto(lesson('frequency-response'));
   const system = page.locator('#one-tone .system-box');
   const gain = system.getByRole('slider', { name: 'Gain', exact: true });
@@ -81,43 +81,50 @@ test('one tone exposes live settings and each tone has independent amplitude and
   const toneTwo = mix.locator('#mix-output-2 .series.plot-orange');
   const toneThree = mix.locator('#mix-output-3 .series.plot-violet');
   const sum = mix.locator('#mix-output .series.plot-neutral');
+  const toneTwoInput = mix.locator('#mix-input-2 .series.plot-orange');
+  const inputSum = mix.locator('#mix-input .series.plot-neutral');
   await expect(toneTwo).toHaveAttribute('d', /^M/);
   await expect(toneThree).toHaveAttribute('d', /^M/);
   await expect(sum).toHaveAttribute('d', /^M/);
+  await expect(toneTwoInput).toHaveAttribute('d', /^M/);
+  await expect(inputSum).toHaveAttribute('d', /^M/);
   const second = await toneTwo.getAttribute('d');
   const third = await toneThree.getAttribute('d');
   const summed = await sum.getAttribute('d');
-  const amplitude = mix.getByRole('slider', { name: 'Tone 2 input amplitude' });
-  await setRange(amplitude, '0');
+  const fixedTone = await toneTwoInput.getAttribute('d');
+  const fixedSum = await inputSum.getAttribute('d');
+  const settings = mix.getByRole('group', { name: 'Tone 2 LTI settings' });
+  const toneGain = settings.getByRole('slider', { name: 'Tone 2 gain' });
+  const tonePhase = settings.getByRole('slider', { name: 'Tone 2 phase shift' });
+  await setRange(toneGain, '0');
   await expect(toneTwo).not.toHaveAttribute('d', second!);
   await expect(toneThree).toHaveAttribute('d', third!);
   await expect(sum).not.toHaveAttribute('d', summed!);
-  await mix.getByRole('button', { name: 'Reset' }).click();
-  await expect(amplitude).toHaveValue('0.72');
+  await expect(toneTwoInput).toHaveAttribute('d', fixedTone!);
+  await expect(inputSum).toHaveAttribute('d', fixedSum!);
+
+  const reset = mix.getByRole('button', { name: 'Reset' });
+  await reset.click();
+  await expect(toneGain).toHaveValue('0.56');
   await expect(sum).toHaveAttribute('d', summed!);
-  const toneTwoInput = mix.locator('#mix-input-2 .series.plot-orange');
-  const inputSum = mix.locator('#mix-input .series.plot-neutral');
-  const inputBefore = await toneTwoInput.getAttribute('d');
-  const inputSumBefore = await inputSum.getAttribute('d');
-  const inputPhase = mix.getByRole('slider', { name: 'Tone 2 input phase' });
-  await inputPhase.press('ArrowRight');
-  await expect(mix.locator('#mix-phase-2-value')).toHaveText('1°');
-  await setRange(inputPhase, '90');
-  await expect(mix.locator('#mix-phase-2-value')).toHaveText('90°');
-  await expect(toneTwoInput).not.toHaveAttribute('d', inputBefore!);
+  await tonePhase.press('ArrowRight');
+  await expect(settings.locator('#mix-phase-2-value')).toHaveText('−55°');
+  await setRange(tonePhase, '90');
+  await expect(settings.locator('#mix-phase-2-value')).toHaveText('90°');
   await expect(toneTwo).not.toHaveAttribute('d', second!);
   await expect(toneThree).toHaveAttribute('d', third!);
-  await expect(inputSum).not.toHaveAttribute('d', inputSumBefore!);
   await expect(sum).not.toHaveAttribute('d', summed!);
-  await expect(amplitude).toHaveValue('0.72');
-  await mix.getByRole('button', { name: 'Reset' }).click();
-  await expect(inputPhase).toHaveValue('0');
-  await expect(inputSum).toHaveAttribute('d', inputSumBefore!);
+  await expect(toneTwoInput).toHaveAttribute('d', fixedTone!);
+  await expect(inputSum).toHaveAttribute('d', fixedSum!);
+  await expect(toneGain).toHaveValue('0.56');
+
+  await mix.getByRole('button', { name: 'Phase only' }).click();
+  for (const i of [1, 2, 3]) await expect(mix.getByRole('slider', { name: 'Tone ' + i + ' gain' })).toHaveValue('1');
+  await expect(tonePhase).toHaveValue('90');
+  await expect(inputSum).toHaveAttribute('d', fixedSum!);
+  await reset.click();
+  await expect(tonePhase).toHaveValue('-56');
   await expect(sum).toHaveAttribute('d', summed!);
-  const phaseButton = mix.getByRole('button', { name: 'Phase only' });
-  await phaseButton.click();
-  await expect(phaseButton).toHaveAttribute('aria-pressed', 'true');
-  await expect(sum).not.toHaveAttribute('d', summed!);
 });
 
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
