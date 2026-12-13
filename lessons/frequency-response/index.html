@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Frequency response · Learn Linear Circuits &amp; Systems</title>
+  <title>Frequency response · Linear Circuits &amp; Systems</title>
   <meta name="description" content="See how an LTI system acts on a sinusoid and on a mixture of frequencies.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
@@ -19,7 +19,7 @@
       <h2 id="one-tone-title">One tone</h2>
       <div class="signal-flow one-tone-flow">
         <div class="flow-input"><p class="mini-caption">Input</p><div id="tone-input"></div></div>
-        <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI system</strong><div class="tone-settings"><label class="field" for="tone-gain">
+        <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI system <span data-tex="H(j\omega)">H(jω)</span></strong><div class="tone-settings"><label class="field" for="tone-gain">
               <span class="field-title">Gain<output id="tone-gain-value" for="tone-gain" aria-live="off">0.72</output></span>
               <input id="tone-gain" aria-label="Gain" type="range" min="0" max="1.6" step="0.01" value="0.72">
             </label><label class="field" for="tone-phase">
@@ -28,11 +28,27 @@
             </label></div></div><span class="connection" aria-hidden="true"></span></div>
         <div class="flow-output"><p class="mini-caption">Output</p><div id="tone-output"></div></div>
       </div>
-      <p class="plot-note" id="tone-status" hidden aria-live="polite"></p>
+      <section class="tone-phasors" aria-labelledby="tone-phasors-title">
+        <header class="tone-phasor-header">
+          <h3 id="tone-phasors-title">Complex amplitudes</h3>
+          <span data-tex="Y=H(j\omega)X">Y = H(jω)X</span>
+        </header>
+        <div class="tone-phasor-layout">
+          <svg class="lesson-plot tone-phasor-plane" id="tone-phasor-plane" role="img" aria-label="Input and output phasors on a complex plane"></svg>
+          <div>
+            <div class="plot-key tone-phasor-key">
+              <span><i class="plot-blue" aria-hidden="true"></i>Input <span data-tex="X=1\angle 0^\circ">X = 1 ∠ 0°</span></span>
+              <span><i class="plot-orange" aria-hidden="true"></i>Output <span id="tone-phasor-value">Y = 0.72 ∠ −55°</span></span>
+            </div>
+            <p class="plot-note" id="tone-status" hidden aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
           <p>For a running sinusoid, <span data-tex="y(t)=G\sin(\omega t+\phi)">y(t) = G sin(ωt + φ)</span>. Gain scales the wave. Phase shifts it within the cycle. Frequency stays fixed.</p>
+          <p>This example uses a sine reference. Take the imaginary part of <span data-tex="Xe^{j\omega t}">X exp(jωt)</span> or <span data-tex="Ye^{j\omega t}">Y exp(jωt)</span> to recover the corresponding waveform.</p>
           <p>The dashed line shows the original input. Switching the source on introduces a startup transient.</p>
         </div>
       </details>

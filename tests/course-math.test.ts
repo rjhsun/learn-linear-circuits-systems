@@ -96,6 +96,20 @@ describe('calculator signals and systems', () => {
     expect(filteredSpectrum(signalSpectrum(signal, 'laplace', -9, 30), rc, -9).kind).toBe('unavailable');
   });
 
+  test('causal convolution resolves RC filters at either end of the cutoff range', () => {
+    const input = makeSignal('causalCosine');
+    for (const cutoff of [0.01, 1000]) {
+      const low = makeSystem('rcLow', { ...settings, omega: cutoff });
+      const high = makeSystem('rcHigh', { ...settings, omega: cutoff });
+      const h = low.transfer({ re: 0, im: tau });
+      for (const t of [0.01, 0.37, 1.8, 3.2]) {
+        const expected = h.re * (Math.cos(tau * t) - Math.exp(-cutoff * t)) - h.im * Math.sin(tau * t);
+        expect(causalConvolution(input, low, t)!.value).toBeCloseTo(expected, 9);
+        expect(causalConvolution(input, high, t)!.value).toBeCloseTo(input.at(t).re - expected, 9);
+      }
+    }
+  });
+
   test('a running square has exact periodic RC steady state and a switched tone is continuous', () => {
     const rc = makeSystem('rcLow', settings);
     const square = systemOutput(makeSignal('square'), rc, -1, 3);

@@ -1,17 +1,17 @@
-import { magnitude, phase, scale, tau } from '../math/complex';
+import { magnitude, multiply, phase } from '../math/complex';
 import type { Complex } from '../math/complex';
 import { makeSignal, periodicBreaks, signalSpectrum, synthesise } from '../math/signals';
 import type { Signal, SignalKey } from '../math/signals';
-import { causalConvolution, filteredSpectrum, hAt, makeSystem, systemNames, systemOutput } from '../math/systems';
+import { causalConvolution, filteredSpectrum, makeSystem, systemNames, systemOutput } from '../math/systems';
 import type { System, SystemKey, SystemSettings, TimeResponse } from '../math/systems';
 import { inRoc } from '../math/transforms';
 import type { SpectrumData } from '../math/transforms';
 import { mountPlot } from '../visualization/lesson-plot';
 import type { Trace, XY } from '../visualization/lesson-plot';
-import { drawVectorPair, miniatureResponse, schematic } from './calculator-diagram';
+import { schematic } from './calculator-diagram';
+import { mountCalculatorSpectra } from './calculator-spectra';
 import { displayNumber, element } from './dom';
-import { complexTex, frequencyTex, mathNumber, renderMathText } from './math-text';
-import { mountSpectralPanel } from './spectral-panel';
+import { mathNumber, renderMathText } from './math-text';
 
 const root = element<HTMLElement>(document, '#calculator');
 const preset = element<HTMLSelectElement>(root, '#calc-preset');
@@ -23,11 +23,13 @@ const q = element<HTMLInputElement>(root, '#system-q');
 const delay = element<HTMLInputElement>(root, '#system-delay');
 const mode = element<HTMLSelectElement>(root, '#calc-mode');
 const sigma = element<HTMLInputElement>(root, '#calc-sigma');
-const role = element<HTMLSelectElement>(root, '#calc-spectrum-role');
+const systemChoices = element<HTMLElement>(root, '#system-choices');
 const convolutionTime = element<HTMLInputElement>(root, '#convolution-time');
 const highlightTone = element<HTMLInputElement>(root, '#calc-highlight-tone');
 const toneKey = element<HTMLElement>(root, '#calc-tone-key');
-const responseDetails = element<HTMLElement>(root, '#system-magnitude').closest('details')!;
+const systemPlot = element<HTMLSelectElement>(root, '#calculator-system-plot');
+const bodePlot = element<HTMLElement>(root, '#calculator-bode');
+const transferPlot = element<HTMLElement>(root, '#calculator-system-spectrum');
 const convolutionDetails = convolutionTime.closest('details')!;
 const frequencyPanels = {
   input: mountPlot(element(root, '#calc-time-in'), 'Calculator input waveform'),
@@ -35,20 +37,18 @@ const frequencyPanels = {
   magnitude: mountPlot(element(root, '#system-magnitude'), 'System magnitude in decibels'),
   phase: mountPlot(element(root, '#system-phase'), 'System phase in degrees'),
   impulse: mountPlot(element(root, '#system-impulse'), 'System impulse response with impulse weights'),
-  overlap: mountPlot(element(root, '#convolution-overlap'), 'Input and shifted opposite-time impulse response'),
+  overlap: mountPlot(element(root, '#convolution-overlap'), 'Input with flipped and shifted impulse response'),
   product: mountPlot(element(root, '#convolution-product'), 'Area of the signed convolution product'),
   convolution: mountPlot(element(root, '#convolution-output'), 'Calculator output and selected convolution time'),
 };
-const vect = element<SVGSVGElement>(root, '#calc-vectors');
 const xTime = [-1.05, 3.2] as const;
+const systemFrequency = () => Number((10 ** systemOmega.valueAsNumber).toPrecision(12));
+const frequencyNumber = new Intl.NumberFormat('en', { maximumSignificantDigits: 3 });
 let systemKey: SystemKey = 'rcLow';
 let input: Signal;
 let system: System;
 let output: TimeResponse;
 let spectrumX: SpectrumData;
-let spectrumY: SpectrumData;
-let spectrumH: SpectrumData;
-let currentSlice = 0;
 let currentFrequency = 6.3;
 let omegaLimit = 25;
 let timeRange: readonly [number, number] = [-1.5, 1.5];
@@ -64,28 +64,26 @@ const presets: Record<string, { input: SignalKey; system: SystemKey; omega: numb
   impulse: { input: 'impulse', system: 'rcHigh', omega: 6.3, width: 1, cutoff: 8, q: 1, delay: 0.38 },
 };
 
-const choices = element<HTMLElement>(root, '#system-choices');
 for (const key of Object.keys(systemNames) as SystemKey[]) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.system = key;
-  button.innerHTML = '<svg viewBox="0 0 120 38" aria-hidden="true">' + schematic(key) + '</svg>'
-    + '<span>' + systemNames[key] + '</span><svg class="response-thumb" viewBox="0 0 120 27" aria-hidden="true">'
-    + miniatureResponse(key) + '</svg>';
-  choices.append(button);
+  button.innerHTML = '<svg viewBox="0 0 120 38" aria-hidden="true">' + schematic(key) + '</svg>';
+  const label = document.createElement('span');
+  label.textContent = systemNames[key];
+  button.append(label);
   button.addEventListener('click', () => {
     systemKey = key;
     markCustom();
     recompute();
   });
+  systemChoices.append(button);
 }
 
-const panel = mountSpectralPanel(element(root, '#calc-spectrum'), {
-  name: 'Complex spectrum of the selected calculator quantity',
-  onProbe(frequency, value) {
-    if (value) currentFrequency = frequency;
-    updateProbe();
-  },
+const spectra = mountCalculatorSpectra(root, (frequency) => {
+  currentFrequency = frequency;
+  drawTime();
+  drawBode();
 });
 
 function applyPreset(name: string) {
@@ -95,21 +93,20 @@ function applyPreset(name: string) {
   systemKey = patch.system;
   inputOmega.value = String(patch.omega);
   inputWidth.value = String(patch.width);
-  systemOmega.value = String(patch.cutoff);
+  systemOmega.value = String(Math.log10(patch.cutoff));
   q.value = String(patch.q);
   delay.value = String(patch.delay);
   currentFrequency = patch.omega;
-  role.value = 'input';
   mode.value = 'fourier';
 }
 
 function markCustom() {
   preset.value = 'custom';
-  element<HTMLButtonElement>(root, '#calc-share').textContent = 'Copy experiment link';
+  element<HTMLButtonElement>(root, '#calc-share').textContent = 'Copy example link';
   element<HTMLInputElement>(root, '#calc-share-url').hidden = true;
 }
 
-const shareFields = { w: inputOmega, width: inputWidth, wc: systemOmega, q, d: delay, sigma };
+const shareFields = { w: inputOmega, width: inputWidth, q, d: delay, sigma };
 function restore() {
   const query = new URLSearchParams(location.search);
   if (query.get('v') !== '1') return;
@@ -123,6 +120,11 @@ function restore() {
     const value = Number(encoded);
     if (Number.isFinite(value) && value >= Number(field.min) && value <= Number(field.max)) field.value = String(value);
   }
+  // Shared links store the physical frequency in rad/s.
+  const cutoff = Number(query.get('wc'));
+  if (cutoff >= 10 ** Number(systemOmega.min) && cutoff <= 10 ** Number(systemOmega.max)) {
+    systemOmega.value = String(Math.log10(cutoff));
+  }
   if (query.get('view') === 'laplace') mode.value = 'laplace';
   currentFrequency = inputOmega.valueAsNumber;
   markCustom();
@@ -135,6 +137,7 @@ function share() {
   url.searchParams.set('system', systemKey);
   url.searchParams.set('view', mode.value);
   for (const [name, field] of Object.entries(shareFields)) url.searchParams.set(name, field.value);
+  url.searchParams.set('wc', String(systemFrequency()));
   const box = element<HTMLInputElement>(root, '#calc-share-url');
   const button = element<HTMLButtonElement>(root, '#calc-share');
   const copy = async () => {
@@ -186,9 +189,7 @@ function timeTraces() {
 }
 
 function filteredTerm(coefficient: Complex, omega: number): Complex {
-  const h = system.transfer({ re: 0, im: omega });
-  return { re: h.re * coefficient.re - h.im * coefficient.im,
-    im: h.re * coefficient.im + h.im * coefficient.re };
+  return multiply(coefficient, system.transfer({ re: 0, im: omega }));
 }
 
 function drawTime() {
@@ -200,81 +201,89 @@ function drawTime() {
     stems: output.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-orange' })) });
 }
 
-function valueAt(data: SpectrumData, frequency: number): Complex | null {
-  if (data.kind === 'density') return data.at(frequency);
-  if (data.kind === 'lines') {
-    const term = data.terms.find((item) => Math.abs(item.omega - frequency) < 1e-6);
-    return term ? scale(term.coefficient, tau) : null;
-  }
-  return null;
-}
-
-function updateProbe() {
-  const source = valueAt(spectrumX, currentFrequency);
-  const result = valueAt(spectrumY, currentFrequency);
-  const h = hAt(system, currentSlice, currentFrequency);
-  const sourceMagnitude = source ? magnitude(source) : 0;
-  const targetMagnitude = result ? magnitude(result) : 0;
-  // Retain the input scale for attenuation and expand equally for both vectors when needed.
-  const standard = spectrumX.kind === 'lines' ? Math.PI : 1;
-  drawVectorPair(vect, source, result, Math.max(standard, sourceMagnitude, targetMagnitude));
-  const location = String.raw`\(${frequencyTex(currentFrequency)}\)`;
-  const phi = h ? phase(h) : null;
-  const phaseValue = phi === null ? 'undefined' : String.raw`\(${mathNumber(phi * 180 / Math.PI)}^\circ\)`;
-  const vectorDetails = source && result && h
-    ? String.raw`\(X=${complexTex(source)}\) · \(Y=${complexTex(result)}\) · \(|H|=${mathNumber(magnitude(h))}\) · phase ${phaseValue}`
-    : spectrumX.kind === 'lines' && !source ? 'No input line at this frequency.'
-      : 'Input or output transform unavailable on this slice.';
-  renderMathText(element(root, '#calc-vector-values'), location + ' · ' + vectorDetails);
-  drawTime();
-}
-
 function updateSpectrum() {
   const laplace = mode.value === 'laplace';
   const formula = laplace ? system.transferFunctionTex : system.frequencyResponseTex;
   const argument = laplace ? 's' : String.raw`j\omega`;
   renderMathText(element(root, '#system-formula'), String.raw`\(${formula}\)`);
+  renderMathText(element(root, '#calculator-input-transform'), String.raw`\(X(${argument})\)`);
+  renderMathText(element(root, '#calculator-output-transform'), String.raw`\(Y(${argument})\)`);
   renderMathText(element(root, '#system-product-formula'), String.raw`\(Y(${argument})=H(${argument})X(${argument})\)`);
-  currentSlice = laplace ? sigma.valueAsNumber : 0;
+  const slice = laplace ? sigma.valueAsNumber : 0;
   sigma.closest('label')!.hidden = !laplace;
   highlightTone.closest('label')!.hidden = fourier.kind !== 'lines';
   element<HTMLOutputElement>(root, '#calc-sigma-value').value = displayNumber(sigma.valueAsNumber) + ' s⁻¹';
-  spectrumX = signalSpectrum(input, laplace ? 'laplace' : 'fourier', currentSlice, omegaLimit);
-  spectrumY = filteredSpectrum(spectrumX, system, currentSlice);
-  spectrumH = inRoc(system.roc, currentSlice)
-    ? { kind: 'density', at: (omega) => system.transfer({ re: currentSlice, im: omega }) }
-    : { kind: 'unavailable', reason: 'This slice falls outside the causal ROC of the system.' };
-  const selected = role.value === 'input' ? spectrumX : role.value === 'output' ? spectrumY : spectrumH;
-  panel.set(selected, omegaLimit, currentFrequency);
+  spectrumX = signalSpectrum(input, laplace ? 'laplace' : 'fourier', slice, omegaLimit);
+  const spectrumY = filteredSpectrum(spectrumX, system, slice);
+  const showTransfer = systemPlot.value === 'transfer';
+  bodePlot.hidden = showTransfer;
+  transferPlot.hidden = !showTransfer;
+  const response = system;
+  const transfer: SpectrumData | null = showTransfer
+    ? inRoc(response.roc, slice)
+      ? { kind: 'density', at: (omega) => response.transfer({ re: slice, im: omega }) }
+      : { kind: 'unavailable', reason: 'This slice falls outside the causal ROC of the system.' }
+    : null;
+  spectra.set(spectrumX, spectrumY, transfer, omegaLimit, currentFrequency);
 }
 
-function auxiliary() {
-  if (!responseDetails.open) return;
-  const logWindow = [-0.65, 2] as const;
-  const h = (x: number) => system.transfer({ re: 0, im: 10 ** x });
-  const phaseMin = system.key === 'delay' ? Math.min(-180, -100 * system.settings.delay * 180 / Math.PI) : -180;
-  frequencyPanels.magnitude.update({ x: logWindow, y: [-45, 15], xLabel: 'ω (log rad/s)', yLabel: 'dB',
-    traces: [{ className: 'plot-blue', evaluate(x) {
-      const amplitude = magnitude(h(x));
-      return amplitude <= 10 ** (-45 / 20) ? null : 20 * Math.log10(amplitude);
-    } }],
+function drawBode() {
+  if (bodePlot.hidden) return;
+  const corner = system.key === 'delay' ? 1 : Math.log10(system.settings.omega);
+  const logWindow = [Math.min(-0.65, corner - 1), Math.max(2, corner + 1)] as const;
+  const selected = Math.log10(Math.abs(currentFrequency));
+  const guides = spectrumX.kind !== 'unavailable' && selected >= logWindow[0] && selected <= logWindow[1]
+    ? [selected] : [];
+  const ticks = (values: number[]) => values.map((value) => ({ value, label: displayNumber(value) }));
+  const firstDecade = Math.ceil(logWindow[0]);
+  const xTicks = Array.from({ length: Math.floor(logWindow[1]) - firstDecade + 1 }, (_, i) => {
+    const value = firstDecade + i;
+    return { value, label: value < 3 ? String(10 ** value) : String(10 ** (value - 3)) + 'k' };
   });
-  frequencyPanels.phase.update({ x: logWindow, y: [phaseMin, 180], xLabel: 'ω (log rad/s)', yLabel: 'degrees',
-    traces: [{ className: 'plot-orange', evaluate(x) {
+  const h = (x: number) => system.transfer({ re: 0, im: 10 ** x });
+  const decibelsAt = (x: number) => 20 * Math.log10(magnitude(h(x)));
+  const faintest = Math.min(...logWindow.map(decibelsAt));
+  const magnitudeFloor = Math.min(-45, 20 * Math.floor(faintest / 20) - 5);
+  const magnitudeTickStep = 20 * Math.ceil(-magnitudeFloor / 80);
+  const magnitudeTicks = Array.from({ length: 1 + Math.floor(-magnitudeFloor / magnitudeTickStep) },
+    (_, i) => -i * magnitudeTickStep);
+  const delayFloor = -180 * Math.max(1, Math.ceil(100 * system.settings.delay / Math.PI));
+  const phaseTicks = {
+    rcLow: [-90, -45, 0], rcHigh: [0, 45, 90],
+    rlcLow: [-180, -90, 0], rlcBand: [-90, 0, 90],
+    delay: [delayFloor, delayFloor / 2, 0],
+  }[systemKey];
+  const phasePadding = Math.max(7, (phaseTicks[2] - phaseTicks[0]) * 0.08);
+  const axes = { x: logWindow, xLabel: 'ω (rad/s)', xTicks, guides };
+  frequencyPanels.magnitude.update({ ...axes, y: [magnitudeFloor, 15], yLabel: 'Magnitude (dB)', yTicks: ticks(magnitudeTicks),
+    traces: [{ className: 'plot-violet', evaluate: decibelsAt }],
+  });
+  frequencyPanels.phase.update({ ...axes,
+    y: [phaseTicks[0] - phasePadding, phaseTicks[2] + phasePadding], yLabel: 'Phase (°)', yTicks: ticks(phaseTicks),
+    traces: [{ className: 'plot-violet', evaluate(x) {
       if (system.key === 'delay') return -(10 ** x) * system.settings.delay * 180 / Math.PI;
       const angle = phase(h(x));
       return angle === null ? null : angle * 180 / Math.PI;
     } }],
   });
-  const peak = Math.max(1.2, ...Array.from({ length: 92 }, (_, n) => 1.1 * Math.abs(system.regular(n * 0.035))));
-  frequencyPanels.impulse.update({ x: [-0.35, 3.2], y: [-peak, peak], xLabel: 't (s)',
-    traces: [{ evaluate: system.regular, className: 'plot-blue', breaks: [0] }],
-    stems: system.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-orange' })), stemsAreImpulses: true,
+}
+
+function drawImpulse() {
+  const { omega } = system.settings;
+  const timeScale = system.key === 'delay' ? 1 : Math.max(2, Math.min(22, omega)) / omega;
+  const x = [-0.35 * timeScale, 3.2 * timeScale] as const;
+  const maxValue = Math.max(0.001, ...system.atoms.map(({ weight }) => Math.abs(weight)),
+    ...Array.from({ length: 161 }, (_, n) => Math.abs(system.regular(n * x[1] / 160))));
+  const xTicks = timeScale === 1 ? undefined : [0, 1, 2, 3].map((t) => ({
+    value: t * timeScale, label: frequencyNumber.format(t * timeScale),
+  }));
+  frequencyPanels.impulse.update({ x, xTicks, y: [-1.1 * maxValue, 1.1 * maxValue], xLabel: 't (s)',
+    traces: [{ evaluate: system.regular, className: 'plot-violet', breaks: [0] }],
+    stems: system.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-violet' })), stemsAreImpulses: true,
   });
-  renderMathText(element(root, '#system-impulse-note'),
-    String.raw`The response magnitude is omitted below \(-45\,\mathrm{dB}\).` + (system.atoms.length
-      ? String.raw` Impulse arrows show weights. The continuous curve is the regular part of \(h(t)\).`
-      : ' The impulse response is an ordinary function for this system.'));
+  renderMathText(element(root, '#system-impulse-note'), system.atoms.length
+    ? String.raw`Impulse arrows show weights. The continuous curve is the regular part of \(h(t)\).`
+    : 'The impulse response is an ordinary function for this system.');
 }
 
 function drawConvolution() {
@@ -286,23 +295,30 @@ function drawConvolution() {
   const values = causalConvolution(input, system, t);
   if (!values || input.atoms.length) {
     plots.hidden = true;
-    renderMathText(note, 'The overlap plot requires a finite-start input without impulses.');
+    renderMathText(note, input.atoms.length
+      ? 'An impulse picks out one point of the shifted impulse response. Try a pulse or step to see a shaded overlap.'
+      : 'This input has no start time. The demo builds the overlap from when the input begins. Try a pulse or step.');
     return;
   }
   plots.hidden = false;
   const lambda = [Math.min(-1.05, input.finiteStart! - 0.2), Math.max(3.2, t + 0.2)] as const;
   const shifted = (l: number) => system.regular(t - l);
   const product = (l: number) => input.at(l).re * shifted(l);
-  const displayScale = Math.max(1.25, ...Array.from({ length: 140 }, (_, n) =>
-    Math.abs(shifted(lambda[0] + (lambda[1] - lambda[0]) * n / 139)) * 1.12));
-  const points = Array.from({ length: 161 }, (_, n) => lambda[0] + (lambda[1] - lambda[0]) * n / 160);
+  const { omega } = system.settings;
+  const knots = system.key !== 'delay' && omega > 22
+    ? Array.from({ length: 61 }, (_, n) => t - n / (2 * omega)).filter((l) => l >= lambda[0]) : [];
+  const points = [...new Set([
+    ...Array.from({ length: 161 }, (_, n) => lambda[0] + (lambda[1] - lambda[0]) * n / 160),
+    ...knots,
+  ])].sort((a, b) => a - b);
+  const displayScale = Math.max(1.25, ...points.map((l) => Math.abs(shifted(l)) * 1.12));
   const polygon = (positive: boolean): XY[] => [
     ...points.map((l) => [l, positive ? Math.max(product(l), 0) : Math.min(product(l), 0)] as const),
     [lambda[1], 0], [lambda[0], 0],
   ];
   frequencyPanels.overlap.update({ x: lambda, y: [-displayScale, displayScale], xLabel: 'λ (s)', traces: [
     { className: 'plot-blue', evaluate: (l) => input.at(l).re, breaks: input.breaks },
-    { className: 'plot-orange', evaluate: shifted, breaks: [t] },
+    { className: 'plot-violet', evaluate: shifted, breaks: [t], knots },
   ] });
   frequencyPanels.product.update({ x: lambda, y: [-displayScale, displayScale], xLabel: 'λ (s)',
     traces: [{ className: 'plot-neutral', evaluate: product, breaks: [...input.breaks, t] }],
@@ -324,18 +340,22 @@ function refreshControls() {
   q.closest('label')!.hidden = !systemKey.startsWith('rlc');
   delay.closest('label')!.hidden = systemKey !== 'delay';
   for (const [field, suffix] of [
-    [inputOmega, ' rad/s'], [inputWidth, ' s'], [systemOmega, ' rad/s'], [q, ''], [delay, ' s'],
+    [inputOmega, ' rad/s'], [inputWidth, ' s'], [q, ''], [delay, ' s'],
   ] as const) element<HTMLOutputElement>(root, '#' + field.id + '-value').value = displayNumber(field.valueAsNumber) + suffix;
   const title = systemOmega.closest('label')!.querySelector('.field-title')!;
   title.firstChild!.textContent = systemKey.startsWith('rlc') ? 'Natural frequency ' : 'Cutoff angular frequency ';
-  for (const button of choices.querySelectorAll<HTMLButtonElement>('button')) {
+  const frequency = frequencyNumber.format(system.settings.omega);
+  element<HTMLOutputElement>(root, '#system-omega-value').value = frequency + ' rad/s';
+  systemOmega.setAttribute('aria-valuetext', frequency + ' radians per second');
+  for (const button of systemChoices.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.system === systemKey));
   }
+  element(root, '#calculator-system-name').textContent = systemNames[systemKey];
 }
 
 function recompute() {
   const signalKey = inputChoice.value as SignalKey;
-  const settings: SystemSettings = { omega: systemOmega.valueAsNumber, quality: q.valueAsNumber, delay: delay.valueAsNumber };
+  const settings: SystemSettings = { omega: systemFrequency(), quality: q.valueAsNumber, delay: delay.valueAsNumber };
   input = makeSignal(signalKey, { omega: inputOmega.valueAsNumber, width: inputWidth.valueAsNumber, rate: 1,
     shift: signalKey === 'rectangle' || signalKey === 'burst' ? 0.55 : 0 });
   system = makeSystem(systemKey, settings);
@@ -347,18 +367,8 @@ function recompute() {
   const calculationNote = element<HTMLElement>(root, '#calculation-note');
   calculationNote.textContent = output.note ?? '';
   calculationNote.hidden = !output.note;
-  const c = 1e-6;
-  const resistance = systemKey.startsWith('rc') ? 1 / (settings.omega * c) : 1 / (c * settings.omega * settings.quality);
-  const capacitance = String.raw`\(C=1\,\mu\mathrm{F}\)`;
-  const resistor = String.raw`\(R=${mathNumber(resistance / 1000)}\,\mathrm{k}\Omega\)`;
-  const inductor = String.raw`\(L=${mathNumber(1 / (c * settings.omega ** 2))}\,\mathrm{H}\)`;
-  renderMathText(element(root, '#component-values'), systemKey === 'delay'
-    ? String.raw`An ideal delay is specified by \(\tau^{\mathrm d}\).`
-    : systemKey.startsWith('rc')
-      ? `For example, ${capacitance} and ${resistor} realize this cutoff.`
-      : String.raw`For example, ${capacitance}, ${inductor} and ${resistor} realize this \(\omega_n\) and \(Q\).`);
   updateSpectrum();
-  auxiliary();
+  drawImpulse();
   drawConvolution();
 }
 
@@ -366,9 +376,9 @@ preset.addEventListener('change', () => { applyPreset(preset.value); recompute()
 for (const field of [inputChoice, inputOmega, inputWidth, systemOmega, q, delay]) {
   field.addEventListener('input', () => { markCustom(); recompute(); });
 }
-for (const field of [mode, sigma, role]) field.addEventListener('input', updateSpectrum);
+for (const field of [mode, sigma]) field.addEventListener('input', updateSpectrum);
 highlightTone.addEventListener('change', drawTime);
-responseDetails.addEventListener('toggle', auxiliary);
+systemPlot.addEventListener('change', updateSpectrum);
 convolutionDetails.addEventListener('toggle', drawConvolution);
 convolutionTime.addEventListener('input', drawConvolution);
 element(root, '#calc-share').addEventListener('click', share);

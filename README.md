@@ -1,4 +1,4 @@
-# Learn Linear Circuits & Systems
+# Linear Circuits & Systems
 
 An interactive engineering textbook with seven independent chapters, from superposition and complex frequency to Fourier synthesis, Laplace transforms, and an LTI calculator.
 

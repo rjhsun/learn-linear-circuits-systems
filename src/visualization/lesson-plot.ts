@@ -2,18 +2,22 @@ import { label, line, pathData, circle, pixel } from './scene-svg';
 import type { PlanePoint } from './orthographic';
 
 type Interval = readonly [number, number];
+interface PlotTick { value: number; label: string }
 export type XY = readonly [number, number];
 export interface Trace {
   evaluate: (x: number) => number | null;
   className: string;
   breaks?: readonly number[];
+  knots?: readonly number[];
   samples?: number;
 }
 export interface PlotSpec {
   x: Interval;
   y: Interval;
   xLabel?: string;
+  xTicks?: readonly PlotTick[];
   yLabel?: string;
+  yTicks?: readonly PlotTick[];
   traces?: readonly Trace[];
   stems?: readonly { x: number; y: number; className?: string }[];
   stemsAreImpulses?: boolean;
@@ -24,10 +28,10 @@ export interface PlotSpec {
   areas?: readonly { points: readonly XY[]; className?: string }[];
 }
 
-export function plotCoordinates(svg: SVGSVGElement, x: Interval, y: Interval) {
+export function plotCoordinates(svg: SVGSVGElement, x: Interval, y: Interval, left = 12) {
   const width = Math.max(svg.clientWidth, 100);
   const height = Math.max(svg.clientHeight, 74);
-  const inset = { left: 12, right: width - 16, top: 19, bottom: height - 25 };
+  const inset = { left, right: width - 16, top: 19, bottom: height - 25 };
   return {
     ...inset,
     width, height,
@@ -37,7 +41,7 @@ export function plotCoordinates(svg: SVGSVGElement, x: Interval, y: Interval) {
 }
 
 export function traceSamples(trace: Trace, [lo, hi]: Interval, density = 300): XY[][] {
-  const knots = (trace.breaks ?? []).filter((t) => t > lo && t < hi);
+  const knots = [...(trace.breaks ?? []), ...(trace.knots ?? [])].filter((t) => t > lo && t < hi);
   const points = [...new Set([lo, ...knots, hi])].sort((a, b) => a - b);
   const output: XY[][] = [];
   for (let segment = 1; segment < points.length; segment += 1) {
@@ -79,14 +83,21 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
     frame = 0;
     if (!data) return;
     const spec = data;
-    const c = plotCoordinates(svg, spec.x, spec.y);
+    const left = Math.max(12, ...(spec.yTicks ?? []).map((tick) => 7 * tick.label.length + 7));
+    const c = plotCoordinates(svg, spec.x, spec.y, left);
     const zero = Math.min(c.bottom, Math.max(c.top, c.y(0)));
     svg.setAttribute('viewBox', '0 0 ' + c.width + ' ' + c.height);
     const at = ([x, y]: XY): PlanePoint => ({ x: c.x(x), y: c.y(y) });
     let grid = line({ x: c.left, y: zero }, { x: c.right, y: zero }, 'zero');
-    for (const part of [0, 0.25, 0.5, 0.75, 1]) {
-      const x = c.left + part * (c.right - c.left);
+    const gridX = spec.xTicks?.map(({ value }) => c.x(value))
+      ?? [0, 0.25, 0.5, 0.75, 1].map((part) => c.left + part * (c.right - c.left));
+    for (const x of gridX) {
       grid += line({ x, y: c.top }, { x, y: c.bottom }, 'guide');
+    }
+    for (const tick of spec.yTicks ?? []) {
+      if (tick.value === 0) continue;
+      const y = c.y(tick.value);
+      grid += line({ x: c.left, y }, { x: c.right, y }, 'guide');
     }
     const band = spec.band
       ? '<rect class="band" x="' + pixel(c.x(spec.band[0])) + '" y="' + c.top + '" width="'
@@ -127,10 +138,15 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
         : circle(tip, 2, 'stem-dot ' + (stem.className ?? ''));
       return line({ x: tip.x, y: zero }, tip, 'stem ' + (stem.className ?? '')) + mark;
     }).join('');
-    const origin = spec.x[0] <= 0 && spec.x[1] >= 0
-      ? label({ x: c.x(0), y: c.height - 8 }, '0', 'axis-caption')
-      : '';
-    const captions = origin + label({ x: c.right, y: c.height - 8 }, spec.xLabel ?? 't', 'axis-caption', 'end')
+    const bottomLabels = spec.xTicks
+      ? spec.xTicks.map(({ value, label: name }) => label({ x: c.x(value), y: c.height - 8 }, name, 'axis-caption')).join('')
+      : spec.x[0] <= 0 && spec.x[1] >= 0
+        ? label({ x: c.x(0), y: c.height - 8 }, '0', 'axis-caption')
+        : '';
+    const sideLabels = (spec.yTicks ?? []).map(({ value, label: name }) =>
+      label({ x: c.left - 5, y: c.y(value) + 4 }, name, 'axis-caption', 'end')).join('');
+    const captions = bottomLabels + sideLabels
+      + label({ x: c.right, y: spec.xTicks ? 13 : c.height - 8 }, spec.xLabel ?? 't', 'axis-caption', 'end')
       + (spec.yLabel ? label({ x: c.left, y: 13 }, spec.yLabel, 'axis-caption', 'start') : '');
     svg.innerHTML = '<defs><clipPath id="' + id + '"><rect x="' + (c.left - 1) + '" y="' + (c.top - 1)
       + '" width="' + (c.right - c.left + 2) + '" height="' + (c.bottom - c.top + 2) + '"/></clipPath></defs>'

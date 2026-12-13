@@ -120,13 +120,37 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   const gain = system.getByRole('slider', { name: 'Gain', exact: true });
   const phase = system.getByRole('slider', { name: 'Phase shift', exact: true });
   const out = page.locator('#tone-output .series.plot-orange');
+  const plane = page.getByRole('img', { name: /^Input and output phasors/ });
+  const inputArrow = plane.locator('.phasor-shaft.plot-blue');
+  const outputArrow = plane.locator('.phasor-shaft.plot-orange');
   await expect(out).toHaveAttribute('d', /^M/);
+  await expect(outputArrow).toHaveAttribute('d', /^M/);
   const original = await out.getAttribute('d');
+  const originalArrow = await outputArrow.getAttribute('d');
+  const fixedArrow = await inputArrow.getAttribute('d');
+
   await setRange(phase, '90');
   await expect(system.locator('#tone-phase-value')).toHaveText('90°');
   await expect(out).not.toHaveAttribute('d', original!);
+  await expect(outputArrow).not.toHaveAttribute('d', originalArrow!);
+  await expect(inputArrow).toHaveAttribute('d', fixedArrow!);
+  const shiftedWave = await out.getAttribute('d');
+  const shiftedArrow = await outputArrow.getAttribute('d');
+
+  await setRange(gain, '1');
+  await expect(out).not.toHaveAttribute('d', shiftedWave!);
+  await expect(outputArrow).not.toHaveAttribute('d', shiftedArrow!);
+  await expect(page.locator('#tone-phasor-value annotation')).toHaveText(String.raw`Y=1\angle 90^\circ`);
+  await setRange(phase, '0');
+  await expect(outputArrow).toHaveAttribute('d', fixedArrow!);
+  await expect(outputArrow).toHaveClass(/plot-component/);
+  await expect(page.locator('#tone-status')).toHaveText('The phasors coincide.');
+
   await setRange(gain, '0');
   await expect(system.locator('#tone-gain-value')).toHaveText('0');
+  await expect(outputArrow).toHaveCount(0);
+  await expect(plane.locator('circle.stem-dot.plot-orange')).toBeVisible();
+  await expect(page.locator('#tone-phasor-value annotation')).toHaveText('Y=0');
   await expect(page.locator('#tone-status')).toContainText('Phase is undefined');
   await expect(page.getByText('The period is 10 µs.', { exact: false })).toHaveCount(0);
 
@@ -525,10 +549,22 @@ test('explorer preserves signal identity on a view switch and reconstructs from 
 
 test('calculator keeps the physical waveform, reveals impulses, and loads validated shared settings', async ({ page }) => {
   await page.goto(lesson('calculator'));
-  await expect(page.locator('#calc-input')).toHaveValue('square');
-  await expect(page.locator('#system-choices [data-system=rcLow]')).toHaveAttribute('aria-pressed', 'true');
+  const example = page.getByRole('combobox', { name: 'Example', exact: true });
+  const inputPicker = page.locator('.calculator-input-header').getByRole('combobox', { name: 'Input signal' });
+  const inputSettings = page.locator('.calculator-input-settings');
+  const systemSettings = page.locator('.calculator-system-settings');
+  await expect(example).toHaveValue('default');
+  await expect(page.getByRole('button', { name: 'Copy example link' })).toBeVisible();
+  await expect(inputPicker).toHaveValue('square');
+  await expect(inputSettings.getByRole('slider', { name: /Input angular frequency/ })).toBeVisible();
+  await expect(systemSettings.getByRole('slider', { name: /Cutoff angular frequency/ })).toBeVisible();
+  const systems = page.getByRole('group', { name: 'Choose system' });
+  await expect(systems.locator('button svg')).toHaveCount(5);
+  await expect(systems.getByRole('button', { name: 'RC low-pass' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('Mathematical details', { exact: true }).click();
-  const transfer = page.locator('#system-formula .katex-mathml annotation');
+  const systemBlock = page.locator('.calculator-system-flow .system-box');
+  const mode = systemBlock.getByRole('combobox', { name: 'Transform for the formula and spectra' });
+  const transfer = systemBlock.locator('#system-formula .katex-mathml annotation');
   const product = page.locator('#system-product-formula .katex-mathml annotation');
   await expect(transfer).toHaveText(String.raw`H(j\omega)=\frac{\omega_c}{j\omega+\omega_c}`);
   await expect(product).toHaveText(String.raw`Y(j\omega)=H(j\omega)X(j\omega)`);
@@ -538,22 +574,175 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await page.getByText('Show selected tone in time plots', { exact: true }).click();
   await expect(page.locator('#calc-time-in .plot-violet')).toHaveAttribute('d', /^M/);
   const steady = await trace.getAttribute('d');
-  await page.locator('#calc-mode').selectOption('laplace');
+  await mode.selectOption('laplace');
   await expect(transfer).toHaveText(String.raw`H(s)=\frac{\omega_c}{s+\omega_c}`);
   await expect(product).toHaveText('Y(s)=H(s)X(s)');
+  await expect(page.locator('#calculator-input-transform annotation')).toHaveText('X(s)');
+  await expect(page.locator('#calculator-output-transform annotation')).toHaveText('Y(s)');
   await expect(page.locator('#calc-spectrum .panel-unavailable')).toContainText('no open region');
   await expect(trace).toHaveAttribute('d', steady!);
-  await page.locator('#calc-preset').selectOption('pulse');
-  await expect(page.locator('#system-choices [data-system=rcHigh]')).toHaveAttribute('aria-pressed', 'true');
+  await systems.getByRole('button', { name: 'RLC low-pass' }).click();
+  await expect(systemBlock).toContainText('RLC low-pass');
+  await expect(example).toHaveValue('custom');
+  await expect(systemSettings.getByRole('slider', { name: /Quality factor/ })).toBeVisible();
+  await expect(transfer).toHaveText(/^H\(s\)/);
+  await mode.selectOption('fourier');
+  await expect(transfer).toHaveText(/^H\(j/);
+  await example.selectOption('pulse');
+  await expect(inputSettings.getByRole('slider', { name: /Pulse width/ })).toBeVisible();
+  await expect(systems.getByRole('button', { name: 'RC high-pass' })).toHaveAttribute('aria-pressed', 'true');
   await expect(transfer).toHaveText(String.raw`H(j\omega)=\frac{j\omega}{j\omega+\omega_c}`);
   await page.getByText('Visualize convolution').click();
   await expect(page.locator('#convolution-note')).toContainText('impulse contribution');
   await expect(page.locator('#convolution-note .katex-mathml annotation')).toHaveCount(3);
   await expect(page.locator('#convolution-product .negative-area')).toHaveAttribute('d', /^M/);
+  const convolution = page.locator('#convolution-plots');
+  await expect(convolution.getByText('Input with flipped+shifted impulse response', { exact: true })).toBeVisible();
+  await expect(convolution.getByText('Output', { exact: true })).toBeVisible();
+  await expect(convolution.locator('.plot-key .plot-blue')).toBeVisible();
+  await expect(convolution.locator('.plot-key .plot-violet')).toBeVisible();
+  await expect(page.locator('#convolution-overlap .series.plot-violet')).toHaveAttribute('d', /^M/);
   await page.locator('#calc-preset').selectOption('impulse');
   await expect(page.locator('#calc-time-out .stem')).toHaveCount(2);
+  await expect(convolution).toBeHidden();
+  await expect(page.locator('#convolution-note')).toHaveText('An impulse picks out one point of the shifted impulse response. Try a pulse or step to see a shaded overlap.');
+  await example.selectOption('default');
+  await expect(convolution).toBeHidden();
+  await expect(page.locator('#convolution-note')).toHaveText('This input has no start time. The demo builds the overlap from when the input begins. Try a pulse or step.');
   await page.goto(lesson('calculator') + '?v=1&input=mixture&system=delay&w=9&d=99&view=fourier');
   await expect(page.locator('#calc-input')).toHaveValue('mixture');
   await expect(page.locator('#calc-omega')).toHaveValue('9');
   await expect(page.locator('#system-delay')).toHaveValue('0.38');
+});
+
+test('calculator spectra share the actual camera, amplitude scale and signed frequency', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 650 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(lesson('calculator'));
+  const input = page.locator('#calc-spectrum svg.scene');
+  const output = page.locator('#calc-output-spectrum svg.scene');
+  const camera = page.getByRole('group', { name: 'Shared spectrum camera' });
+  const frequencyStatus = page.locator('#calculator-spectrum-status');
+  await expect(page.getByText('Shared frequency', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Compare selected vectors', { exact: true })).toHaveCount(0);
+  await expect(input.locator('.spectral-mark.selected.positive')).toBeVisible();
+  await expect(output.locator('.spectral-mark.selected')).toBeVisible();
+  await expect(page.locator('#system-impulse path.series.plot-violet')).toBeVisible();
+  await expect(page.locator('#system-magnitude path.series.plot-violet')).toBeVisible();
+  await expect(page.locator('#system-phase path.series.plot-violet')).toBeVisible();
+
+  await camera.getByRole('button', { name: 'End-on' }).click();
+  await expect(input).toHaveAttribute('data-camera', 'end');
+  await expect(output).toHaveAttribute('data-camera', 'end');
+  const shaftLength = (plot: Locator) => plot.locator('.selected .spectral-shaft')
+    .evaluate((shaft: SVGPathElement) => shaft.getTotalLength());
+  await expect.poll(async () => (await shaftLength(output)) / (await shaftLength(input)))
+    .toBeCloseTo(8 / Math.hypot(8, 6.3), 2);
+
+  const inputAxis = input.locator('.scene-axis').first();
+  const outputAxis = output.locator('.scene-axis').first();
+  const before = await inputAxis.getAttribute('d');
+  await output.press('ArrowRight');
+  await expect(input).toHaveAttribute('data-camera', 'custom');
+  await expect(output).toHaveAttribute('data-camera', 'custom');
+  await expect(inputAxis).not.toHaveAttribute('d', before!);
+  await expect(outputAxis).toHaveAttribute('d', (await inputAxis.getAttribute('d'))!);
+
+  await input.press('PageDown');
+  await expect(frequencyStatus).toHaveText('Selected frequency −6.3 rad/s');
+  await expect(input.locator('.selected.negative')).toBeVisible();
+  await expect(output.locator('.selected.negative')).toBeVisible();
+  const selected = await input.locator('.selected').getAttribute('data-spectral-line');
+  await expect(output.locator('.selected')).toHaveAttribute('data-spectral-line', selected!);
+  const positive = output.locator('.spectral-mark.positive').first();
+  const fromOutput = await positive.getAttribute('data-spectral-line');
+  await positive.locator('.hit-line, .hit-circle').dispatchEvent('click');
+
+  await expect(output.locator('.selected')).toHaveAttribute('data-spectral-line', fromOutput!);
+  await expect(input.locator('.selected')).toHaveAttribute('data-spectral-line', fromOutput!);
+
+  await page.locator('#calc-preset').selectOption('impulse');
+  await page.locator('#calc-mode').selectOption('laplace');
+  await setRange(page.locator('#system-omega'), String(Math.log10(2)));
+  await setRange(page.locator('#calc-sigma'), '-5');
+  await expect(input).toBeVisible();
+  await expect(output).toBeHidden();
+  await expect(page.locator('#calc-output-spectrum .panel-unavailable')).toContainText('outside the system ROC');
+  const inputSample = input.locator('.sample-point');
+  const initialSample = await inputSample.getAttribute('cx');
+  await input.press('PageDown');
+  await expect(frequencyStatus).toHaveText('Selected frequency 6 rad/s');
+  await expect(inputSample).not.toHaveAttribute('cx', initialSample!);
+  const currentSample = await inputSample.getAttribute('cx');
+  await setRange(page.locator('#calc-sigma'), '0.55');
+  await expect(output.locator('.sample-point')).toBeVisible();
+  await expect(inputSample).toHaveAttribute('cx', currentSample!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('calculator switches its center plot between Bode and the complex transfer function', async ({ page }) => {
+  await page.goto(lesson('calculator'));
+  const view = page.getByRole('combobox', { name: 'System plot' });
+  const transfer = page.locator('#calculator-system-spectrum');
+  const bode = page.locator('#calculator-bode');
+  await expect(bode).toBeVisible();
+  await expect(transfer).toBeHidden();
+  await expect(page.getByText('Example component values', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Numerical details', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Inspect frequency', { exact: true })).toHaveCount(0);
+
+  await view.selectOption('transfer');
+  await expect(bode).toBeHidden();
+  await expect(transfer.locator('.density-curve')).toBeVisible();
+  await expect(page.locator('#calc-spectrum svg')).toBeVisible();
+  await expect(page.locator('#calc-output-spectrum svg')).toBeVisible();
+  const probe = transfer.locator('.sample-point');
+  const initial = await probe.getAttribute('cx');
+  await page.locator('#calc-spectrum svg').press('PageDown');
+  await expect(probe).not.toHaveAttribute('cx', initial!);
+
+  await page.locator('#calc-mode').selectOption('laplace');
+  await expect(page.locator('#calc-spectrum .panel-unavailable')).toBeVisible();
+  await expect(transfer.locator('.density-curve')).toBeVisible();
+  await page.getByRole('button', { name: 'Real', exact: true }).click();
+  await expect(transfer.locator('svg')).toHaveAttribute('data-camera', 'real');
+  await setRange(page.locator('#system-omega'), '0');
+  await setRange(page.locator('#calc-sigma'), '-5');
+  await expect(transfer.locator('.panel-unavailable')).toBeVisible();
+  await view.selectOption('bode');
+  await expect(transfer).toBeHidden();
+  await expect(bode.locator('#system-magnitude path.series.plot-violet')).toBeVisible();
+});
+
+test('calculator spans low and high cutoff and natural frequencies while keeping old shared links', async ({ page }) => {
+  await page.goto(lesson('calculator') + '?v=1&wc=9.5');
+  const range = page.locator('#system-omega');
+  const readout = page.locator('#system-omega-value');
+  const bode = page.locator('#system-magnitude');
+  const systems = page.getByRole('group', { name: 'Choose system' });
+  await expect(readout).toHaveText('9.5 rad/s');
+
+  for (const name of ['RC low-pass', 'RC high-pass', 'RLC low-pass', 'RLC band-pass']) {
+    await systems.getByRole('button', { name }).click();
+    await setRange(range, '-2');
+    await expect(readout).toHaveText('0.01 rad/s');
+    await expect(bode.getByText('0.001', { exact: true })).toBeVisible();
+    await setRange(range, '3');
+    await expect(readout).toHaveText('1,000 rad/s');
+    await expect(bode.getByText('10k', { exact: true })).toBeVisible();
+    await expect(page.locator('#system-impulse .series')).toHaveAttribute('d', /^M/);
+  }
+
+  await page.locator('#calc-preset').selectOption('pulse');
+  await systems.getByRole('button', { name: 'RC low-pass' }).click();
+  await setRange(range, '3');
+  await page.getByText('Visualize convolution').click();
+  const product = page.locator('#convolution-product .band');
+  await expect(product).toBeVisible();
+  await expect.poll(() => product.evaluate((area: SVGPathElement) => area.getBBox().height)).toBeGreaterThan(5);
+
+  await page.goto(lesson('calculator') + '?v=1&wc=1000');
+  await expect(readout).toHaveText('1,000 rad/s');
+  await systems.getByRole('button', { name: 'Ideal delay' }).click();
+  await expect(range).toBeHidden();
 });

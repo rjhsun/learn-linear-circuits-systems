@@ -18,6 +18,39 @@ interface PanelOptions {
   showReadout?: boolean;
 }
 
+export function prepareSpectrum(
+  data: SpectrumData,
+  limit: number,
+  fixedLimit?: number,
+): { spectrum: Spectrum; samples: ReturnType<typeof sampleDensity> } | { reason: string } {
+  const displayLimit = Math.max(0.2, limit);
+  if (data.kind === 'unavailable') return { reason: data.reason };
+  if (data.kind === 'lines') {
+    if (!data.terms.length) return { reason: 'No spectral lines lie in this window.' };
+    const lines = data.terms.map((item) => ({
+      omega: item.omega,
+      value: scale(item.coefficient, tau),
+      label: data.terms.length > 8 ? '' : displayNumber(item.omega),
+    }));
+    return {
+      spectrum: {
+        kind: 'lines',
+        omegaLimit: Math.max(displayLimit, ...lines.map((line) => 1.07 * Math.abs(line.omega))),
+        valueLimit: fixedLimit ?? Math.max(0.5, ...lines.map((line) => magnitude(line.value))),
+        lines,
+      },
+      samples: [],
+    };
+  }
+  const domain = {
+    kind: 'density' as const, omegaLimit: displayLimit, valueLimit: 1, valueAt: data.at,
+    knots: data.knots, breaks: data.breaks,
+  };
+  const samples = sampleDensity(domain);
+  const maximum = Math.max(0.1, ...samples.map(({ value }) => value ? magnitude(value) : 0));
+  return { spectrum: { ...domain, valueLimit: fixedLimit ?? maximum * 1.04 }, samples };
+}
+
 export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
   host.classList.add('spectral-panel');
   host.innerHTML = '<p class="visual-status panel-unavailable" hidden></p><div class="panel-body">'
@@ -100,26 +133,25 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
   }
 
   function set(data: SpectrumData, limit: number, request = omega) {
-    if (data.kind === 'unavailable' || (data.kind === 'lines' && !data.terms.length)) {
+    const prepared = prepareSpectrum(data, limit, options.fixedLimit);
+    if ('reason' in prepared) {
       spectrum = null;
       body.hidden = true;
       unavailable.hidden = false;
-      renderMathText(unavailable, data.kind === 'unavailable' ? data.reason : 'No spectral lines lie in this window.');
+      renderMathText(unavailable, prepared.reason);
       options.onProbe?.(omega, null);
       return;
     }
     unavailable.hidden = true;
     body.hidden = false;
-    const displayLimit = Math.max(0.2, limit);
-    if (data.kind === 'lines') {
-      const lines = data.terms.map((item) => ({
-        omega: item.omega,
-        value: scale(item.coefficient, tau),
-        label: data.terms.length > 8 ? '' : displayNumber(item.omega),
-      }));
-      const choices = data.terms.map((item) => item.omega).join(',');
+    ({ spectrum, samples } = prepared);
+    const lines = spectrum.kind === 'lines';
+    rangeWrap.hidden = lines;
+    lineWrap.hidden = !lines;
+    if (spectrum.kind === 'lines') {
+      const choices = spectrum.lines.map((item) => item.omega).join(',');
       if (lineLabel !== choices) {
-        const options = lines.map((item) => {
+        const options = spectrum.lines.map((item) => {
           const option = document.createElement('option');
           option.value = String(item.omega);
           option.textContent = frequencyText(item.omega);
@@ -128,27 +160,9 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
         select.replaceChildren(...options);
         lineLabel = choices;
       }
-      spectrum = {
-        kind: 'lines',
-        omegaLimit: Math.max(displayLimit, ...lines.map((line) => 1.07 * Math.abs(line.omega))),
-        valueLimit: options.fixedLimit ?? Math.max(0.5, ...lines.map((line) => magnitude(line.value))),
-        lines,
-      };
-      samples = [];
-      rangeWrap.hidden = true;
-      lineWrap.hidden = false;
     } else {
-      const domain = {
-        kind: 'density' as const, omegaLimit: displayLimit, valueLimit: 1, valueAt: data.at,
-        knots: data.knots, breaks: data.breaks,
-      };
-      samples = sampleDensity(domain);
-      const maximum = Math.max(0.1, ...samples.map(({ value }) => value ? magnitude(value) : 0));
-      spectrum = { ...domain, valueLimit: options.fixedLimit ?? maximum * 1.04 };
-      range.min = String(-displayLimit);
-      range.max = String(displayLimit);
-      rangeWrap.hidden = false;
-      lineWrap.hidden = true;
+      range.min = String(-spectrum.omegaLimit);
+      range.max = String(spectrum.omegaLimit);
     }
     pick(request);
   }

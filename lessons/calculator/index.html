@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LTI calculator · Learn Linear Circuits &amp; Systems</title>
+  <title>LTI calculator · Linear Circuits &amp; Systems</title>
   <meta name="description" content="Compare a circuit’s input and output in time and in the complex frequency plane.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
@@ -13,12 +13,178 @@
 <body>
   <!-- course-frame:calculator -->
   <main id="main" class="lesson lesson-body">
-    <header class="lesson-intro reading-width"><h1>LTI calculator</h1></header>
+    <header class="lesson-intro reading-width"><h1 id="calculator-title">LTI calculator</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <section class="lesson-figure" id="calculator" aria-labelledby="calculator-title">
-      <h2 id="calculator-title">Input → system → output</h2>
-      <div class="figure-controls"><label class="field">Experiment preset<select id="calc-preset"><option value="default">Square wave → RC low-pass</option><option value="pulse">Pulse → RC high-pass</option><option value="step">Step → RLC low-pass</option><option value="burst">Burst → RLC band-pass</option><option value="delay">Mixture → delay</option><option value="impulse">Impulse → RC high-pass</option><option value="custom">Custom</option></select></label><button type="button" id="calc-share">Copy experiment link</button><input type="url" id="calc-share-url" aria-label="Experiment link" readonly hidden></div><div class="system-choices" id="system-choices" role="group" aria-label="System"></div><div class="figure-controls"><label class="field">Input signal<select id="calc-input"><option value="square">Square wave</option><option value="cosine">Everlasting cosine</option><option value="mixture">Three-tone mixture</option><option value="rectangle">Rectangular pulse</option><option value="causalCosine">Switched-on cosine</option><option value="burst">Sinusoidal burst</option><option value="step">Unit step</option><option value="impulse">Impulse</option><option value="triangle">Triangle wave</option><option value="sawtooth">Sawtooth wave</option></select></label><label class="field"><span class="field-title">Input angular frequency <output id="calc-omega-value" for="calc-omega" aria-live="off">6.3 rad/s</output></span><input id="calc-omega" type="range" min="2" max="22" step="0.1" value="6.3"></label><label class="field"><span class="field-title">Pulse width <output id="calc-width-value" for="calc-width" aria-live="off">1 s</output></span><input id="calc-width" type="range" min="0.25" max="2.4" step="0.05" value="1"></label><label class="field"><span class="field-title">Cutoff or natural frequency <output id="system-omega-value" for="system-omega" aria-live="off">8 rad/s</output></span><input id="system-omega" type="range" min="2" max="22" step="0.1" value="8"></label><label class="field"><span class="field-title">Quality factor <span data-tex="Q">Q</span> <output id="system-q-value" for="system-q" aria-live="off">1</output></span><input id="system-q" type="range" min="0.25" max="4" step="0.05" value="1"></label><label class="field"><span class="field-title">Delay <output id="system-delay-value" for="system-delay" aria-live="off">0.38 s</output></span><input id="system-delay" type="range" min="0" max="1.2" step="0.02" value="0.38"></label></div><div class="plot-grid"><div><p class="mini-caption">Input</p><div id="calc-time-in"></div></div><div><p class="mini-caption">Output</p><div id="calc-time-out"></div></div></div><div class="plot-key"><span><i class="plot-reference"></i>Input reference</span><span><i class="plot-blue"></i>Input</span><span><i class="plot-orange"></i>Output</span><span id="calc-tone-key" hidden><i class="plot-violet"></i>Selected tone contribution</span></div><hr class="figure-separator"><h3>Inspect multiplication at one frequency</h3><div class="figure-controls"><label class="field">Transform<select id="calc-mode"><option value="fourier">Fourier</option><option value="laplace">Bilateral Laplace</option></select></label><label class="field"><span class="field-title">Shared slice <span data-tex="\sigma">σ</span> <output id="calc-sigma-value" for="calc-sigma" aria-live="off">0.55 s⁻¹</output></span><input id="calc-sigma" type="range" min="-5" max="3" step="0.05" value="0.55"></label><label class="field">Spectrum<select id="calc-spectrum-role"><option value="input">Input X</option><option value="output">Output Y</option><option value="system">System H</option></select></label><label class="check"><input id="calc-highlight-tone" type="checkbox"> Show selected tone in time plots</label></div><div class="calculator-spectrum-grid"><div id="calc-spectrum"></div><div class="vector-inspector"><p class="mini-caption">Selected frequency</p><svg id="calc-vectors" class="lesson-plot" role="img" aria-label="Input and output vectors on an equal-scale complex plane"></svg><details class="vector-values"><summary>Vector details</summary><p id="calc-vector-values" class="plot-note"></p></details></div></div><details class="math-details"><summary>System frequency and impulse responses</summary><div class="math-body"><div class="plot-grid"><div><p class="mini-caption">Frequency response · magnitude</p><div id="system-magnitude"></div></div><div><p class="mini-caption">Frequency response · phase</p><div id="system-phase"></div></div></div><div><p class="mini-caption">Impulse response</p><div id="system-impulse"></div></div><p class="plot-note" id="system-impulse-note"></p></div></details><details class="math-details"><summary>Example component values</summary><div class="math-body"><p class="plot-note" id="component-values"></p></div></details><details class="math-details"><summary>Visualize convolution</summary><div class="math-body"><div class="figure-controls"><label class="field"><span class="field-title">Output time <span data-tex="t">t</span> <output id="convolution-time-value" for="convolution-time" aria-live="off">0.55 s</output></span><input id="convolution-time" type="range" min="-1" max="3" step="0.02" value="0.55"></label></div><p class="plot-note" id="convolution-note"></p><div id="convolution-plots"><div class="plot-grid"><div><p class="mini-caption">Input and flipped, shifted impulse response</p><div id="convolution-overlap"></div></div><div><p class="mini-caption">Signed product and area</p><div id="convolution-product"></div></div></div><div><p class="mini-caption">Output at <span data-tex="t">t</span></p><div id="convolution-output"></div></div></div></div></details>
-      <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p class="equation-summary" id="system-formula"></p><p class="plot-note" id="calculation-note" hidden></p><p>For a valid Fourier or Laplace slice, <span id="system-product-formula"><span data-tex="Y(j\omega)=H(j\omega)X(j\omega)">Y(jω) = H(jω)X(jω)</span></span>. The selected vectors share a scale. For a causal circuit the impulse response includes any direct feedthrough. The shaded overlap is the ordinary part of <span data-tex="\int x(\lambda)h(t-\lambda)\,d\lambda">∫ x(λ)h(t−λ) dλ</span>. A delta contribution is added analytically.</p></div></details>
+      <div class="figure-controls calculator-example">
+        <label class="field"><span>Example</span>
+          <select id="calc-preset">
+            <option value="default">Square wave → RC low-pass</option>
+            <option value="pulse">Pulse → RC high-pass</option>
+            <option value="step">Step → RLC low-pass</option>
+            <option value="burst">Burst → RLC band-pass</option>
+            <option value="delay">Mixture → delay</option>
+            <option value="impulse">Impulse → RC high-pass</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <button type="button" id="calc-share">Copy example link</button>
+        <input type="url" id="calc-share-url" aria-label="Example link" readonly hidden>
+      </div>
+
+      <div class="calculator-flow" aria-label="Input, system, output" role="group">
+        <div class="calculator-input-header">
+          <h2>Input</h2>
+          <select id="calc-input" aria-label="Input signal">
+            <option value="square">Square wave</option>
+            <option value="cosine">Everlasting cosine</option>
+            <option value="mixture">Three-tone mixture</option>
+            <option value="rectangle">Rectangular pulse</option>
+            <option value="causalCosine">Switched-on cosine</option>
+            <option value="burst">Sinusoidal burst</option>
+            <option value="step">Unit step</option>
+            <option value="impulse">Impulse</option>
+            <option value="triangle">Triangle wave</option>
+            <option value="sawtooth">Sawtooth wave</option>
+          </select>
+        </div>
+        <div class="figure-controls calculator-input-settings">
+          <label class="field" for="calc-omega">
+            <span class="field-title">Input angular frequency <output id="calc-omega-value" for="calc-omega" aria-live="off">6.3 rad/s</output></span>
+            <input id="calc-omega" type="range" min="2" max="22" step="0.1" value="6.3">
+          </label>
+          <label class="field" for="calc-width" hidden>
+            <span class="field-title">Pulse width <output id="calc-width-value" for="calc-width" aria-live="off">1 s</output></span>
+            <input id="calc-width" type="range" min="0.25" max="2.4" step="0.05" value="1">
+          </label>
+        </div>
+        <div class="calculator-system-flow">
+          <span class="connection" aria-hidden="true"></span>
+          <div class="system-box">
+            <h2>System</h2>
+            <span class="calculator-block-name" id="calculator-system-name">RC low-pass</span>
+            <div id="system-formula"></div>
+            <select id="calc-mode" aria-label="Transform for the formula and spectra">
+              <option value="fourier">Fourier</option>
+              <option value="laplace">Laplace</option>
+            </select>
+          </div>
+          <span class="connection" aria-hidden="true"></span>
+        </div>
+        <div class="figure-controls calculator-system-settings">
+          <label class="field" for="system-omega">
+            <span class="field-title">Cutoff angular frequency <output id="system-omega-value" for="system-omega" aria-live="off">8 rad/s</output></span>
+            <input id="system-omega" type="range" min="-2" max="3" step="any" value="0.9030899869919435" aria-valuetext="8 radians per second">
+          </label>
+          <label class="field" for="system-q" hidden>
+            <span class="field-title">Quality factor <span data-tex="Q">Q</span> <output id="system-q-value" for="system-q" aria-live="off">1</output></span>
+            <input id="system-q" type="range" min="0.25" max="4" step="0.05" value="1">
+          </label>
+          <label class="field" for="system-delay" hidden>
+            <span class="field-title">Delay <output id="system-delay-value" for="system-delay" aria-live="off">0.38 s</output></span>
+            <input id="system-delay" type="range" min="0" max="1.2" step="0.02" value="0.38">
+          </label>
+        </div>
+        <h2 class="calculator-output-heading">Output</h2>
+      </div>
+
+      <div id="system-choices" class="calculator-systems" role="group" aria-label="Choose system"></div>
+
+      <div class="calculator-plots">
+        <div class="calculator-input-time">
+          <h3>Input waveform <span data-tex="x(t)">x(t)</span></h3>
+          <div id="calc-time-in"></div>
+        </div>
+        <div class="calculator-impulse">
+          <h3>Impulse response <span data-tex="h(t)">h(t)</span></h3>
+          <div id="system-impulse"></div>
+        </div>
+        <div class="calculator-output-time">
+          <h3>Output waveform <span data-tex="y(t)">y(t)</span></h3>
+          <div id="calc-time-out"></div>
+        </div>
+
+        <div class="figure-controls calculator-spectrum-controls">
+          <label class="field" for="calc-sigma" hidden>
+            <span class="field-title">Shared slice <span data-tex="\sigma">σ</span> <output id="calc-sigma-value" for="calc-sigma" aria-live="off">0.55 s⁻¹</output></span>
+            <input id="calc-sigma" type="range" min="-5" max="3" step="0.05" value="0.55">
+          </label>
+          <div class="calculator-spectrum-actions">
+            <div class="control-row camera-presets" id="calculator-camera" role="group" aria-label="Shared spectrum camera">
+              <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+              <button type="button" data-view="real" aria-pressed="false">Real</button>
+              <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+              <button type="button" data-view="end" aria-pressed="false">End-on</button>
+            </div>
+            <label class="checkbox-label"><input id="calc-highlight-tone" type="checkbox"> Show selected tone in time plots</label>
+            <div class="plot-key" id="calc-tone-key" hidden><span><i class="plot-violet plot-component" aria-hidden="true"></i>Selected tone</span></div>
+          </div>
+          <span class="screen-reader" id="calculator-spectrum-keys">Use arrow keys to rotate and Page Up or Page Down to select a frequency.</span>
+          <span class="screen-reader" id="calculator-spectrum-status" role="status"></span>
+        </div>
+
+        <div id="calc-spectrum" class="calculator-spectrum calculator-input-spectrum">
+          <h3>Input spectrum <span id="calculator-input-transform"><span data-tex="X(j\omega)">X(jω)</span></span></h3>
+          <svg class="scene" role="img" tabindex="0" aria-label="Input 3D complex spectrum" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
+          <p class="visual-status panel-unavailable" hidden></p>
+        </div>
+        <div class="calculator-system-plot">
+          <select id="calculator-system-plot" aria-label="System plot">
+            <option value="bode">Bode plot</option>
+            <option value="transfer">Complex transfer function</option>
+          </select>
+          <div id="calculator-bode" class="calculator-bode-plots">
+            <div id="system-magnitude"></div>
+            <div id="system-phase"></div>
+          </div>
+          <div id="calculator-system-spectrum" class="calculator-spectrum plot-violet" hidden>
+            <svg class="scene" role="img" tabindex="0" aria-label="Complex system transfer function" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
+            <p class="visual-status panel-unavailable" hidden></p>
+          </div>
+        </div>
+        <div id="calc-output-spectrum" class="calculator-spectrum calculator-output-spectrum">
+          <h3>Output spectrum <span id="calculator-output-transform"><span data-tex="Y(j\omega)">Y(jω)</span></span></h3>
+          <svg class="scene" role="img" tabindex="0" aria-label="Output 3D complex spectrum" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
+          <p class="visual-status panel-unavailable" hidden></p>
+        </div>
+      </div>
+
+      <details class="math-details">
+        <summary>Visualize convolution</summary>
+        <div class="math-body">
+          <div class="figure-controls">
+            <label class="field" for="convolution-time">
+              <span class="field-title">Output time <span data-tex="t">t</span> <output id="convolution-time-value" for="convolution-time" aria-live="off">0.55 s</output></span>
+              <input id="convolution-time" type="range" min="-1" max="3" step="0.02" value="0.55">
+            </label>
+          </div>
+          <p class="plot-note" id="convolution-note"></p>
+          <div id="convolution-plots">
+            <div class="plot-grid">
+              <div>
+                <p class="mini-caption">Input with flipped+shifted impulse response</p>
+                <div id="convolution-overlap"></div>
+                <div class="plot-key">
+                  <span><i class="plot-blue" aria-hidden="true"></i>Input</span>
+                  <span><i class="plot-violet" aria-hidden="true"></i>Impulse response</span>
+                </div>
+              </div>
+              <div><p class="mini-caption">Signed product and area</p><div id="convolution-product"></div></div>
+            </div>
+            <div><p class="mini-caption">Output</p><div id="convolution-output"></div></div>
+          </div>
+        </div>
+      </details>
+      <details class="math-details">
+        <summary>Mathematical details</summary>
+        <div class="math-body">
+          <p class="plot-note" id="calculation-note" hidden></p>
+          <p>On a valid Fourier or Laplace slice, <span id="system-product-formula"><span data-tex="Y(j\omega)=H(j\omega)X(j\omega)">Y(jω) = H(jω)X(jω)</span></span>. The spectral arrows for periodic signals represent impulse weights <span data-tex="W=2\pi C">W = 2πC</span>.</p>
+          <p>The dashed gray trace in the output plot is the original input.</p>
+          <p id="system-impulse-note"></p>
+          <p>In the convolution view, the shaded overlap gives the ordinary part of <span data-tex="\int x(\lambda)h(t-\lambda)\,d\lambda">∫ x(λ)h(t−λ) dλ</span>. Impulse contributions are added analytically.</p>
+        </div>
+      </details>
     </section>
   </main>
   <footer class="reading-width footer chapter-next"><a href="../transform-explorer/">← Transform explorer</a></footer>

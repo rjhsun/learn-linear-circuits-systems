@@ -41,8 +41,8 @@ export function courseFrame(html: string, base: string): string {
   if (!marker.test(html)) return html;
   return html.replace(marker, (_comment, active: string) =>
     '<a class="skip-link" href="#main">Skip to content</a><header class="site-header course-header"><div class="header-inner">'
-    + '<a class="brand" href="' + base + '" aria-label="Learn Linear Circuits and Systems overview">'
-    + 'Learn Linear Circuits &amp; Systems</a>'
+    + '<a class="brand" href="' + base + '" aria-label="Linear Circuits and Systems overview">'
+    + 'Linear Circuits &amp; Systems</a>'
     + themeControl()
     + '<details class="mobile-nav"><summary>Chapters</summary>' + courseNavigation(active, base, 'course-menu') + '</details>'
     + '</div></header><div class="course-layout"><aside class="course-rail">'

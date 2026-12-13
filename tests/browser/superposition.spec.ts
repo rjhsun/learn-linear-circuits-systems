@@ -106,7 +106,7 @@ test('supports light, dark and system colors across reloads and local chapter li
   await theme.selectOption('dark');
   expect(await html.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(systemPage);
 
-  await page.getByRole('link', { name: 'Learn Linear Circuits and Systems overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Linear Circuits and Systems overview', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(root + '$'));
   const menu = page.locator('.course-header summary');
   if (await menu.isVisible()) await menu.click();

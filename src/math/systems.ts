@@ -132,7 +132,14 @@ export function causalConvolution(input: Signal, system: System, t: number) {
   const direct = system.atoms.reduce((sum, atom) => sum + atom.weight * input.at(t - atom.t).re, 0);
   const start = input.finiteStart;
   if (start === undefined) return null;
-  const regular = integrate((x) => input.at(x).re * system.regular(t - x), start, t, 12, input.breaks);
+  if (system.key === 'delay' || t <= start) return { regular: 0, direct, value: direct };
+  // Keep the decaying tail negligible and resolve the faster pole or oscillation inside that window.
+  const decayRate = -system.roc.lower;
+  const activeStart = Math.max(start, t - 28 / decayRate);
+  const { omega, quality } = system.settings;
+  const kernelRate = system.key === 'rcLow' || system.key === 'rcHigh' ? omega : omega * Math.max(1, 1 / quality);
+  const panels = Math.max(12, Math.ceil((t - activeStart) * kernelRate / 5));
+  const regular = integrate((x) => input.at(x).re * system.regular(t - x), activeStart, t, panels, input.breaks);
   return { regular, direct, value: regular + direct };
 }
 

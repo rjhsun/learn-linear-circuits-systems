@@ -1,7 +1,8 @@
-import 'katex/dist/katex.min.css';
-import { tau } from '../math/complex';
+import { polar, tau } from '../math/complex';
 import { mountPlot } from '../visualization/lesson-plot';
+import { mountPhasorPlane } from '../visualization/phasor-plane';
 import { controls, displayNumber, element } from './dom';
+import { mathNumber, renderMathText } from './math-text';
 
 const one = element<HTMLElement>(document, '#one-tone');
 const gain = element<HTMLInputElement>(one, '#tone-gain');
@@ -9,6 +10,9 @@ const shift = element<HTMLInputElement>(one, '#tone-phase');
 const gainValue = element<HTMLOutputElement>(one, '#tone-gain-value');
 const phaseValue = element<HTMLOutputElement>(one, '#tone-phase-value');
 const status = element<HTMLElement>(one, '#tone-status');
+const phasorValue = element<HTMLElement>(one, '#tone-phasor-value');
+const phasorPlane = element<SVGSVGElement>(one, '#tone-phasor-plane');
+const phasors = mountPhasorPlane(phasorPlane, Number(gain.max));
 const source = mountPlot(element(one, '#tone-input'), 'One steady sinusoidal input');
 const filtered = mountPlot(element(one, '#tone-output'), 'Gain and phase shifted output with input as a reference');
 const oneTone = (t: number) => Math.sin(tau * t);
@@ -18,14 +22,24 @@ source.update({ ...singleTime, traces: [{ evaluate: oneTone, className: 'plot-bl
 controls(one, () => {
   const ratio = gain.valueAsNumber;
   const degrees = shift.valueAsNumber;
+  const radians = degrees * Math.PI / 180;
+  const output = polar(ratio, radians);
   gainValue.value = displayNumber(ratio);
   phaseValue.value = displayNumber(degrees) + '°';
+  shift.setAttribute('aria-valuetext', displayNumber(degrees) + ' degrees');
   filtered.update({ ...singleTime, traces: [
     { evaluate: oneTone, className: 'plot-reference' },
-    { evaluate: (t) => ratio * Math.sin(tau * t + degrees * Math.PI / 180), className: 'plot-orange' },
+    { evaluate: (t) => output.re * oneTone(t) + output.im * Math.cos(tau * t), className: 'plot-orange' },
   ] });
-  status.textContent = ratio === 0 ? 'Zero output. Phase is undefined.' : '';
-  status.hidden = ratio !== 0;
+  phasors.update(output, radians);
+  const angle = ratio === 0 ? '' : String.raw`\angle ${mathNumber(degrees)}^\circ`;
+  renderMathText(phasorValue, String.raw`\(Y=${mathNumber(ratio)}${angle}\)`);
+  phasorPlane.setAttribute('aria-label', 'Input and output phasors. Input has magnitude 1 and phase 0 degrees. Output has magnitude '
+    + displayNumber(ratio) + (ratio === 0 ? ' and undefined phase.' : ' and phase ' + displayNumber(degrees) + ' degrees.'));
+  const message = ratio === 0 ? 'Zero output. Phase is undefined.'
+    : ratio === 1 && degrees === 0 ? 'The phasors coincide.' : '';
+  if (status.textContent !== message) status.textContent = message;
+  status.hidden = message === '';
 });
 
 const mix = element<HTMLElement>(document, '#three-tones');
