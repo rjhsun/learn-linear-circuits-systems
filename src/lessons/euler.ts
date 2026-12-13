@@ -20,6 +20,7 @@ export function mountEulerFormula(root: HTMLElement) {
   const clock = element<HTMLInputElement>(root, '#euler-time');
   const play = element<HTMLButtonElement>(root, '#euler-play');
   const buttons = root.querySelectorAll<HTMLButtonElement>('button[data-euler-wave]');
+  const identities = root.querySelectorAll<HTMLElement>('[data-euler-identity]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let endOnSize: ViewSize | null = null;
   let time = clock.valueAsNumber;
@@ -31,7 +32,7 @@ export function mountEulerFormula(root: HTMLElement) {
   let drawnTrack: { frame: StageFrame; geometry: typeof geometry; html: string } | null = null;
   let endOnMarkup = '';
 
-  const stage = mountOrthographicStage(helices, null, {
+  const stage = mountOrthographicStage(helices, element(root, '#euler-camera'), {
     render(view) {
       if (!drawnTrack || drawnTrack.frame !== view || drawnTrack.geometry !== geometry) {
         drawnTrack = { frame: view, geometry, html: renderHelixTrack(view, geometry) };
@@ -80,6 +81,7 @@ export function mountEulerFormula(root: HTMLElement) {
     const wave = button.dataset.eulerWave as Wave;
     if (button.getAttribute('aria-pressed') === 'true') return;
     for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+    for (const identity of identities) identity.hidden = identity.dataset.eulerIdentity !== wave;
     geometry = sampleCycle(wave);
     sumName.textContent = wave === 'cosine' ? 'Cosine sum' : 'Sine sum';
     helices.setAttribute('aria-label', 'Two counter-rotating helices and their real ' + wave + ' sum');

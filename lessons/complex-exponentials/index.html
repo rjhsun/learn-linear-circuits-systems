@@ -19,15 +19,27 @@
     <section class="lesson-figure" id="euler-formula" aria-labelledby="euler-title">
       <h2 id="euler-title">Euler’s formula</h2>
       <div class="figure-controls euler-modes" role="group" aria-label="Waveform">
-        <button type="button" data-euler-wave="cosine" aria-pressed="true">Cosine</button>
-        <button type="button" data-euler-wave="sine" aria-pressed="false">Sine</button>
+        <button type="button" data-euler-wave="cosine" aria-controls="euler-identity" aria-pressed="true">Cosine</button>
+        <div class="euler-identity" id="euler-identity" aria-live="polite" aria-atomic="true">
+          <span data-euler-identity="cosine"><span data-tex="\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}">cos(ωt) = (exp(jωt) + exp(−jωt)) / 2</span></span>
+          <span data-euler-identity="sine" hidden><span data-tex="\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}">sin(ωt) = (exp(jωt) − exp(−jωt)) / (2j)</span></span>
+        </div>
+        <button type="button" data-euler-wave="sine" aria-controls="euler-identity" aria-pressed="false">Sine</button>
       </div>
       <div class="euler-views">
-        <svg class="scene" id="euler-helices" role="img" tabindex="0" aria-label="Two counter-rotating helices and their real cosine sum"
-          aria-describedby="euler-camera-hint"></svg>
+        <div class="scene-column">
+          <svg class="scene" id="euler-helices" role="img" tabindex="0" aria-label="Two counter-rotating helices and their real cosine sum"
+            aria-describedby="euler-camera-hint"></svg>
+          <div id="euler-camera" class="control-row camera-presets" role="group" aria-label="Euler helix camera">
+            <button type="button" data-view="oblique" aria-pressed="true">3D</button>
+            <button type="button" data-view="real" aria-pressed="false">Real</button>
+            <button type="button" data-view="imaginary" aria-pressed="false">Imaginary</button>
+            <button type="button" data-view="end" aria-pressed="false">End-on</button>
+          </div>
+          <p class="gesture-note" id="euler-camera-hint">Drag to rotate the 3D view. Use arrow keys to turn and Home to reset.</p>
+        </div>
         <svg class="scene" id="euler-end-on" role="img" aria-label="End-on complex plane. The imaginary components cancel and the sum stays on the real axis."></svg>
       </div>
-      <p class="gesture-note" id="euler-camera-hint">Drag to rotate the 3D view. Use arrow keys to turn and Home to reset.</p>
       <div class="plot-key" aria-label="Traces">
         <span><i class="plot-blue"></i> Positive rotation</span>
         <span><i class="plot-orange plot-component"></i> Negative rotation</span>
@@ -36,10 +48,6 @@
       <div class="figure-controls euler-playback" role="group" aria-label="Time controls">
         <button type="button" id="euler-play">Play</button>
         <label class="field">Position in cycle<input id="euler-time" type="range" min="0" max="1" step="0.01" value="0.16"></label>
-      </div>
-      <div class="euler-identities" role="group" aria-label="Sine and cosine identities">
-        <span data-tex="\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}">cos(ωt) = (exp(jωt) + exp(−jωt)) / 2</span>
-        <span data-tex="\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}">sin(ωt) = (exp(jωt) − exp(−jωt)) / (2j)</span>
       </div>
     </section>
     <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">

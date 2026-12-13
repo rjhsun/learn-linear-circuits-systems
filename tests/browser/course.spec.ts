@@ -145,11 +145,11 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const sumCursor = euler.locator('[data-helix-tip="sum-track"] .cursor-dot');
   const helixView = euler.locator('#euler-helices');
   const endOn = euler.locator('#euler-end-on');
-  const identities = euler.getByRole('group', { name: 'Sine and cosine identities' });
-  await expect(identities.locator('.katex-mathml annotation')).toHaveText([
-    String.raw`\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}`,
-    String.raw`\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}`,
-  ]);
+  const cosineIdentity = euler.locator('[data-euler-identity="cosine"]');
+  const sineIdentity = euler.locator('[data-euler-identity="sine"]');
+  await expect(cosineIdentity).toBeVisible();
+  await expect(sineIdentity).toBeHidden();
+  await expect(cosineIdentity.locator('.katex-mathml annotation')).toHaveText(String.raw`\cos(\omega t)=\dfrac{e^{j\omega t}+e^{-j\omega t}}{2}`);
   await expect(cosine).toHaveAttribute('aria-pressed', 'true');
   await expect(euler.locator('.helix-track')).toHaveCount(3);
   const timeAxes = page.locator('#complex-helix .scene-axis.primary-axis, #euler-helices .scene-axis.primary-axis');
@@ -177,6 +177,9 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   const cosineHeight = await sumCursor.getAttribute('cy');
   await sine.press('Space');
   await expect(sine).toHaveAttribute('aria-pressed', 'true');
+  await expect(sineIdentity).toBeVisible();
+  await expect(cosineIdentity).toBeHidden();
+  await expect(sineIdentity.locator('.katex-mathml annotation')).toHaveText(String.raw`\sin(\omega t)=\dfrac{e^{j\omega t}-e^{-j\omega t}}{2j}`);
   await expect(sumTrack).not.toHaveAttribute('d', cosineTrack!);
   await expect(sumCursor).not.toHaveAttribute('cy', cosineHeight!);
   await expect(endOn.locator('.euler-zero.sum-track')).toBeVisible();
@@ -184,6 +187,8 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   await expect(time).toHaveValue('0.05');
   await expect(endOn.locator('.euler-vector-head.sum-track')).toBeVisible();
   await cosine.click();
+  await expect(cosineIdentity).toBeVisible();
+  await expect(sineIdentity).toBeHidden();
   await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
   await expect(time).toHaveValue('0.05');
   const endOnBeforeTurning = await endOn.innerHTML();
@@ -203,6 +208,17 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
   await helixView.press('Home');
   await expect(helixView).toHaveAttribute('data-camera', 'oblique');
   await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
+  const camera = euler.getByRole('group', { name: 'Euler helix camera' });
+  for (const [label, view] of [['Real', 'real'], ['Imaginary', 'imaginary'], ['End-on', 'end']]) {
+    const button = camera.getByRole('button', { name: label, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(helixView).toHaveAttribute('data-camera', view);
+    await expect(sumTrack).not.toHaveAttribute('d', cosineTrack!);
+  }
+  await camera.getByRole('button', { name: '3D', exact: true }).click();
+  await expect(sumTrack).toHaveAttribute('d', cosineTrack!);
+  expect(await endOn.innerHTML()).toBe(endOnBeforeTurning);
 });
 
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page }) => {
