@@ -90,8 +90,9 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
     svg.setAttribute('viewBox', '0 0 ' + c.width + ' ' + c.height);
     const at = ([x, y]: XY): PlanePoint => ({ x: c.x(x), y: c.y(y) });
     let grid = line({ x: c.left, y: zero }, { x: c.right, y: zero }, 'zero');
-    const gridX = spec.xTicks?.map(({ value }) => c.x(value))
-      ?? [0, 0.25, 0.5, 0.75, 1].map((part) => c.left + part * (c.right - c.left));
+    // Without ticks, mark only the origin so that no line suggests a value.
+    const origin = spec.x[0] <= 0 && spec.x[1] >= 0 ? [c.x(0)] : [];
+    const gridX = spec.xTicks?.map(({ value }) => c.x(value)) ?? origin;
     for (const x of gridX) {
       grid += line({ x, y: c.top }, { x, y: c.bottom }, 'guide');
     }
@@ -106,7 +107,7 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
       : '';
     const areas = (spec.areas ?? []).map((area) => '<path class="' + (area.className ?? 'band') + '" d="'
       + pathData(area.points.map(at)) + 'Z"/>').join('');
-    const guides = (spec.guides ?? []).map((x) => line(at([x, spec.y[0]]), at([x, spec.y[1]]), 'series plot-reference')).join('');
+    const guides = (spec.guides ?? []).map((x) => line(at([x, spec.y[0]]), at([x, spec.y[1]]), 'series plot-guide')).join('');
     const level = spec.level
       ? line(at([spec.x[0], spec.level.value]), at([spec.x[1], spec.level.value]), 'series plot-level')
         + label({ x: c.right - 3, y: c.y(spec.level.value) - 5 }, spec.level.label, 'axis-caption', 'end')
@@ -145,10 +146,13 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
       : spec.x[0] <= 0 && spec.x[1] >= 0
         ? label({ x: c.x(0), y: c.height - 8 }, '0', 'axis-caption')
         : '';
+    const xLabel = spec.xLabel ?? 't';
+    // Move the axis name up when it would touch the numbers.
+    const crowded = spec.xTicks || c.right - c.x(0) < 7 * xLabel.length + 8;
     const sideLabels = (spec.yTicks ?? []).map(({ value, label: name }) =>
       label({ x: c.left - 5, y: c.y(value) + 4 }, name, 'axis-caption', 'end')).join('');
     const captions = bottomLabels + sideLabels
-      + label({ x: c.right, y: spec.xTicks ? 13 : c.height - 8 }, spec.xLabel ?? 't', 'axis-caption', 'end')
+      + label({ x: c.right, y: crowded ? 13 : c.height - 8 }, xLabel, 'axis-caption', 'end')
       + (spec.yLabel ? label({ x: c.left, y: 13 }, spec.yLabel, 'axis-caption', 'start') : '');
     svg.innerHTML = '<defs><clipPath id="' + id + '"><rect x="' + (c.left - 1) + '" y="' + (c.top - 1)
       + '" width="' + (c.right - c.left + 2) + '" height="' + (c.bottom - c.top + 2) + '"/></clipPath></defs>'

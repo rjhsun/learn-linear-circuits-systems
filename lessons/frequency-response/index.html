@@ -7,7 +7,7 @@
   <meta name="description" content="See how an LTI system acts on a sinusoid and on a mixture of frequencies.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
-  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/page.ts"></script>
   <script type="module" src="/src/lessons/frequency.ts"></script>
 </head>
 <body>
@@ -17,6 +17,7 @@
     <noscript><p class="reading-width">Enable JavaScript to change the waveforms.</p></noscript>
     <section class="lesson-figure" id="one-tone" aria-labelledby="one-tone-title">
       <h2 id="one-tone-title">One tone</h2>
+      <p class="figure-prompt">Drag the output phasor. Its length is the gain and its angle is the phase shift.</p>
       <div class="signal-flow one-tone-flow">
         <div class="flow-input"><p class="mini-caption">Input</p><div id="tone-input"></div></div>
         <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI system <span data-tex="H(j\omega)">H(jω)</span></strong><div class="tone-settings"><label class="field" for="tone-gain">
@@ -44,6 +45,7 @@
           </div>
         </div>
       </section>
+      <p class="figure-link"><a href="../calculator/?v=1&amp;input=cosine&amp;system=rcLow">Send one tone through a real circuit <span aria-hidden="true">→</span></a></p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
@@ -55,9 +57,10 @@
     </section>
     <section class="lesson-figure" id="three-tones" aria-labelledby="three-tones-title">
       <h2 id="three-tones-title">Three tones</h2>
+      <p class="figure-prompt">Press Phase only. Every gain is 1, yet the sum still changes shape.</p>
       <div class="mix-diagram">
         <div class="mix-column-labels signal-flow"><span>Input</span><span></span><span>Output</span></div>
-        <div class="mix-row signal-flow tone-blue" data-tone>
+        <div class="mix-row signal-flow" data-tone>
           <div class="flow-input"><div id="mix-input-1"></div></div>
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
@@ -78,7 +81,7 @@
           </div>
           <div class="flow-output"><div id="mix-output-1"></div></div>
         </div>
-        <div class="mix-row signal-flow tone-orange" data-tone>
+        <div class="mix-row signal-flow" data-tone>
           <div class="flow-input"><div id="mix-input-2"></div></div>
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
@@ -99,7 +102,7 @@
           </div>
           <div class="flow-output"><div id="mix-output-2"></div></div>
         </div>
-        <div class="mix-row signal-flow tone-violet" data-tone>
+        <div class="mix-row signal-flow" data-tone>
           <div class="flow-input"><div id="mix-input-3"></div></div>
           <div class="system-link mix-system">
             <span class="connection" aria-hidden="true"></span>
@@ -131,6 +134,7 @@
         <button type="button" id="phase-only">Phase only</button>
         <button type="button" id="mix-reset">Reset</button>
       </div>
+      <p class="figure-link"><a href="../calculator/?v=1&amp;input=mixture&amp;system=rcLow">Send three tones through a real circuit <span aria-hidden="true">→</span></a></p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">

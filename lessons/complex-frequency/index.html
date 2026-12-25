@@ -7,17 +7,18 @@
   <meta name="description" content="See how rotation becomes sine, cosine, and signed frequency.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
-  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/page.ts"></script>
   <script type="module" src="/src/lessons/rotation.ts"></script>
 </head>
 <body>
-  <!-- course-frame:complex-exponentials -->
+  <!-- course-frame:complex-frequency -->
   <main id="main" class="lesson lesson-body">
     <header class="lesson-intro reading-width"><h1>Complex frequency</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <!-- renderer:complex-helix:rotation -->
     <section class="lesson-figure" id="euler-formula" aria-labelledby="euler-title">
       <h2 id="euler-title">Euler’s formula</h2>
+      <p class="figure-prompt">Follow one cycle. The imaginary parts cancel and the sum stays real.</p>
       <div class="figure-controls euler-modes" role="group" aria-label="Waveform">
         <button type="button" data-euler-wave="cosine" aria-controls="euler-identity" aria-pressed="true">Cosine</button>
         <button type="button" data-euler-wave="sine" aria-controls="euler-identity" aria-pressed="false">Sine</button>
@@ -42,28 +43,30 @@
       </div>
       <div class="plot-key" role="group" aria-label="Traces">
         <span data-euler-content="cosine"><i class="plot-blue"></i><span data-tex="e^{j\omega t}/2">exp(jωt) / 2</span></span>
-        <span data-euler-content="cosine"><i class="plot-orange plot-component"></i><span data-tex="e^{-j\omega t}/2">exp(−jωt) / 2</span></span>
+        <span data-euler-content="cosine"><i class="plot-part-2 plot-component"></i><span data-tex="e^{-j\omega t}/2">exp(−jωt) / 2</span></span>
         <span data-euler-content="sine" hidden><i class="plot-blue"></i><span data-tex="e^{j\omega t}/(2j)">exp(jωt) / (2j)</span></span>
-        <span data-euler-content="sine" hidden><i class="plot-orange plot-component"></i><span data-tex="-e^{-j\omega t}/(2j)">−exp(−jωt) / (2j)</span></span>
+        <span data-euler-content="sine" hidden><i class="plot-part-2 plot-component"></i><span data-tex="-e^{-j\omega t}/(2j)">−exp(−jωt) / (2j)</span></span>
         <span><i class="plot-neutral"></i> Sum</span>
       </div>
       <div class="figure-controls euler-playback" role="group" aria-label="Time controls">
         <button type="button" id="euler-play">Play</button>
-        <label class="field">Position in cycle<input id="euler-time" type="range" min="0" max="1" step="0.01" value="0.16"></label>
+        <label class="field" for="euler-time"><span class="field-title">Position in cycle <output id="euler-time-value" for="euler-time" aria-live="off">58°</output></span><input id="euler-time" type="range" min="0" max="1" step="0.01" value="0.16"></label>
       </div>
     </section>
     <section class="lesson-figure" id="quadrature" aria-labelledby="quadrature-title">
       <h2 id="quadrature-title">Distinguishing positive and negative frequency</h2>
+      <p class="figure-prompt">Reverse the direction. One observer cannot tell the difference, but two can.</p>
       <div class="quadrature-layout">
         <div>
-          <div class="figure-controls quadrature-observers">
-            <label class="check"><input type="checkbox" id="show-quadrature"> Show orthogonal observer</label>
+          <div class="control-row quadrature-observers" role="group" aria-label="Observers">
+            <button type="button" value="one" aria-pressed="true">One observer</button>
+            <button type="button" value="both" aria-pressed="false">Both observers</button>
           </div>
           <svg class="quadrature-stage" id="carousel" role="img" aria-label="Circular rotation and the first observer's side view"></svg>
           <div class="figure-controls quadrature-playback" role="group" aria-label="Rotation controls">
             <button type="button" id="reverse-rotation">Reverse direction</button>
             <button type="button" id="carousel-play">Play</button>
-            <label class="field"><span>Rotation speed <span aria-hidden="true"><span data-tex="|\omega|">|ω|</span></span></span><input id="carousel-speed" type="range" min="0.8" max="3.2" step="0.1" value="1.7"></label>
+            <label class="field" for="carousel-speed"><span class="field-title">Rotation speed <span aria-hidden="true"><span data-tex="|\omega|">|ω|</span></span> <output id="carousel-speed-value" for="carousel-speed" aria-live="off">1.7 rad/s</output></span><input id="carousel-speed" type="range" min="0.8" max="3.2" step="0.1" value="1.7"></label>
           </div>
         </div>
         <div class="quadrature-spectra" role="group" aria-label="Observer spectra">
@@ -88,7 +91,7 @@
             <section aria-labelledby="observer-vectors-title">
               <h3 id="observer-vectors-title" class="observer-vector-key">
                 <span><i class="plot-blue"></i><span data-tex="\cos(\omega t)">cos(ωt)</span></span>
-                <span><i class="plot-orange"></i><span data-tex="j\sin(\omega t)">j sin(ωt)</span></span>
+                <span><i class="plot-part-2"></i><span data-tex="j\sin(\omega t)">j sin(ωt)</span></span>
               </h3>
               <svg class="scene" id="observer-vector-spectrum" role="img" tabindex="0"
                 aria-label="Cosine and j times sine vectors arranged head to tail at each frequency"

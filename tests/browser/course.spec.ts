@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 
 const root = '/learn-linear-circuits-systems/';
-const lessons = ['lti-fundamentals', 'frequency-response', 'complex-exponentials', 'fourier-synthesis', 'laplace', 'transform-explorer', 'calculator'];
-const lesson = (name: string) => root + 'lessons/' + name + '/';
+const lessons = ['lti-fundamentals', 'frequency-response', 'complex-frequency', 'fourier-synthesis', 'fourier-to-laplace', 'transform-explorer', 'calculator'];
+const lesson = (name: string) => name === lessons[0] ? root : root + 'lessons/' + name + '/';
 
 async function setRange(control: Locator, value: string) {
   await control.evaluate((input: HTMLInputElement, next) => {
@@ -21,10 +21,7 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => { if (response.status() >= 400) failures.push(response.url()); });
   await page.goto(root);
-  await expect(page.getByRole('heading', { name: 'Signals and systems' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Start learning' })).toHaveAttribute('href', 'lessons/lti-fundamentals/');
-  await expect(page.locator('.course-preview-plot .trace')).toHaveCount(2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByRole('heading', { name: 'LTI fundamentals', level: 1 })).toBeVisible();
   const navigation = page.getByRole('navigation', { name: 'Course', exact: true });
   const menu = page.locator('.course-header summary');
   if (isMobile) await menu.click();
@@ -32,13 +29,15 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   for (const [index, chapter] of lessons.entries()) {
     expect((await page.goto(lesson(chapter)))?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
-    const trace = chapter === 'complex-exponentials' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
+    const trace = chapter === 'complex-frequency' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
     await expect(page.locator(trace).first()).toHaveAttribute('d', /^M/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (isMobile) await menu.click();
     await expect(navigation.locator('a[aria-current="page"]')).toHaveAttribute('href', lesson(chapter));
     const chapterNavigation = page.getByRole('navigation', { name: 'Chapter navigation' });
-    await expect(chapterNavigation.locator('[rel="prev"]')).toHaveAttribute('href', index === 0 ? root : lesson(lessons[index - 1]));
+    const previous = chapterNavigation.locator('[rel="prev"]');
+    if (index === 0) await expect(previous).toHaveCount(0);
+    else await expect(previous).toHaveAttribute('href', lesson(lessons[index - 1]));
     const next = chapterNavigation.locator('[rel="next"]');
     if (index + 1 < lessons.length) {
       await expect(next).toHaveAttribute('href', lesson(lessons[index + 1]));
@@ -49,14 +48,92 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   expect(failures).toEqual([]);
 });
 
+test('the contents menu closes on Escape and on an outside press', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 700 });
+  await page.goto(lesson('frequency-response'));
+  const summary = page.locator('.course-header summary');
+  const menu = page.getByRole('navigation', { name: 'Course', exact: true });
+  await summary.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(summary).toBeFocused();
+  await summary.click();
+  await expect(menu).toBeVisible();
+  await page.locator('h1').click();
+  await expect(menu).toBeHidden();
+});
+
+test('lesson links open the matching calculator setup', async ({ page }) => {
+  for (const [chapter, figure, signal] of [
+    ['lti-fundamentals', '#time-shift', 'rectangle'], ['frequency-response', '#one-tone', 'cosine'],
+    ['frequency-response', '#three-tones', 'mixture'], ['fourier-synthesis', '#harmonics', 'square'],
+  ]) {
+    await page.goto(lesson(chapter));
+    await page.locator(figure + ' .figure-link a').click();
+    await expect(page.getByRole('heading', { name: 'LTI calculator', level: 1 })).toBeVisible();
+    await expect(page.locator('#calc-input')).toHaveValue(signal);
+    await expect(page.locator('#calculator-system-name')).toHaveText('RC low-pass');
+  }
+});
+
+test('choosing an option leaves the other controls in place', async ({ page }) => {
+  const top = (selector: string) => page.locator(selector).evaluate((node) => Math.round(node.getBoundingClientRect().top + scrollY));
+  const left = (selector: string) => page.locator(selector).evaluate((node) => Math.round(node.getBoundingClientRect().left));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(lesson('calculator'));
+  const systems = page.getByRole('group', { name: 'Choose system' });
+  await expect(page.locator('#system-formula .katex')).toBeVisible();
+  const before = [await top('#system-choices'), await top('.calculator-plots')];
+  for (const name of ['RLC low-pass', 'RLC band-pass', 'Ideal delay', 'RC high-pass']) {
+    await systems.getByRole('button', { name }).click();
+    expect(Math.abs(await top('#system-choices') - before[0])).toBeLessThanOrEqual(2);
+    expect(Math.abs(await top('.calculator-plots') - before[1])).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator('#system-formula .katex')).toBeVisible();
+  const phone = [await top('#system-choices'), await top('#calc-omega')];
+  for (const name of ['RLC low-pass', 'RLC band-pass', 'Ideal delay', 'RC high-pass']) {
+    await systems.getByRole('button', { name }).click();
+    expect(Math.abs(await top('#system-choices') - phone[0]), name).toBeLessThanOrEqual(2);
+    expect(Math.abs(await top('#calc-omega') - phone[1]), name).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(lesson('fourier-synthesis'));
+  const places = [await left('#series-component'), await left('#series-focus')];
+  await expect(page.locator('#series-focus')).toBeDisabled();
+  await page.locator('#series-component').check();
+  await expect(page.locator('#series-focus')).toBeEnabled();
+  await expect(page.locator('#series-focus-key')).toBeVisible();
+  expect([await left('#series-component'), await left('#series-focus')]).toEqual(places);
+});
+
+test('sliders have names and speak the value they show', async ({ page }) => {
+  for (const chapter of lessons) {
+    await page.goto(lesson(chapter));
+    // Sliders in closed panels get their values when the panel opens.
+    const silent = await page.locator('main input[type=range]').evaluateAll((sliders) => (sliders as HTMLInputElement[])
+      .filter((slider) => !slider.closest('[hidden], details'))
+      .filter((slider) => !slider.hasAttribute('aria-valuetext')
+        || !(slider.labels?.length || slider.ariaLabel || slider.hasAttribute('aria-labelledby'))).map((slider) => slider.outerHTML));
+    expect(silent, chapter).toEqual([]);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(lesson('complex-frequency'));
+  await expect(page.locator('#helix-omega-value')).toHaveText('4.71 rad/s');
+  await expect(page.locator('#helix-omega')).toHaveAttribute('aria-valuetext', '4.71 radians per second');
+});
+
 test('system blocks show each stage of the Non-LTI examples', async ({ page, isMobile }) => {
   await page.goto(lesson('lti-fundamentals'));
   await expect(page.getByRole('heading', { name: 'LTI fundamentals', level: 1 })).toBeVisible();
   const superposition = page.locator('.demo');
   await expect(superposition.getByRole('heading', { name: 'Superposition', level: 2 })).toBeVisible();
   await expect(superposition.getByText('Linear system', { exact: true })).toHaveCount(3);
-  const plotHeight = await superposition.locator('.plot').first().evaluate((node) => node.clientHeight);
-  expect(plotHeight).toBeGreaterThanOrEqual(120);
+  const [plotHeight, figureHeight] = await superposition.evaluate((node) => [node.querySelector('.plot')!.clientHeight, node.clientHeight]);
+  expect(plotHeight).toBeGreaterThanOrEqual(80);
+  if (!isMobile) expect(figureHeight).toBeLessThanOrEqual(page.viewportSize()!.height);
 
   const shifted = page.locator('#shift-out .series.plot-orange');
   await expect(shifted).toHaveAttribute('d', /^M/);
@@ -109,14 +186,14 @@ test('system blocks show each stage of the Non-LTI examples', async ({ page, isM
   await expect(contrast.locator('#contrast-input path.plot-reference')).toHaveCount(1);
   await expect(contrast.locator('#contrast-intermediate-a path.plot-reference')).toHaveCount(1);
   await expect(contrast.locator('path.plot-reference')).toHaveCount(2);
-  const delayedPulse = contrast.locator('#contrast-intermediate-a path.plot-blue');
-  const clockProduct = contrast.locator('#contrast-intermediate-b path.plot-orange');
+  const delayedPulse = contrast.locator('#contrast-intermediate-a path.plot-part-1');
+  const clockProduct = contrast.locator('#contrast-intermediate-b path.plot-part-2');
   const beforeDelay = await delayedPulse.getAttribute('d');
   const beforeProduct = await clockProduct.getAttribute('d');
   await setRange(clockDelay, '2.4');
   await expect(delayedPulse).not.toHaveAttribute('d', beforeDelay!);
   await expect(clockProduct).toHaveAttribute('d', beforeProduct!);
-  expect(await outputA.locator('path.plot-blue').getAttribute('d')).not.toBe(await outputB.locator('path.plot-orange').getAttribute('d'));
+  expect(await outputA.locator('path.plot-part-1').getAttribute('d')).not.toBe(await outputB.locator('path.plot-part-2').getAttribute('d'));
   await settings.selectOption('square');
   await expect(contrast.getByRole('slider', { name: 'Input scale' })).toHaveValue('2');
   await expect(contrast.locator('path.plot-reference')).toHaveCount(0);
@@ -162,16 +239,39 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   await expect(page.locator('#tone-status')).toContainText('Phase is undefined');
   await expect(page.getByText('The period is 10 µs.', { exact: false })).toHaveCount(0);
 
+  const handle = plane.locator('.phasor-reach');
+  await setRange(gain, '0.5');
+  await handle.scrollIntoViewIfNeeded();
+  const grip = (await handle.boundingBox())!;
+  const area = (await plane.boundingBox())!;
+  const center = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+  const reach = grip.x + grip.width / 2 - center.x;
+  const settings = async () => [await gain.inputValue(), await phase.inputValue()];
+  const beforeGrab = await settings();
+  await page.mouse.move(grip.x + grip.width / 2 + 12, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2 + 12.4, grip.y + grip.height / 2);
+  await page.mouse.up();
+  const afterGrab = await settings();
+  expect(Number(afterGrab[0])).toBeCloseTo(Number(beforeGrab[0]), 1);
+  expect(Math.abs(Number(afterGrab[1]) - Number(beforeGrab[1]))).toBeLessThanOrEqual(2);
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(center.x, center.y - 2 * reach, { steps: 6 });
+  await page.mouse.up();
+  expect(await gain.evaluate((input: HTMLInputElement) => input.valueAsNumber)).toBeCloseTo(1, 1);
+  expect(Math.abs(await phase.evaluate((input: HTMLInputElement) => input.valueAsNumber) - 90)).toBeLessThanOrEqual(3);
+
   const mix = page.locator('#three-tones');
   await expect(mix.getByRole('slider')).toHaveCount(6);
   await expect(mix.getByRole('combobox')).toHaveCount(0);
   await expect(mix.getByRole('img')).toHaveCount(8);
 
-  const toneTwo = mix.locator('#mix-output-2 .series.plot-orange');
-  const toneThree = mix.locator('#mix-output-3 .series.plot-violet');
-  const sum = mix.locator('#mix-output .series.plot-neutral');
-  const toneTwoInput = mix.locator('#mix-input-2 .series.plot-orange');
-  const inputSum = mix.locator('#mix-input .series.plot-neutral');
+  const toneTwo = mix.locator('#mix-output-2 .series.plot-part-2');
+  const toneThree = mix.locator('#mix-output-3 .series.plot-part-3');
+  const sum = mix.locator('#mix-output .series.plot-orange');
+  const toneTwoInput = mix.locator('#mix-input-2 .series.plot-part-2');
+  const inputSum = mix.locator('#mix-input .series.plot-blue');
   await expect(toneTwo).toHaveAttribute('d', /^M/);
   await expect(toneThree).toHaveAttribute('d', /^M/);
   await expect(sum).toHaveAttribute('d', /^M/);
@@ -182,9 +282,9 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   const summed = await sum.getAttribute('d');
   const fixedTone = await toneTwoInput.getAttribute('d');
   const fixedSum = await inputSum.getAttribute('d');
-  const settings = mix.getByRole('group', { name: 'Tone 2 LTI settings' });
-  const toneGain = settings.getByRole('slider', { name: 'Tone 2 gain' });
-  const tonePhase = settings.getByRole('slider', { name: 'Tone 2 phase shift' });
+  const toneTwoSettings = mix.getByRole('group', { name: 'Tone 2 LTI settings' });
+  const toneGain = toneTwoSettings.getByRole('slider', { name: 'Tone 2 gain' });
+  const tonePhase = toneTwoSettings.getByRole('slider', { name: 'Tone 2 phase shift' });
   await setRange(toneGain, '0');
   await expect(toneTwo).not.toHaveAttribute('d', second!);
   await expect(toneThree).toHaveAttribute('d', third!);
@@ -197,9 +297,9 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   await expect(toneGain).toHaveValue('0.56');
   await expect(sum).toHaveAttribute('d', summed!);
   await tonePhase.press('ArrowRight');
-  await expect(settings.locator('#mix-phase-2-value')).toHaveText('−55°');
+  await expect(toneTwoSettings.locator('#mix-phase-2-value')).toHaveText('−55°');
   await setRange(tonePhase, '90');
-  await expect(settings.locator('#mix-phase-2-value')).toHaveText('90°');
+  await expect(toneTwoSettings.locator('#mix-phase-2-value')).toHaveText('90°');
   await expect(toneTwo).not.toHaveAttribute('d', second!);
   await expect(toneThree).toHaveAttribute('d', third!);
   await expect(sum).not.toHaveAttribute('d', summed!);
@@ -216,9 +316,34 @@ test('one tone exposes live settings and three fixed inputs have independent LTI
   await expect(sum).toHaveAttribute('d', summed!);
 });
 
+test('a finger drags the output phasor without scrolling the page', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Real touch input needs the Chromium protocol.');
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(lesson('frequency-response'));
+  await page.locator('#tone-phasor-plane').evaluate((plane) => plane.scrollIntoView({ block: 'center' }));
+  const plane = (await page.locator('#tone-phasor-plane').boundingBox())!;
+  const grip = (await page.locator('.phasor-reach').boundingBox())!;
+  const start = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+  const end = { x: plane.x + plane.width / 2 - 40, y: plane.y + plane.height / 2 };
+  const scrolled = await page.evaluate(() => scrollY);
+  const touch = await context.newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+  for (let step = 1; step <= 12; step += 1) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{
+      x: start.x + (end.x - start.x) * step / 12, y: start.y + (end.y - start.y) * step / 12,
+    }] });
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const phase = Number(await page.locator('#tone-phase').inputValue());
+  expect(180 - Math.abs(phase)).toBeLessThanOrEqual(4);
+  expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+  await context.close();
+});
+
 test('Euler’s formula links the helix sum to the end-on vectors', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(lesson('complex-exponentials') + '#euler-formula');
+  await page.goto(lesson('complex-frequency') + '#euler-formula');
   const euler = page.locator('#euler-formula');
   await expect(page.locator('#euler-formula + #quadrature')).toHaveCount(1);
   await expect(euler.getByRole('heading', { name: 'Euler’s formula' })).toBeVisible();
@@ -314,14 +439,16 @@ test('Euler’s formula links the helix sum to the end-on vectors', async ({ pag
 
 test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comparisons', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(lesson('complex-exponentials'));
+  await page.goto(lesson('complex-frequency'));
   await expect(page.getByRole('heading', { level: 1, name: 'Complex frequency' })).toBeVisible();
   await expect(page.locator('#helix-title')).toContainText('The complex exponential:');
   await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText(String.raw`e^{j\omega t}`);
   await expect(page.getByRole('heading', { name: 'Distinguishing positive and negative frequency' })).toBeVisible();
   const quadrature = page.locator('#quadrature');
   const stage = quadrature.locator('#carousel');
-  const orthogonal = quadrature.getByRole('checkbox', { name: 'Show orthogonal observer' });
+  const observers = quadrature.getByRole('group', { name: 'Observers' });
+  const oneObserver = observers.getByRole('button', { name: 'One observer' });
+  const bothObservers = observers.getByRole('button', { name: 'Both observers' });
   const reverse = quadrature.getByRole('button', { name: 'Reverse direction' });
   const sidePoint = stage.locator('[data-observer="side"] .observer-point');
   const orthogonalPoint = stage.locator('[data-observer="orthogonal"] .observer-point');
@@ -330,8 +457,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const vectorSpectrum = quadrature.locator('#observer-vector-spectrum');
   const sumSpectrum = quadrature.locator('#observer-sum-spectrum');
   const speed = quadrature.getByRole('slider', { name: 'Rotation speed' });
-  await expect(quadrature.getByRole('checkbox')).toHaveCount(1);
-  await expect(orthogonal).not.toBeChecked();
+  await expect(oneObserver).toHaveAttribute('aria-pressed', 'true');
   await expect(stage).toHaveAccessibleName(/Counterclockwise rotation.*First observer/);
   await expect(stage.locator('circle.observer-orbit')).toBeVisible();
   await expect(stage.locator('.observer-arrow')).toBeVisible();
@@ -344,7 +470,8 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   const originalX = await sidePoint.getAttribute('cx');
   await reverse.click();
   await expect(sidePoint).toHaveAttribute('cx', originalX!);
-  await orthogonal.check();
+  await bothObservers.click();
+  await expect(bothObservers).toHaveAttribute('aria-pressed', 'true');
   await expect(stage).toHaveAccessibleName(/^Clockwise rotation/);
   await expect(stage.locator('.observer-arrow')).toBeVisible();
   await expect(sidePoint).toHaveAttribute('cx', originalX!);
@@ -387,7 +514,7 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(secondSpectrum.locator('.observer-weight-shaft')).toHaveCount(2);
   await camera.getByRole('button', { name: '3D', exact: true }).click();
   await expect(firstSpectrum).toHaveAttribute('data-camera', 'oblique');
-  await orthogonal.uncheck();
+  await oneObserver.click();
   await expect(orthogonalPoint).toHaveCount(0);
   await expect(vectorSpectrum).toBeHidden();
   await expect(sumSpectrum).toBeHidden();
@@ -465,13 +592,13 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await expect(page.locator('#train-spectrum .axis-caption').last()).toHaveText('Raw cₖ');
   await page.locator('#band-example').selectOption('burst');
   const burstSpectrum = page.locator('#band-spectrum');
-  await expect(burstSpectrum.locator('path.series.plot-orange')).toHaveAttribute('d', /^M/);
+  await expect(burstSpectrum.locator('path.series.plot-blue')).toHaveAttribute('d', /^M/);
   await page.getByText('Show all-time limit').click();
-  await expect(burstSpectrum.locator('path.series.plot-orange')).toHaveCount(0);
+  await expect(burstSpectrum.locator('path.series.plot-blue')).toHaveCount(0);
   // Each impulse has a shaft and an arrowhead.
-  await expect(burstSpectrum.locator('path.stem.plot-orange')).toHaveCount(4);
+  await expect(burstSpectrum.locator('path.stem.plot-blue')).toHaveCount(4);
 
-  await page.goto(lesson('laplace'));
+  await page.goto(lesson('fourier-to-laplace'));
   await expect(page.locator('#helix-title')).toContainText('Complex exponential with growth/decay:');
   await expect(page.locator('#helix-title .katex-mathml annotation')).toHaveText(String.raw`e^{st}=e^{\sigma t}e^{j\omega t}`);
   const weight = page.getByRole('region', { name: 'Why weight a signal?' });
@@ -503,9 +630,11 @@ test('quadrature, Fourier synthesis and the Laplace ROC expose the intended comp
   await setRange(end, '7');
   await expect(weighted.locator('.step-area-strip')).toHaveCount(7);
   await expect(area).toHaveAccessibleName(/Area 7\. No finite limit/);
+  await expect(weight.locator('#step-area-value')).toHaveText('Area 7 · No finite limit');
   await setRange(sigma, '1');
   await expect(weight.locator('#step-limit-status')).toHaveText('Finite limit');
   await expect(area).toHaveAccessibleName(/Area approximately 1\. Approaches 1/);
+  await expect(weight.locator('#step-area-value')).toHaveText('Area 1 · Limit 1');
   await expect(area.locator('.plot-level')).toHaveAttribute('d', /^M/);
   await expect(input).toHaveAttribute('d', original!);
 
@@ -529,6 +658,15 @@ test('explorer preserves signal identity on a view switch and reconstructs from 
   const trace = page.locator('#explorer-time path.series');
   await expect(trace).toHaveAttribute('d', /^M/);
   const rectangle = await trace.getAttribute('d');
+  await page.getByRole('button', { name: 'Magnitude', exact: true }).click();
+  const curveHeight = () => page.locator('#explorer-spectrum .density-curve').evaluate((path: SVGPathElement) => path.getBBox().height);
+  await setRange(page.locator('#explorer-width'), '2.4');
+  await expect(page.locator('#explorer-spectrum .axis-label', { hasText: '2.4' })).toBeVisible();
+  const wide = await curveHeight();
+  await setRange(page.locator('#explorer-width'), '0.6');
+  await expect.poll(async () => wide / await curveHeight()).toBeGreaterThan(3);
+  await setRange(page.locator('#explorer-width'), '1');
+  await page.getByRole('button', { name: 'Complex', exact: true }).click();
   await page.locator('#explorer-signal').selectOption('cosine');
   await expect(trace).not.toHaveAttribute('d', rectangle!);
   await expect(formula).toHaveText(String.raw`X(j\omega)=2\pi\sum_k c_k\delta(\omega-\omega_k)`);
@@ -560,7 +698,7 @@ test('explorer preserves signal identity on a view switch and reconstructs from 
 test('calculator keeps the physical waveform, reveals impulses, and loads validated shared settings', async ({ page }) => {
   await page.goto(lesson('calculator'));
   const example = page.getByRole('combobox', { name: 'Example', exact: true });
-  const inputPicker = page.locator('.calculator-input-header').getByRole('combobox', { name: 'Input signal' });
+  const inputPicker = page.locator('.calculator-input-panel').getByRole('combobox', { name: 'Input signal' });
   const inputSettings = page.locator('.calculator-input-settings');
   const systemSettings = page.locator('.calculator-system-settings');
   await expect(example).toHaveValue('default');
@@ -572,17 +710,17 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await expect(systems.locator('button svg')).toHaveCount(5);
   await expect(systems.getByRole('button', { name: 'RC low-pass' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('Mathematical details', { exact: true }).click();
-  const systemBlock = page.locator('.calculator-system-flow .system-box');
-  const mode = systemBlock.getByRole('combobox', { name: 'Transform for the formula and spectra' });
+  const systemBlock = page.locator('.calculator-system-panel');
+  const mode = page.getByRole('combobox', { name: 'Transform for the formula and spectra' });
   const transfer = systemBlock.locator('#system-formula .katex-mathml annotation');
   const product = page.locator('#system-product-formula .katex-mathml annotation');
   await expect(transfer).toHaveText(String.raw`H(j\omega)=\frac{\omega_c}{j\omega+\omega_c}`);
   await expect(product).toHaveText(String.raw`Y(j\omega)=H(j\omega)X(j\omega)`);
   const trace = page.locator('#calc-time-out path.series.plot-orange');
   await expect(trace).toHaveAttribute('d', /^M/);
-  await expect(page.locator('#calc-time-in .plot-violet')).toHaveCount(0);
+  await expect(page.locator('#calc-time-in .plot-part-1')).toHaveCount(0);
   await page.getByText('Show selected tone in time plots', { exact: true }).click();
-  await expect(page.locator('#calc-time-in .plot-violet')).toHaveAttribute('d', /^M/);
+  await expect(page.locator('#calc-time-in .plot-part-1')).toHaveAttribute('d', /^M/);
   const steady = await trace.getAttribute('d');
   await mode.selectOption('laplace');
   await expect(transfer).toHaveText(String.raw`H(s)=\frac{\omega_c}{s+\omega_c}`);
@@ -590,6 +728,7 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await expect(page.locator('#calculator-input-transform annotation')).toHaveText('X(s)');
   await expect(page.locator('#calculator-output-transform annotation')).toHaveText('Y(s)');
   await expect(page.locator('#calc-spectrum .panel-unavailable')).toContainText('no open region');
+  await expect(page.locator('#calc-sigma')).toBeHidden();
   await expect(trace).toHaveAttribute('d', steady!);
   await systems.getByRole('button', { name: 'RLC low-pass' }).click();
   await expect(systemBlock).toContainText('RLC low-pass');
@@ -630,14 +769,42 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await expect(convolution).toBeHidden();
   await expect(convolutionToggle).toHaveAccessibleDescription('This input has no start time. The demo builds the overlap from when the input begins. Try a pulse or step.');
   await page.getByRole('button', { name: 'Try pulse example' }).click();
-  await expect(example).toHaveValue('pulse');
-  await expect(convolution).toBeVisible();
+  await expect(example).toHaveValue('custom');
+  await expect(inputPicker).toHaveValue('rectangle');
+  await expect(systems.getByRole('button', { name: 'RC low-pass' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(convolution).toBeInViewport();
   await page.getByRole('button', { name: 'Hide convolution' }).click();
   await expect(convolution).toBeHidden();
+  await example.selectOption('default');
+  await mode.selectOption('laplace');
+  await page.getByRole('button', { name: 'Try a unit step' }).click();
+  await expect(inputPicker).toHaveValue('step');
+  await expect(page.locator('#calc-spectrum .density-curve')).toBeVisible();
+  await expect(page.locator('#calc-output-spectrum .density-curve')).toBeVisible();
+  await mode.selectOption('fourier');
+  await page.getByRole('button', { name: 'Use the Laplace transform' }).click();
+  await expect(mode).toHaveValue('laplace');
+  await expect(page.locator('#calc-spectrum .density-curve')).toBeVisible();
+  await expect(page.locator('#calc-spectrum-help')).toBeHidden();
+  await setRange(page.locator('#calc-sigma'), '-1');
+  await example.selectOption('pulse');
+  await expect(page.locator('#calc-sigma')).toHaveValue('0.55');
   await page.goto(lesson('calculator') + '?v=1&input=mixture&system=delay&w=9&d=99&view=fourier');
   await expect(page.locator('#calc-input')).toHaveValue('mixture');
   await expect(page.locator('#calc-omega')).toHaveValue('9');
   await expect(page.locator('#system-delay')).toHaveValue('0.38');
+});
+
+test('the fallback example link stays clear of the title and prompt', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The examples sit beside the title on wide screens only.');
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } }));
+  await page.goto(lesson('calculator'));
+  await page.getByRole('button', { name: 'Copy example link' }).click();
+  const link = page.getByRole('textbox', { name: 'Example link' });
+  await expect(link).toHaveValue(/input=square&system=rcLow/);
+  const prompt = (await page.locator('#calculator .figure-prompt').boundingBox())!;
+  expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(prompt.y + prompt.height);
 });
 
 test('calculator spectra share the actual camera, amplitude scale and signed frequency', async ({ page, isMobile }) => {

@@ -7,25 +7,18 @@
   <meta name="description" content="Separate growth from rotation, then use growth as a weighting to test convergence.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
-  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/page.ts"></script>
   <script type="module" src="/src/lessons/laplace.ts"></script>
 </head>
 <body>
-  <!-- course-frame:laplace -->
+  <!-- course-frame:fourier-to-laplace -->
   <main id="main" class="lesson lesson-body">
     <header class="lesson-intro reading-width"><h1>From Fourier to Laplace</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <!-- renderer:complex-helix:laplace -->
-    <section class="reading-width lesson-explanation" aria-label="Interpreting the generalized helix">
-      <details class="math-details">
-        <summary>Mathematical details</summary>
-        <div class="math-body">
-          <p>Each point <span data-tex="s=\sigma+j\omega">s = σ + jω</span> specifies the time function <span data-tex="e^{st}=e^{\sigma t}(\cos\omega t+j\sin\omega t)">exp(st) = exp(σt)[cos(ωt) + j sin(ωt)]</span>. The real coordinate <span data-tex="\sigma">σ</span> changes the envelope. The imaginary coordinate changes rotation.</p>
-        </div>
-      </details>
-    </section>
     <section class="lesson-figure" id="weighted-step" aria-labelledby="weighted-step-title">
       <h2 id="weighted-step-title">Why weight a signal?</h2>
+      <p class="figure-prompt">Raise σ above 0. The accumulated area levels off.</p>
       <div class="step-integral-flow">
         <div class="step-integral-input">
           <p class="mini-caption">Input <span data-tex="u(t)">u(t)</span></p>
@@ -38,13 +31,13 @@
             <span class="mini-caption"><span data-tex="\omega=0">ω = 0</span></span>
           </div>
           <div class="figure-controls step-integral-controls">
-            <label class="field">
+            <label class="field" for="step-window">
               <span class="field-title"><span id="step-window-label">Observation end</span>
                 <output id="step-window-value" for="step-window" aria-live="off">3 s</output>
               </span>
               <input id="step-window" aria-labelledby="step-window-label" type="range" min="0" max="8" step="0.1" value="3">
             </label>
-            <label class="field">
+            <label class="field" for="slice-sigma">
               <span class="field-title"><span>Weighting <span data-tex="\sigma">σ</span></span>
                 <output id="slice-sigma-value" for="slice-sigma" aria-live="off">0 s⁻¹</output>
               </span>
@@ -58,7 +51,7 @@
               <p class="plot-note" id="step-weight-status" hidden></p>
             </div>
             <div>
-              <p class="mini-caption step-area-caption">Accumulated area <span id="step-limit-status" role="status">No finite limit</span></p>
+              <p class="mini-caption step-area-caption">Accumulated area <span id="step-area-value">Area 3 · No finite limit</span><span class="screen-reader" id="step-limit-status" role="status">No finite limit</span></p>
               <div id="step-accumulation"></div>
             </div>
           </div>

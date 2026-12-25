@@ -1,4 +1,5 @@
 import 'katex/dist/katex.min.css';
+import { showValue } from './lessons/dom';
 import { combineLinear, evaluateLinear, shiftLinear } from './math/linear-signal';
 import type { LinearSignal } from './math/linear-signal';
 import { rcLowPass } from './math/rc-low-pass';
@@ -72,10 +73,10 @@ function drawPulse(signal: LinearSignal, input: HTMLElement, output: HTMLElement
 function render(): void {
   const left = a.valueAsNumber;
   const right = b.valueAsNumber;
-  aValue.value = formatSigned(left);
-  bValue.value = formatSigned(right);
-  shiftAValue.value = formatSigned(shiftA.valueAsNumber) + ' ms';
-  shiftBValue.value = formatSigned(shiftB.valueAsNumber) + ' ms';
+  showValue(a, aValue, formatSigned(left));
+  showValue(b, bValue, formatSigned(right));
+  showValue(shiftA, shiftAValue, formatSigned(shiftA.valueAsNumber) + ' ms');
+  showValue(shiftB, shiftBValue, formatSigned(shiftB.valueAsNumber) + ' ms');
 
   const first = shiftLinear(firstPulse, shiftA.valueAsNumber / 1_000);
   const second = shiftLinear(secondPulse, shiftB.valueAsNumber / 1_000);

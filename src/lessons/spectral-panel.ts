@@ -14,7 +14,6 @@ const frequencyText = (omega: number) => displayNumber(omega) + ' rad/s';
 interface PanelOptions {
   name: string;
   onProbe?: (omega: number, value: Complex | null) => void;
-  fixedLimit?: number;
   showReadout?: boolean;
 }
 
@@ -117,11 +116,13 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
     } else {
       omega = Math.max(-spectrum.omegaLimit, Math.min(spectrum.omegaLimit, requested));
       range.value = String(omega);
+      range.setAttribute('aria-valuetext', displayNumber(omega) + ' radians per second');
       value = spectrum.valueAt(omega);
     }
     const lines = spectrum.kind === 'lines';
-    const quantity = lines ? String.raw`Weight \(W\)` : 'Spectral density';
-    renderMathText(readout, String.raw`\(${frequencyTex(omega)}\) · ${value ? quantity : 'Value unavailable'}`);
+    const quantity = lines ? String.raw`Weight \(|W|` : String.raw`Density \(|X|`;
+    renderMathText(readout, String.raw`\(${frequencyTex(omega)}\) · `
+      + (value ? quantity + '=' + mathNumber(magnitude(value)) + String.raw`\)` : 'Value unavailable'));
     if (value) {
       const angle = phase(value);
       const phaseTex = angle === null ? 'undefined' : String.raw`\(${mathNumber(angle * 180 / Math.PI)}^\circ\)`;
@@ -132,8 +133,8 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
     stage.invalidate();
   }
 
-  function set(data: SpectrumData, limit: number, request = omega) {
-    const prepared = prepareSpectrum(data, limit, options.fixedLimit);
+  function set(data: SpectrumData, limit: number, valueLimit?: number) {
+    const prepared = prepareSpectrum(data, limit, valueLimit);
     if ('reason' in prepared) {
       spectrum = null;
       body.hidden = true;
@@ -164,7 +165,7 @@ export function mountSpectralPanel(host: HTMLElement, options: PanelOptions) {
       range.min = String(-spectrum.omegaLimit);
       range.max = String(spectrum.omegaLimit);
     }
-    pick(request);
+    pick(omega);
   }
 
   viewControls.addEventListener('click', (event) => {

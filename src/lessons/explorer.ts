@@ -3,7 +3,7 @@ import { makeSignal, periodicBreaks, signalSpectrum, synthesise } from '../math/
 import type { SignalKey } from '../math/signals';
 import { integrate } from '../math/transforms';
 import { mountPlot } from '../visualization/lesson-plot';
-import { displayNumber, element } from './dom';
+import { displayNumber, element, showValue } from './dom';
 import { mathNumber, renderMathText } from './math-text';
 import { mountSpectralPanel } from './spectral-panel';
 
@@ -26,6 +26,12 @@ const usesFrequency: SignalKey[] = ['cosine', 'sine', 'complex', 'causalCosine',
 const usesWidth: SignalKey[] = ['rectangle', 'trianglePulse', 'burst', 'gaussian'];
 const usesRate: SignalKey[] = ['dampedTone', 'exponential', 'twoSided'];
 const usesShift: SignalKey[] = ['rectangle', 'trianglePulse', 'impulse', 'burst', 'step', 'ramp', 'exponential'];
+
+// Scale each pulse by its widest setting so that a narrow pulse has a visibly smaller spectrum.
+const widest = Number(width.max);
+const fourierPeaks: Partial<Record<SignalKey, number>> = {
+  rectangle: widest, trianglePulse: widest, burst: widest / 2, gaussian: widest * Math.sqrt(tau),
+};
 
 const laplaceExpressions: Partial<Record<SignalKey, string>> = {
   rectangle: String.raw`W e^{-s t_0}\operatorname{sinhc}(sW/2)`,
@@ -74,13 +80,13 @@ function render() {
     [sigma, laplace, ' s⁻¹'], [bandwidth, true, ' rad/s'],
   ] as const) {
     field.closest('label')!.hidden = !visible;
-    element<HTMLOutputElement>(root, '#' + field.id + '-value').value = displayNumber(field.valueAsNumber) + unit;
+    showValue(field, element(root, '#' + field.id + '-value'), displayNumber(field.valueAsNumber) + unit);
   }
   const breaks = current.periodic
     ? periodicBreaks(current.periodic.omega, ...timeDomain.x, current.periodic.wave === 'square') : current.breaks;
   const original = { evaluate: (t: number) => current.at(t).re, breaks, className: 'plot-blue' };
   const traces = key === 'complex'
-    ? [original, { evaluate: (t: number) => current.at(t).im, className: 'plot-orange', breaks: [] }]
+    ? [original, { evaluate: (t: number) => current.at(t).im, className: 'plot-part-2 plot-component', breaks: [] }]
     : [original];
   time.update({ ...timeDomain, traces, stemsAreImpulses: true,
     stems: current.atoms.map((atom) => ({ x: atom.t, y: atom.weight })) });
@@ -92,6 +98,9 @@ function render() {
     : Number.isFinite(roc.upper)
       ? String.raw`ROC: \(${mathNumber(roc.lower)} < \sigma < ${mathNumber(roc.upper)}\).`
       : String.raw`ROC: \(\sigma > ${mathNumber(roc.lower)}\).`;
+  element(root, '#explorer-prompt').textContent = usesWidth.includes(key) && !laplace
+    ? 'Narrow the pulse. Its spectrum drops and spreads out.'
+    : 'Change the signal and compare it with its spectrum.';
   const formula = element<HTMLElement>(root, '#explorer-formula');
   const transform = laplace ? 'X(s)' : String.raw`X(j\omega)`;
   const expression = laplace ? laplaceExpressions[key]
@@ -104,7 +113,8 @@ function render() {
   const rocNote = element<HTMLElement>(root, '#explorer-roc');
   renderMathText(rocNote, statement);
   rocNote.hidden = !laplace || !roc;
-  spectrum.set(data, maxOmega);
+  const peak = laplace || data.kind !== 'density' ? undefined : fourierPeaks[key];
+  spectrum.set(data, maxOmega, peak && peak * 1.04);
   if (!optional.open) return;
 
   const limit = bandwidth.valueAsNumber;
@@ -130,7 +140,7 @@ function render() {
       ? { stemsAreImpulses: true, stems: data.terms.map((part) => ({
         x: part.omega, y: tau * magnitude(part.coefficient),
       })) }
-      : { traces: [{ className: 'plot-orange', breaks: data.breaks,
+      : { traces: [{ className: 'plot-blue', breaks: data.breaks,
         evaluate: (frequency: number) => { const value = data.at(frequency); return value ? magnitude(value) : null; } }] }),
   });
   const terms = data.kind === 'lines' ? data.terms.filter((part) => Math.abs(part.omega) <= limit) : [];

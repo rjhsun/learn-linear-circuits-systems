@@ -4,13 +4,14 @@ import { bandImpulse, harmonicTerms, makeSignal, periodicBreaks, periodicValue, 
 import type { Wave } from '../math/signals';
 import { rectangularTransform } from '../math/transforms';
 import { mountPlot } from '../visualization/lesson-plot';
-import { controls, displayNumber, element } from './dom';
+import { controls, displayNumber, element, showValue } from './dom';
 
 const harmonics = element<HTMLElement>(document, '#harmonics');
 const waveform = element<HTMLSelectElement>(harmonics, '#series-wave');
 const order = element<HTMLInputElement>(harmonics, '#series-count');
 const focus = element<HTMLInputElement>(harmonics, '#series-focus');
 const showFocus = element<HTMLInputElement>(harmonics, '#series-component');
+const focusKey = element<HTMLElement>(harmonics, '#series-focus-key');
 const seriesTime = mountPlot(element(harmonics, '#series-time'), 'Exact periodic wave and its finite Fourier sum');
 const coefficients = mountPlot(element(harmonics, '#series-spectrum'), 'Signed imaginary Fourier-series coefficients');
 const formWindow = [-0.8, 1.2] as const;
@@ -19,9 +20,13 @@ controls(harmonics, () => {
   const n = order.valueAsNumber;
   focus.max = String(n);
   if (focus.valueAsNumber > n) focus.value = String(n);
-  element<HTMLOutputElement>(harmonics, '#series-count-value').value = String(n);
-  element<HTMLOutputElement>(harmonics, '#series-focus-value').value = focus.value;
-  focus.closest('label')!.hidden = !showFocus.checked;
+  showValue(order, element(harmonics, '#series-count-value'), String(n));
+  showValue(focus, element(harmonics, '#series-focus-value'), focus.value);
+  focus.disabled = !showFocus.checked;
+  focusKey.hidden = !showFocus.checked;
+  element(harmonics, '#series-prompt').textContent = wave === 'triangle'
+    ? 'Raise N. The sum closes in on the triangle without any overshoot.'
+    : 'Raise N. The overshoot narrows but never disappears.';
   const terms = harmonicTerms(wave, tau, n);
   const traces = [
     { evaluate: (t: number) => periodicValue(wave, t), className: 'plot-reference',
@@ -31,7 +36,7 @@ controls(harmonics, () => {
   const selected = focus.valueAsNumber;
   if (showFocus.checked) traces.splice(1, 0, {
     evaluate: (t) => synthesise(terms.filter((term) => Math.abs(term.omega / tau) === selected), t).re,
-    className: 'plot-orange',
+    className: 'plot-part-1',
     breaks: [],
   });
   seriesTime.update({ x: formWindow, y: [-1.38, 1.38], xLabel: 't / T', traces });
@@ -41,7 +46,7 @@ controls(harmonics, () => {
     stems: Array.from({ length: n * 2 + 1 }, (_, i) => i - n)
       .filter((k) => seriesCoefficient(wave, k).im !== 0)
       .map((k) => ({ x: k, y: seriesCoefficient(wave, k).im,
-        className: showFocus.checked && Math.abs(k) === selected ? 'plot-orange' : 'plot-blue' })),
+        className: showFocus.checked && Math.abs(k) === selected ? 'plot-part-1' : 'plot-blue' })),
   });
 });
 
@@ -60,11 +65,11 @@ controls(train, () => {
     .flatMap((center) => [center - 0.5, center + 0.5]);
   const transform = (w: number) => rectangularTransform({ re: 0, im: w }, 1).re;
   const lines = Array.from({ length: 2 * Math.floor(extent / omega0) + 1 }, (_, index) => index - Math.floor(extent / omega0));
-  element<HTMLOutputElement>(train, '#train-period-value').value = displayNumber(t) + ' s';
+  showValue(period, element(train, '#train-period-value'), displayNumber(t) + ' s');
   pulseTime.update({ x: [-8.2, 8.2], y: [-0.2, 1.2], xLabel: 't (s)', traces: [
     { className: 'plot-blue', breaks: boundaries,
       evaluate: (time) => isolated.at(time - Math.floor(time / t + 0.5) * t).re },
-    { className: 'plot-orange plot-component', breaks: isolated.breaks, evaluate: (time) => isolated.at(time).re },
+    { className: 'plot-part-1 plot-component', breaks: isolated.breaks, evaluate: (time) => isolated.at(time).re },
   ] });
   pulseSpectrum.update({ x: [-extent, extent], y: [-0.3, 1.15], xLabel: 'ω (rad/s)',
     yLabel: scaled ? 'T cₖ and P(jω)' : 'Raw cₖ',
@@ -85,11 +90,14 @@ controls(duration, () => {
   const burst = example.value === 'burst';
   for (const field of [length, carrier, allTime]) field.closest('label')!.hidden = !burst;
   length.disabled = burst && allTime.checked;
+  element(duration, '#band-prompt').textContent = burst
+    ? 'Lengthen the burst. Its spectrum narrows around the carrier frequency.'
+    : 'Widen the band. The time signal gets narrower and taller.';
   band.closest('label')!.hidden = burst;
   const omega = band.valueAsNumber;
   const width = length.valueAsNumber;
-  element<HTMLOutputElement>(duration, '#band-limit-value').value = displayNumber(omega) + ' rad/s';
-  element<HTMLOutputElement>(duration, '#burst-duration-value').value = displayNumber(width) + ' s';
+  showValue(band, element(duration, '#band-limit-value'), displayNumber(omega) + ' rad/s');
+  showValue(length, element(duration, '#burst-duration-value'), displayNumber(width) + ' s');
   if (burst && allTime.checked) {
     const sine = carrier.value === 'sin';
     const terms = toneTerms(11, 1, sine ? -Math.PI / 2 : 0);
@@ -99,7 +107,7 @@ controls(duration, () => {
       yLabel: sine ? 'Im(2πcₖ)' : 'Re(2πcₖ)', stemsAreImpulses: true,
       stems: terms.map(({ omega, coefficient }) => {
         const weight = scale(coefficient, tau);
-        return { x: omega, y: sine ? weight.im : weight.re, className: 'plot-orange' };
+        return { x: omega, y: sine ? weight.im : weight.re, className: 'plot-blue' };
       }),
     });
   } else if (burst) {
@@ -108,13 +116,13 @@ controls(duration, () => {
     inTime.update({ x: [-3, 3], y: [-1.12, 1.12], xLabel: 't (s)',
       traces: [{ evaluate: (t) => signal.at(t).re, breaks: signal.breaks, className: 'plot-blue' }] });
     inFrequency.update({ x: [-44, 44], y: [-1.9, 1.9], xLabel: 'ω (rad/s)', yLabel: carrier.value === 'sin' ? 'Im X' : 'Re X',
-      traces: [{ className: 'plot-orange', evaluate: (w) => carrier.value === 'sin' ? at(w).im : at(w).re }],
+      traces: [{ className: 'plot-blue', evaluate: (w) => carrier.value === 'sin' ? at(w).im : at(w).re }],
       guides: [-11, 11],
     });
   } else {
     inTime.update({ x: [-3, 3], y: [-1.55, 6.1], xLabel: 't (s)',
       traces: [{ evaluate: (t) => bandImpulse(omega, t), className: 'plot-blue' }] });
     inFrequency.update({ x: [-22, 22], y: [-0.15, 1.15], xLabel: 'ω (rad/s)', yLabel: 'Unit density', band: [-omega, omega],
-      traces: [{ evaluate: (w) => Math.abs(w) <= omega ? 1 : 0, breaks: [-omega, omega], className: 'plot-orange' }] });
+      traces: [{ evaluate: (w) => Math.abs(w) <= omega ? 1 : 0, breaks: [-omega, omega], className: 'plot-blue' }] });
   }
 });

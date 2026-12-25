@@ -1,6 +1,6 @@
 # Linear Circuits & Systems
 
-An interactive engineering textbook with seven independent chapters, from superposition and complex frequency to Fourier synthesis, Laplace transforms, and an LTI calculator.
+An interactive engineering textbook with five independent chapters and two tools, from superposition and complex frequency to Fourier synthesis, Laplace transforms, and an LTI calculator. The first chapter is the root page.
 
 Use the Node version in .node-version and the pnpm version in package.json.
 

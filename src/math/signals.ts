@@ -231,7 +231,8 @@ export function signalSpectrum(signal: Signal, mode: 'fourier' | 'laplace', sigm
   const { roc, value } = signal.laplace;
   const slice = mode === 'fourier' ? 0 : sigma;
   if (!inRoc(roc, slice)) {
-    return { kind: 'unavailable', reason: 'The selected slice lies outside the ordinary region of convergence.' };
+    return { kind: 'unavailable', reason: mode === 'fourier' ? 'This signal has no ordinary Fourier transform.'
+      : 'The selected slice lies outside the ordinary region of convergence.' };
   }
   return { kind: 'density', at: (omega) => value({ re: slice, im: omega }),
     knots: slice === 0 ? signal.fourierKnots?.(maxOmega) : undefined };

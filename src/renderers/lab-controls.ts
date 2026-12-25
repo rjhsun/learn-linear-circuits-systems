@@ -1,5 +1,6 @@
 import '../renderer-review.css';
 import { magnitude, phase } from '../math/complex';
+import { showValue } from '../lessons/dom';
 import { complexTex, frequencyTex, mathNumber, renderMathText } from '../lessons/math-text';
 import { mountOrthographicStage } from '../visualization/orthographic-stage';
 import type { StageFrame } from '../visualization/orthographic-stage';
@@ -106,6 +107,7 @@ export function mountSpectrum(root: HTMLElement) {
     if (spectrum.kind === 'density' && review) {
       review.probe.value = String(omega);
       selected = review.probe.valueAsNumber;
+      review.probe.setAttribute('aria-valuetext', format(selected) + ' radians per second');
     } else {
       selected = omega;
     }
@@ -147,7 +149,7 @@ export function mountSpectrum(root: HTMLElement) {
       review.lines.replaceChildren();
       review.probeControl.hidden = !density;
       review.pulse.hidden = !density;
-      renderMathText(review.meaning, density ? '' : String.raw`Impulse weights \(2\pi c_k\) · Blue \(+\omega\) · Orange \(-\omega\)`);
+      renderMathText(review.meaning, density ? '' : String.raw`Impulse weights \(2\pi c_k\) · Blue \(+\omega\) · Pink \(-\omega\)`);
       review.meaning.hidden = density;
     }
     lineButtons = [];
@@ -201,7 +203,7 @@ export function mountSpectrum(root: HTMLElement) {
     review.probe.addEventListener('input', () => choose(review.probe.valueAsNumber));
     exampleSelect.addEventListener('change', () => setExample(exampleSelect.value as SpectrumExample));
     review.width.addEventListener('input', () => {
-      widthOutput.value = format(review.width.valueAsNumber) + ' s';
+      showValue(review.width, widthOutput, format(review.width.valueAsNumber) + ' s');
       updatePulse();
     });
     review.delay.addEventListener('change', updatePulse);
@@ -243,7 +245,7 @@ export function mountHelix(root: HTMLElement, fitFrame?: (frame: StageFrame) => 
   function paintClock() {
     const time = seconds.toFixed(2);
     clock.value = time;
-    if (clockText.value !== time + ' s') clockText.value = time + ' s';
+    showValue(clock, clockText, time + ' s');
     stage.invalidate();
   }
 
@@ -280,8 +282,8 @@ export function mountHelix(root: HTMLElement, fitFrame?: (frame: StageFrame) => 
     for (const item of legend.querySelectorAll<HTMLElement>('[data-part]')) {
       item.hidden = item.dataset.part === 'sum' ? !pair : !pair && item.dataset.part !== (mode === 'negative' ? 'negative' : 'positive');
     }
-    rateText.value = format(rate.valueAsNumber * Math.PI) + ' rad/s';
-    sigmaText.value = format(damping.valueAsNumber) + ' s⁻¹';
+    showValue(rate, rateText, format(rate.valueAsNumber * Math.PI) + ' rad/s');
+    showValue(damping, sigmaText, format(damping.valueAsNumber) + ' s⁻¹');
     stage.invalidate();
   }
 

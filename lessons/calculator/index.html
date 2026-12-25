@@ -7,7 +7,7 @@
   <meta name="description" content="Compare a circuit’s input and output in time and in the complex frequency plane.">
   <link rel="stylesheet" href="/src/site.css">
   <link rel="stylesheet" href="/src/lesson.css">
-  <script type="module" src="/src/theme.ts"></script>
+  <script type="module" src="/src/page.ts"></script>
   <script type="module" src="/src/lessons/calculator.ts"></script>
 </head>
 <body>
@@ -16,6 +16,7 @@
     <header class="lesson-intro reading-width"><h1 id="calculator-title">LTI calculator</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <section class="lesson-figure" id="calculator" aria-labelledby="calculator-title">
+      <p class="figure-prompt">Click a spectrum to follow one frequency through the system.</p>
       <div class="figure-controls calculator-example">
         <label class="field"><span>Example</span>
           <select id="calc-preset">
@@ -29,11 +30,11 @@
           </select>
         </label>
         <button type="button" id="calc-share">Copy example link</button>
-        <input type="url" id="calc-share-url" aria-label="Example link" readonly hidden>
       </div>
+      <input type="url" id="calc-share-url" aria-label="Example link" readonly hidden>
 
-      <div class="calculator-flow" aria-label="Input, system, output" role="group">
-        <div class="calculator-input-header">
+      <div class="calculator-setup" aria-label="Input and system" role="group">
+        <div class="calculator-panel calculator-input-panel">
           <h2>Input</h2>
           <select id="calc-input" aria-label="Input signal">
             <option value="square">Square wave</option>
@@ -48,6 +49,18 @@
             <option value="sawtooth">Sawtooth wave</option>
           </select>
         </div>
+        <span class="connection" aria-hidden="true"></span>
+        <div class="calculator-panel calculator-system-panel">
+          <div class="calculator-system-heading">
+            <h2>System</h2>
+            <span class="calculator-block-name" id="calculator-system-name">RC low-pass</span>
+            <div id="system-formula"></div>
+          </div>
+          <div id="system-choices" class="calculator-systems" role="group" aria-label="Choose system"></div>
+        </div>
+      </div>
+
+      <div class="calculator-sliders">
         <div class="figure-controls calculator-input-settings">
           <label class="field" for="calc-omega">
             <span class="field-title">Input angular frequency <output id="calc-omega-value" for="calc-omega" aria-live="off">6.3 rad/s</output></span>
@@ -57,19 +70,6 @@
             <span class="field-title">Pulse width <output id="calc-width-value" for="calc-width" aria-live="off">1 s</output></span>
             <input id="calc-width" type="range" min="0.25" max="2.4" step="0.05" value="1">
           </label>
-        </div>
-        <div class="calculator-system-flow">
-          <span class="connection" aria-hidden="true"></span>
-          <div class="system-box">
-            <h2>System</h2>
-            <span class="calculator-block-name" id="calculator-system-name">RC low-pass</span>
-            <div id="system-formula"></div>
-            <select id="calc-mode" aria-label="Transform for the formula and spectra">
-              <option value="fourier">Fourier</option>
-              <option value="laplace">Laplace</option>
-            </select>
-          </div>
-          <span class="connection" aria-hidden="true"></span>
         </div>
         <div class="figure-controls calculator-system-settings">
           <label class="field" for="system-omega">
@@ -85,10 +85,7 @@
             <input id="system-delay" type="range" min="0" max="1.2" step="0.02" value="0.38">
           </label>
         </div>
-        <h2 class="calculator-output-heading">Output</h2>
       </div>
-
-      <div id="system-choices" class="calculator-systems" role="group" aria-label="Choose system"></div>
 
       <div class="calculator-plots">
         <div class="calculator-time-plot calculator-input-time">
@@ -132,6 +129,12 @@
         </section>
 
         <div class="figure-controls calculator-spectrum-controls">
+          <label class="calculator-transform">Transform
+            <select id="calc-mode" aria-label="Transform for the formula and spectra">
+              <option value="fourier">Fourier</option>
+              <option value="laplace">Laplace</option>
+            </select>
+          </label>
           <label class="field" for="calc-sigma" hidden>
             <span class="field-title">Shared slice <span data-tex="\sigma">σ</span> <output id="calc-sigma-value" for="calc-sigma" aria-live="off">0.55 s⁻¹</output></span>
             <input id="calc-sigma" type="range" min="-5" max="3" step="0.05" value="0.55">
@@ -144,7 +147,7 @@
               <button type="button" data-view="end" aria-pressed="false">End-on</button>
             </div>
             <label class="checkbox-label"><input id="calc-highlight-tone" type="checkbox"> Show selected tone in time plots</label>
-            <div class="plot-key" id="calc-tone-key" hidden><span><i class="plot-violet plot-component" aria-hidden="true"></i>Selected tone</span></div>
+            <div class="plot-key" id="calc-tone-key" hidden><span><i class="plot-part-1 plot-component" aria-hidden="true"></i>Selected tone</span></div>
           </div>
           <span class="screen-reader" id="calculator-spectrum-keys">Use arrow keys to rotate and Page Up or Page Down to select a frequency.</span>
           <span class="screen-reader" id="calculator-spectrum-status" role="status"></span>
@@ -153,6 +156,12 @@
         <div id="calc-spectrum" class="calculator-spectrum calculator-input-spectrum">
           <h3>Input spectrum <span id="calculator-input-transform"><span data-tex="X(j\omega)">X(jω)</span></span></h3>
           <svg class="scene" role="img" tabindex="0" aria-label="Input 3D complex spectrum" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
+          <p class="visual-status panel-unavailable" hidden></p>
+          <button type="button" id="calc-spectrum-help" hidden>Try a unit step</button>
+        </div>
+        <div id="calc-output-spectrum" class="calculator-spectrum calculator-output-spectrum">
+          <h3>Output spectrum <span id="calculator-output-transform"><span data-tex="Y(j\omega)">Y(jω)</span></span></h3>
+          <svg class="scene" role="img" tabindex="0" aria-label="Output 3D complex spectrum" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
           <p class="visual-status panel-unavailable" hidden></p>
         </div>
         <div class="calculator-system-plot">
@@ -168,11 +177,6 @@
             <svg class="scene" role="img" tabindex="0" aria-label="Complex system transfer function" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
             <p class="visual-status panel-unavailable" hidden></p>
           </div>
-        </div>
-        <div id="calc-output-spectrum" class="calculator-spectrum calculator-output-spectrum">
-          <h3>Output spectrum <span id="calculator-output-transform"><span data-tex="Y(j\omega)">Y(jω)</span></span></h3>
-          <svg class="scene" role="img" tabindex="0" aria-label="Output 3D complex spectrum" aria-describedby="calculator-spectrum-keys" aria-keyshortcuts="PageUp PageDown"></svg>
-          <p class="visual-status panel-unavailable" hidden></p>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { displayNumber, element } from '../lessons/dom';
+import { displayNumber, element, showValue } from '../lessons/dom';
 import { magnitude, phase, polar, real, scale, tau } from '../math/complex';
 import type { Spectrum } from './complex-spectrum';
 
@@ -26,9 +26,9 @@ export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: 
   let positivePhase = 0;
   let selectedSign = 1;
 
-  function setControl(input: HTMLInputElement, value: number, text = displayNumber(value)) {
+  function setControl(input: HTMLInputElement, value: number, text = displayNumber(value), spoken?: string) {
     if (input.valueAsNumber !== value) input.value = String(value);
-    input.setAttribute('aria-valuetext', text);
+    showValue(input, element(root, '#' + input.id + '-value'), text, spoken);
   }
 
   function setCartesianRange(input: HTMLInputElement, value: number, other: number) {
@@ -41,10 +41,12 @@ export function mountSpectrumToneControls(root: HTMLElement, change: (spectrum: 
 
   function syncControls() {
     const angularFrequency = frequency.valueAsNumber;
-    setControl(frequency, angularFrequency, displayNumber(angularFrequency) + ' radians per second');
+    setControl(frequency, angularFrequency, displayNumber(angularFrequency) + ' rad/s');
     setControl(radius, magnitude(coefficient));
     const degrees = Math.round(selectedSign * positivePhase * 180 / Math.PI);
-    setControl(angle, degrees, (phaseMarks[degrees] ?? displayNumber(degrees * Math.PI / 180)) + ' radians');
+    const mark = phaseMarks[degrees];
+    const radians = mark ?? displayNumber(degrees * Math.PI / 180);
+    setControl(angle, degrees, mark ?? radians + ' rad', radians + ' radians');
     setCartesianRange(realPart, coefficient.re, coefficient.im);
     setCartesianRange(imaginaryPart, selectedSign * coefficient.im, coefficient.re);
   }

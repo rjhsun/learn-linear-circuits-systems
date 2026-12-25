@@ -4,7 +4,7 @@ import { makeSignal, signalSpectrum } from '../math/signals';
 import { mountPlot, plotCoordinates } from '../visualization/lesson-plot';
 import type { XY } from '../visualization/lesson-plot';
 import { mountRocPlane } from '../visualization/roc-plane';
-import { displayNumber, element } from './dom';
+import { displayNumber, element, showValue } from './dom';
 import { renderMathText } from './math-text';
 import { mountSpectralPanel } from './spectral-panel';
 
@@ -16,6 +16,7 @@ const end = element<HTMLInputElement>(root, '#step-window');
 const sigmaValue = element<HTMLOutputElement>(root, '#slice-sigma-value');
 const endValue = element<HTMLOutputElement>(root, '#step-window-value');
 const weightStatus = element<HTMLElement>(root, '#step-weight-status');
+const areaValue = element<HTMLElement>(root, '#step-area-value');
 const limitStatus = element<HTMLElement>(root, '#step-limit-status');
 const slice = element<HTMLDetailsElement>(root, '#step-frequency-slice');
 const step = makeSignal('step');
@@ -23,6 +24,7 @@ const original = (t: number) => step.at(t).re;
 const duration = Number(end.max);
 const timeDomain = [-0.6, duration] as const;
 const signalRange = [-0.1, 1.6] as const;
+const areaRange = [0, duration * 1.08] as const;
 const timeAxis = { x: timeDomain, xLabel: 't (s)' };
 const input = mountPlot(element(root, '#laplace-step-input'), 'Original unit step');
 const weighted = mountPlot(element(root, '#step-weights'), 'Contributions to the Laplace integral at zero frequency');
@@ -57,12 +59,11 @@ function drawIntegral() {
     traces: [{ evaluate: integrand, breaks: step.breaks, className: 'plot-blue' }] });
 
   const total = integrate(stop);
-  const areaMax = Math.max(duration, total) * 1.08;
   const observed = (evaluate: (time: number) => number) => (t: number) => t >= 0 && t <= stop ? evaluate(t) : null;
   const breaks = [0, stop];
   accumulation.update({
-    ...timeAxis, y: [0, areaMax], cursor: stop,
-    level: finiteLimit !== null && finiteLimit <= areaMax ? { value: finiteLimit, label: 'Limit' } : undefined,
+    ...timeAxis, y: areaRange, cursor: stop,
+    level: finiteLimit !== null && finiteLimit <= areaRange[1] ? { value: finiteLimit, label: 'Limit' } : undefined,
     traces: [
       ...(rate === 0 ? [] : [{ className: 'plot-reference', evaluate: observed((t) => t), breaks }]),
       { className: 'plot-blue', evaluate: observed(integrate), breaks },
@@ -72,8 +73,9 @@ function drawIntegral() {
     + (rate === 0 || stop === 0 ? '' : 'approximately ') + displayNumber(total)
     + (finiteLimit === null ? '. No finite limit.' : '. Approaches ' + displayNumber(finiteLimit) + '.'));
 
-  endValue.value = displayNumber(stop) + ' s';
-  end.setAttribute('aria-valuetext', displayNumber(stop) + ' seconds');
+  areaValue.textContent = 'Area ' + displayNumber(total) + ' · '
+    + (finiteLimit === null ? 'No finite limit' : 'Limit ' + displayNumber(finiteLimit));
+  showValue(end, endValue, displayNumber(stop) + ' s');
 }
 
 function drawSlice() {
@@ -88,8 +90,7 @@ function drawSlice() {
 
 function updateWeight() {
   const rate = sigma.valueAsNumber;
-  sigmaValue.value = displayNumber(rate) + ' s⁻¹';
-  sigma.setAttribute('aria-valuetext', displayNumber(rate) + ' per second');
+  showValue(sigma, sigmaValue, displayNumber(rate) + ' s⁻¹');
   const label = rate > 0 ? 'Finite limit' : 'No finite limit';
   if (limitStatus.textContent !== label) limitStatus.textContent = label;
   const clipped = Math.exp(-rate * duration) > signalRange[1];

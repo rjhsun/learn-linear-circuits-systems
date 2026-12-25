@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const root = '/learn-linear-circuits-systems/';
-const lesson = root + 'lessons/lti-fundamentals/';
+const lesson = root;
 
 test('loads from the project path and keeps reference traces fixed when either weight changes', async ({ page, baseURL }) => {
   const origin = new URL(lesson, baseURL).origin;
@@ -43,7 +43,7 @@ test('loads from the project path and keeps reference traces fixed when either w
   await expect(output).toHaveAttribute('d', initialOutput!);
   await expect(input).toHaveAttribute('d', initialInput!);
 
-  const explanation = page.getByRole('region', { name: 'Interpreting the figure' });
+  const explanation = page.locator('#superposition .math-details');
   await explanation.getByText('Mathematical details', { exact: true }).click();
   await expect(explanation.locator('.math-body .katex-display').first()).toBeVisible();
   await expect(explanation.locator('.math-body .katex-mathml')).not.toHaveCount(0);
@@ -106,12 +106,13 @@ test('supports light, dark and system colors across reloads and local chapter li
   await theme.selectOption('dark');
   expect(await html.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(systemPage);
 
-  await page.getByRole('link', { name: 'Linear Circuits and Systems overview', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(root + '$'));
   const menu = page.locator('.course-header summary');
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Course' }).getByRole('link', { name: 'LTI fundamentals' }).click();
-  await expect(page).toHaveURL(new RegExp(lesson + '$'));
+  await page.getByRole('navigation', { name: 'Course' }).getByRole('link', { name: 'Frequency response' }).click();
+  await expect(page).toHaveURL(new RegExp(root + 'lessons/frequency-response/$'));
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('link', { name: 'Linear Circuits & Systems', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(root + '$'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

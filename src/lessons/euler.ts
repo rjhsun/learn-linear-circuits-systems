@@ -5,7 +5,7 @@ import { helixExample } from '../renderers/review-models';
 import type { ViewSize } from '../visualization/orthographic';
 import { mountOrthographicStage } from '../visualization/orthographic-stage';
 import type { StageFrame } from '../visualization/orthographic-stage';
-import { element } from './dom';
+import { element, showValue } from './dom';
 
 type Wave = 'cosine' | 'sine';
 
@@ -17,6 +17,7 @@ export function mountEulerFormula(root: HTMLElement) {
   const helices = element<SVGSVGElement>(root, '#euler-helices');
   const endOn = element<SVGSVGElement>(root, '#euler-end-on');
   const clock = element<HTMLInputElement>(root, '#euler-time');
+  const clockValue = element<HTMLOutputElement>(root, '#euler-time-value');
   const play = element<HTMLButtonElement>(root, '#euler-play');
   const buttons = root.querySelectorAll<HTMLButtonElement>('button[data-euler-wave]');
   const modeContent = root.querySelectorAll<HTMLElement>('[data-euler-content]');
@@ -51,8 +52,7 @@ export function mountEulerFormula(root: HTMLElement) {
   function renderTime() {
     const value = time.toFixed(2);
     if (Number(value) !== clock.valueAsNumber) clock.value = value;
-    const timeLabel = Math.round(time * 100) + ' percent of a cycle';
-    if (clock.getAttribute('aria-valuetext') !== timeLabel) clock.setAttribute('aria-valuetext', timeLabel);
+    showValue(clock, clockValue, Math.round(time * 360) + '°');
     stage.invalidate();
   }
 
@@ -116,5 +116,6 @@ export function mountEulerFormula(root: HTMLElement) {
     endOn.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     stage.invalidate();
   }).observe(endOn);
+  renderTime();
   syncPlayback();
 }

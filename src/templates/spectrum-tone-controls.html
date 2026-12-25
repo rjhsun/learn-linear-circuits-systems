@@ -4,25 +4,25 @@
               <button type="button" data-tone-coordinates="cartesian" aria-pressed="false">Real / imaginary</button>
             </div>
             <div class="spectrum-tone-inputs">
-              <label class="scene-slider">Frequency <span data-tex="|\omega|">|ω|</span>
+              <label class="scene-slider" for="tone-frequency"><span class="slider-label">Frequency <span data-tex="|\omega|">|ω|</span> <output id="tone-frequency-value" for="tone-frequency" aria-live="off"></output></span>
                 <input id="tone-frequency" aria-label="Frequency |ω|" type="range" min="3" max="18" step="0.1" value="6.3">
               </label>
               <div class="spectrum-coefficient-inputs" data-tone-fields="polar" role="group" aria-label="Selected line coefficient">
-                <label class="scene-slider">Magnitude <span data-tex="|c_k|">|cₖ|</span>
+                <label class="scene-slider" for="tone-magnitude"><span class="slider-label">Magnitude <span data-tex="|c_k|">|cₖ|</span> <output id="tone-magnitude-value" for="tone-magnitude" aria-live="off"></output></span>
                   <input id="tone-magnitude" aria-label="Magnitude |cₖ|" type="range" min="0" max="1.5" step="any" value="1">
                 </label>
-                <label class="scene-slider">Phase
-                  <input id="tone-phase" type="range" min="-180" max="180" step="1" value="0">
+                <label class="scene-slider" for="tone-phase"><span class="slider-label">Phase <output id="tone-phase-value" for="tone-phase" aria-live="off"></output></span>
+                  <input id="tone-phase" aria-label="Phase" type="range" min="-180" max="180" step="1" value="0">
                   <span class="phase-scale" aria-hidden="true">
                     <span><span data-tex="-\pi">−π</span></span><span><span data-tex="-\pi/2">−π/2</span></span><span><span data-tex="0">0</span></span><span><span data-tex="\pi/2">π/2</span></span><span><span data-tex="\pi">π</span></span>
                   </span>
                 </label>
               </div>
               <div class="spectrum-coefficient-inputs" data-tone-fields="cartesian" role="group" aria-label="Selected line coefficient" hidden>
-                <label class="scene-slider">Real part <span data-tex="\operatorname{Re}c_k">Re cₖ</span>
+                <label class="scene-slider" for="tone-real"><span class="slider-label">Real part <span data-tex="\operatorname{Re}c_k">Re cₖ</span> <output id="tone-real-value" for="tone-real" aria-live="off"></output></span>
                   <input id="tone-real" aria-label="Real part Re cₖ" type="range" min="-1.5" max="1.5" step="any" value="1">
                 </label>
-                <label class="scene-slider">Imaginary part <span data-tex="\operatorname{Im}c_k">Im cₖ</span>
+                <label class="scene-slider" for="tone-imaginary"><span class="slider-label">Imaginary part <span data-tex="\operatorname{Im}c_k">Im cₖ</span> <output id="tone-imaginary-value" for="tone-imaginary" aria-live="off"></output></span>
                   <input id="tone-imaginary" aria-label="Imaginary part Im cₖ" type="range" min="-1.5" max="1.5" step="any" value="0">
                 </label>
               </div>

@@ -3,7 +3,7 @@ import { mountHelix, mountSpectrum } from '../renderers/lab-controls';
 import { observerWeights, renderObserverAddition, renderObserverSpectrum } from '../renderers/observer-spectra';
 import { mountOrthographicStages } from '../visualization/orthographic-stage';
 import { arrowHead, circle, label, line, pathData, pixel } from '../visualization/scene-svg';
-import { element } from './dom';
+import { displayNumber, element, showValue } from './dom';
 import { mountEulerFormula } from './euler';
 
 mountHelix(element(document, '#complex-helix'));
@@ -11,7 +11,8 @@ mountEulerFormula(element(document, '#euler-formula'));
 
 const quadrature = element<HTMLElement>(document, '#quadrature');
 const speed = element<HTMLInputElement>(quadrature, '#carousel-speed');
-const orthogonal = element<HTMLInputElement>(quadrature, '#show-quadrature');
+const speedValue = element<HTMLOutputElement>(quadrature, '#carousel-speed-value');
+const observerButtons = quadrature.querySelectorAll<HTMLButtonElement>('.quadrature-observers button');
 const play = element<HTMLButtonElement>(quadrature, '#carousel-play');
 const svg = element<SVGSVGElement>(quadrature, '#carousel');
 const status = element<HTMLElement>(quadrature, '#rotation-status');
@@ -21,6 +22,7 @@ const extraSpectra = quadrature.querySelectorAll<HTMLElement>('[data-orthogonal-
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 let size = { width: 0, height: 0 };
 let direction: 1 | -1 = 1;
+let bothObservers = false;
 let phase = 0.15 * tau;
 let angularSpeed = speed.valueAsNumber;
 let wantsPlay = !preference.matches;
@@ -74,7 +76,7 @@ function redraw() {
     + line({ x: center.x - radius, y: sideY }, { x: center.x + radius, y: sideY }, 'observer-axis')
     + circle(sidePoint, 6.5, 'observer-point')
     + label({ x: center.x, y: sideY + 24 }, 'Observer 1 · side view', 'observer-label') + '</g>';
-  if (orthogonal.checked) {
+  if (bothObservers) {
     const orthogonalX = center.x + radius + 33;
     const marker = [
       { x: orthogonalX, y: point.y - 7 }, { x: orthogonalX + 7, y: point.y },
@@ -90,8 +92,8 @@ function redraw() {
 }
 
 function updateViews() {
-  for (const section of extraSpectra) section.hidden = !orthogonal.checked;
-  const observers = orthogonal.checked ? 'Both observer projections' : "First observer's side view";
+  for (const section of extraSpectra) section.hidden = !bothObservers;
+  const observers = bothObservers ? 'Both observer projections' : "First observer's side view";
   const rotation = direction > 0 ? 'Counterclockwise rotation' : 'Clockwise rotation';
   svg.setAttribute('aria-label', rotation + ' · ' + observers);
   redraw();
@@ -132,15 +134,19 @@ element(quadrature, '#reverse-rotation').addEventListener('click', () => {
   direction = direction === 1 ? -1 : 1;
   updateViews();
   updateSpectra();
-  status.textContent = orthogonal.checked
+  status.textContent = bothObservers
     ? 'The imaginary weights flip. The sum moves to ' + (direction > 0 ? 'positive' : 'negative') + ' frequency.'
     : 'Rotation reversed. The first projection stays the same.';
 });
-orthogonal.addEventListener('change', updateViews);
+for (const button of observerButtons) button.addEventListener('click', () => {
+  bothObservers = button.value === 'both';
+  for (const option of observerButtons) option.setAttribute('aria-pressed', String(option === button));
+  updateViews();
+});
 play.addEventListener('click', () => { wantsPlay = !wantsPlay; sync(); });
 function updateSpeed() {
   angularSpeed = speed.valueAsNumber;
-  speed.setAttribute('aria-valuetext', speed.value + ' radians per second');
+  showValue(speed, speedValue, displayNumber(angularSpeed) + ' rad/s');
   updateSpectra();
 }
 speed.addEventListener('input', updateSpeed);

@@ -41,6 +41,7 @@ export function spectrumPlanePoint(spectrum: SpectrumDomain, omega: number, valu
     value.im / spectrum.valueLimit * 1.17];
 }
 
+const peakNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
 const signClass = (omega: number) => omega < 0 ? 'negative' : 'positive';
 const zero = { re: 0, im: 0 };
 
@@ -199,7 +200,11 @@ function conventional(
   })))).join('');
   const chosen = spectrum.valueAt(omega);
   const value = chosen && ordinate(chosen);
-  return grid + '<path class="density-curve" d="' + paths + '"/>'
+  // The scale can follow the curve, so name its peak.
+  const peak = Math.max(0, ...samples.map((sample) => sample.value ? magnitude(sample.value) : 0));
+  const peakLabel = view === 'magnitude' && y(0) - y(peak) > 14
+    ? label({ x: left - 8, y: y(peak) + 4 }, peakNumber.format(peak), 'axis-label', 'end') : '';
+  return grid + peakLabel + '<path class="density-curve" d="' + paths + '"/>'
     + line({ x: x(omega), y: top }, { x: x(omega), y: bottom }, 'sample-guide')
     + (value !== null ? circle({ x: x(omega), y: y(value) }, 4.5, 'sample-point') : '');
 }

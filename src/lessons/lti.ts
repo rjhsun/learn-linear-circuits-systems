@@ -4,7 +4,7 @@ import { evaluateLinear } from '../math/linear-signal';
 import { rcLowPass } from '../math/rc-low-pass';
 import { mountPlot } from '../visualization/lesson-plot';
 import type { Trace } from '../visualization/lesson-plot';
-import { controls, displayNumber, element } from './dom';
+import { controls, displayNumber, element, showValue } from './dom';
 
 const original = (t: number) => evaluateLinear(firstPulse, t);
 const response = rcLowPass(firstPulse, tauSeconds);
@@ -19,7 +19,7 @@ const output = mountPlot(element(shift, '#shift-out'), 'Original and delayed RC 
 
 controls(shift, () => {
   const seconds = delay.valueAsNumber / 1_000;
-  delayValue.value = displayNumber(delay.valueAsNumber) + ' ms';
+  showValue(delay, delayValue, displayNumber(delay.valueAsNumber) + ' ms');
   input.update({ ...window, traces: [
     { evaluate: original, breaks, className: 'plot-reference' },
     { evaluate: (t) => original(t - seconds), breaks: breaks.map((t) => t + seconds), className: 'plot-blue' },
@@ -33,6 +33,7 @@ controls(shift, () => {
 const contrast = element<HTMLElement>(document, '#contrasts');
 const type = element<HTMLSelectElement>(contrast, '#contrast-case');
 const parameter = element<HTMLInputElement>(contrast, '#contrast-parameter');
+const prompt = element<HTMLElement>(contrast, '#contrast-prompt');
 const parameterLabel = element<HTMLElement>(contrast, '#contrast-parameter-label');
 const parameterValue = element<HTMLOutputElement>(contrast, '#contrast-parameter-value');
 const clockKey = element<HTMLElement>(contrast, '#contrast-clock-key');
@@ -65,9 +66,10 @@ function drawContrast() {
   const system = clockMode ? (waveform: Waveform) => (t: number) => waveform(t) * clock(t)
     : (waveform: Waveform) => (t: number) => waveform(t) ** 2;
 
+  prompt.textContent = (clockMode ? 'Change the delay.' : 'Move the scale away from 1.') + ' Swapping the order changes the result.';
   parameterLabel.textContent = clockMode ? 'Input delay' : 'Input scale';
-  parameterValue.value = clockMode ? formatted + ' ms' : '×' + formatted;
-  parameter.setAttribute('aria-valuetext', formatted + (clockMode ? ' milliseconds' : ' times'));
+  if (clockMode) showValue(parameter, parameterValue, formatted + ' ms');
+  else showValue(parameter, parameterValue, '×' + formatted, formatted + ' times');
   for (const block of changeBlocks) block.textContent = clockMode ? 'Delay ' + formatted + ' ms' : 'Scale ×' + formatted;
   for (const block of systemBlocks) block.textContent = clockMode ? 'Multiply by clock' : 'Square';
   for (const label of classifications) label.textContent = clockMode ? 'Linear but time-varying' : 'Nonlinear';
@@ -84,10 +86,10 @@ function drawContrast() {
   const overlay = clockMode ? [clockTrace] : [];
 
   sharedInput.update({ ...range, traces: [...overlay, { evaluate: pulse, breaks: pulseBreaks, className: 'plot-neutral' }] });
-  changed.update({ ...range, traces: [...overlay, { evaluate: intermediateA, breaks: changedBreaks, className: 'plot-blue' }] });
-  transformed.update({ ...range, traces: [{ evaluate: intermediateB, breaks: pulseBreaks, className: 'plot-orange' }] });
-  a.update({ ...range, traces: [{ evaluate: system(intermediateA), breaks: changedBreaks, className: 'plot-blue' }] });
-  b.update({ ...range, traces: [{ evaluate: change(intermediateB), breaks: changedBreaks, className: 'plot-orange' }] });
+  changed.update({ ...range, traces: [...overlay, { evaluate: intermediateA, breaks: changedBreaks, className: 'plot-part-1' }] });
+  transformed.update({ ...range, traces: [{ evaluate: intermediateB, breaks: pulseBreaks, className: 'plot-part-2' }] });
+  a.update({ ...range, traces: [{ evaluate: system(intermediateA), breaks: changedBreaks, className: 'plot-part-1' }] });
+  b.update({ ...range, traces: [{ evaluate: change(intermediateB), breaks: changedBreaks, className: 'plot-part-2' }] });
 }
 
 type.addEventListener('change', () => {

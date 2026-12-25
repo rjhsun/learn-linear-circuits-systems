@@ -10,7 +10,7 @@ import { mountPlot } from '../visualization/lesson-plot';
 import type { Trace, XY } from '../visualization/lesson-plot';
 import { schematic } from './calculator-diagram';
 import { mountCalculatorSpectra } from './calculator-spectra';
-import { displayNumber, element } from './dom';
+import { displayNumber, element, showValue } from './dom';
 import { mathNumber, renderMathText } from './math-text';
 
 const root = element<HTMLElement>(document, '#calculator');
@@ -23,6 +23,7 @@ const q = element<HTMLInputElement>(root, '#system-q');
 const delay = element<HTMLInputElement>(root, '#system-delay');
 const mode = element<HTMLSelectElement>(root, '#calc-mode');
 const sigma = element<HTMLInputElement>(root, '#calc-sigma');
+const spectrumHelp = element<HTMLButtonElement>(root, '#calc-spectrum-help');
 const systemChoices = element<HTMLElement>(root, '#system-choices');
 const convolutionTime = element<HTMLInputElement>(root, '#convolution-time');
 const highlightTone = element<HTMLInputElement>(root, '#calc-highlight-tone');
@@ -98,6 +99,7 @@ function applyPreset(name: string) {
   systemOmega.value = String(Math.log10(patch.cutoff));
   q.value = String(patch.q);
   delay.value = String(patch.delay);
+  sigma.value = sigma.defaultValue;
   currentFrequency = patch.omega;
   mode.value = 'fourier';
 }
@@ -182,8 +184,8 @@ function timeTraces() {
         omega: term.omega,
         coefficient: filteredTerm(term.coefficient, term.omega),
       }));
-      tracesInput.push({ evaluate: (t) => synthesise(selected, t).re, className: 'plot-violet plot-component' });
-      tracesOutput.push({ evaluate: (t) => synthesise(response, t).re, className: 'plot-violet plot-component' });
+      tracesInput.push({ evaluate: (t) => synthesise(selected, t).re, className: 'plot-part-1 plot-component' });
+      tracesOutput.push({ evaluate: (t) => synthesise(response, t).re, className: 'plot-part-1 plot-component' });
     }
   }
   toneKey.hidden = !showKey;
@@ -212,12 +214,17 @@ function updateSpectrum() {
   renderMathText(element(root, '#calculator-output-transform'), String.raw`\(Y(${argument})\)`);
   renderMathText(element(root, '#system-product-formula'), String.raw`\(Y(${argument})=H(${argument})X(${argument})\)`);
   const slice = laplace ? sigma.valueAsNumber : 0;
-  sigma.closest('label')!.hidden = !laplace;
   highlightTone.closest('label')!.hidden = fourier.kind !== 'lines';
-  element<HTMLOutputElement>(root, '#calc-sigma-value').value = displayNumber(sigma.valueAsNumber) + ' s⁻¹';
+  showValue(sigma, element(root, '#calc-sigma-value'), displayNumber(sigma.valueAsNumber) + ' s⁻¹');
   spectrumX = signalSpectrum(input, laplace ? 'laplace' : 'fourier', slice, omegaLimit);
   const spectrumY = filteredSpectrum(spectrumX, system, slice);
   const showTransfer = systemPlot.value === 'transfer';
+  // A signal without a region of convergence has no slice to choose.
+  const noTransform = laplace && !input.laplace;
+  const useLaplace = !laplace && spectrumX.kind === 'unavailable';
+  spectrumHelp.hidden = !noTransform && !useLaplace;
+  spectrumHelp.textContent = useLaplace ? 'Use the Laplace transform' : 'Try a unit step';
+  sigma.closest('label')!.hidden = !laplace || (noTransform && !showTransfer);
   bodePlot.hidden = showTransfer;
   transferPlot.hidden = !showTransfer;
   const response = system;
@@ -274,12 +281,15 @@ function drawImpulse() {
   const { omega } = system.settings;
   const timeScale = system.key === 'delay' ? 1 : Math.max(2, Math.min(22, omega)) / omega;
   const x = [-0.35 * timeScale, 3.2 * timeScale] as const;
-  const maxValue = Math.max(0.001, ...system.atoms.map(({ weight }) => Math.abs(weight)),
-    ...Array.from({ length: 161 }, (_, n) => Math.abs(system.regular(n * x[1] / 160))));
+  const peak = [...system.atoms.map(({ weight }) => weight), ...Array.from({ length: 2001 }, (_, n) => system.regular(n * x[1] / 2000))]
+    .reduce((largest, value) => Math.abs(value) > Math.abs(largest) ? value : largest, 0);
+  const maxValue = Math.max(0.001, Math.abs(peak));
+  // The scale follows the system, so name the peak.
+  const yTicks = [{ value: peak, label: frequencyNumber.format(peak).replace('-', '−') }];
   const xTicks = timeScale === 1 ? undefined : [0, 1, 2, 3].map((t) => ({
     value: t * timeScale, label: frequencyNumber.format(t * timeScale),
   }));
-  frequencyPanels.impulse.update({ x, xTicks, y: [-1.1 * maxValue, 1.1 * maxValue], xLabel: 't (s)',
+  frequencyPanels.impulse.update({ x, xTicks, yTicks, y: [-1.1 * maxValue, 1.1 * maxValue], xLabel: 't (s)',
     traces: [{ evaluate: system.regular, className: 'plot-violet', breaks: [0] }],
     stems: system.atoms.map((atom) => ({ x: atom.t, y: atom.weight, className: 'plot-violet' })), stemsAreImpulses: true,
   });
@@ -318,7 +328,7 @@ function drawConvolution() {
   const t = convolutionTime.valueAsNumber;
   const values = causalConvolution(input, system, t);
   if (!values) return;
-  element<HTMLOutputElement>(root, '#convolution-time-value').value = displayNumber(t) + ' s';
+  showValue(convolutionTime, element(root, '#convolution-time-value'), displayNumber(t) + ' s');
   const note = element<HTMLElement>(root, '#convolution-note');
   const impulses = system.atoms.map((atom) => ({ x: t - atom.t, y: atom.weight, className: 'plot-violet' }));
   const lambda = [Math.min(-1.05, input.finiteStart! - 0.2, ...impulses.map(({ x }) => x - 0.2)),
@@ -367,12 +377,11 @@ function refreshControls() {
   delay.closest('label')!.hidden = systemKey !== 'delay';
   for (const [field, suffix] of [
     [inputOmega, ' rad/s'], [inputWidth, ' s'], [q, ''], [delay, ' s'],
-  ] as const) element<HTMLOutputElement>(root, '#' + field.id + '-value').value = displayNumber(field.valueAsNumber) + suffix;
+  ] as const) showValue(field, element(root, '#' + field.id + '-value'), displayNumber(field.valueAsNumber) + suffix);
   const title = systemOmega.closest('label')!.querySelector('.field-title')!;
   title.firstChild!.textContent = systemKey.startsWith('rlc') ? 'Natural frequency ' : 'Cutoff angular frequency ';
   const frequency = frequencyNumber.format(system.settings.omega);
-  element<HTMLOutputElement>(root, '#system-omega-value').value = frequency + ' rad/s';
-  systemOmega.setAttribute('aria-valuetext', frequency + ' radians per second');
+  showValue(systemOmega, element(root, '#system-omega-value'), frequency + ' rad/s');
   for (const button of systemChoices.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.system === systemKey));
   }
@@ -398,6 +407,21 @@ function recompute() {
   refreshConvolution();
 }
 
+function chooseInput(key: SignalKey) {
+  inputChoice.value = key;
+  markCustom();
+  recompute();
+}
+
+spectrumHelp.addEventListener('click', () => {
+  sigma.value = sigma.defaultValue;
+  if (mode.value === 'laplace') chooseInput('step');
+  else {
+    mode.value = 'laplace';
+    updateSpectrum();
+  }
+  mode.focus();
+});
 preset.addEventListener('change', () => { applyPreset(preset.value); recompute(); });
 for (const field of [inputChoice, inputOmega, inputWidth, systemOmega, q, delay]) {
   field.addEventListener('input', () => { markCustom(); recompute(); });
@@ -407,10 +431,11 @@ highlightTone.addEventListener('change', drawTime);
 systemPlot.addEventListener('change', updateSpectrum);
 convolutionToggle.addEventListener('click', () => {
   if (convolutionUnavailable()) {
-    preset.value = 'pulse';
-    applyPreset(preset.value);
+    chooseInput('rectangle');
     convolutionPanel.hidden = false;
-    recompute();
+    refreshConvolution();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    convolutionPanel.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
   } else {
     convolutionPanel.hidden = !convolutionPanel.hidden;
     refreshConvolution();
