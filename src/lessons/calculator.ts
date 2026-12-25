@@ -6,6 +6,7 @@ import { causalConvolution, filteredSpectrum, makeSystem, systemNames, systemOut
 import type { System, SystemKey, SystemSettings, TimeResponse } from '../math/systems';
 import { inRoc } from '../math/transforms';
 import type { SpectrumData } from '../math/transforms';
+import { decibels, mountTransferSurface, rootText } from '../renderers/transfer-surface';
 import { mountPlot } from '../visualization/lesson-plot';
 import type { Trace, XY } from '../visualization/lesson-plot';
 import { schematic } from './calculator-diagram';
@@ -31,6 +32,7 @@ const toneKey = element<HTMLElement>(root, '#calc-tone-key');
 const systemPlot = element<HTMLSelectElement>(root, '#calculator-system-plot');
 const bodePlot = element<HTMLElement>(root, '#calculator-bode');
 const transferPlot = element<HTMLElement>(root, '#calculator-system-spectrum');
+const surfacePlot = element<HTMLElement>(root, '#calculator-surface');
 const convolutionPanel = element<HTMLElement>(root, '#convolution-panel');
 const convolutionToggle = element<HTMLButtonElement>(root, '#convolution-toggle');
 const convolutionAvailability = element<HTMLElement>(root, '#convolution-availability');
@@ -87,7 +89,10 @@ const spectra = mountCalculatorSpectra(root, (frequency) => {
   currentFrequency = frequency;
   drawTime();
   drawBode();
+  drawSurface();
 });
+const surface = mountTransferSurface(surfacePlot, spectra.select);
+element<SVGSVGElement>(surfacePlot, 'svg').addEventListener('keydown', spectra.stepFrequency);
 
 function applyPreset(name: string) {
   const patch = presets[name];
@@ -130,6 +135,8 @@ function restore() {
     systemOmega.value = String(Math.log10(cutoff));
   }
   if (query.get('view') === 'laplace') mode.value = 'laplace';
+  const plot = query.get('plot');
+  if (plot && [...systemPlot.options].some((option) => option.value === plot)) systemPlot.value = plot;
   currentFrequency = inputOmega.valueAsNumber;
   markCustom();
 }
@@ -140,6 +147,7 @@ function share() {
   url.searchParams.set('input', inputChoice.value);
   url.searchParams.set('system', systemKey);
   url.searchParams.set('view', mode.value);
+  url.searchParams.set('plot', systemPlot.value);
   for (const [name, field] of Object.entries(shareFields)) url.searchParams.set(name, field.value);
   url.searchParams.set('wc', String(systemFrequency()));
   const box = element<HTMLInputElement>(root, '#calc-share-url');
@@ -221,12 +229,15 @@ function updateSpectrum() {
   const showTransfer = systemPlot.value === 'transfer';
   // A signal without a region of convergence has no slice to choose.
   const noTransform = laplace && !input.laplace;
+  const showSurface = systemPlot.value === 'surface';
   const useLaplace = !laplace && spectrumX.kind === 'unavailable';
   spectrumHelp.hidden = !noTransform && !useLaplace;
   spectrumHelp.textContent = useLaplace ? 'Use the Laplace transform' : 'Try a unit step';
-  sigma.closest('label')!.hidden = !laplace || (noTransform && !showTransfer);
+  sigma.closest('label')!.hidden = !laplace || (noTransform && !showTransfer && !showSurface);
   bodePlot.hidden = showTransfer;
   transferPlot.hidden = !showTransfer;
+  surfacePlot.hidden = !showSurface;
+  bodePlot.classList.toggle('magnitude-only', showSurface);
   const response = system;
   const transfer: SpectrumData | null = showTransfer
     ? inRoc(response.roc, slice)
@@ -234,6 +245,18 @@ function updateSpectrum() {
       : { kind: 'unavailable', reason: 'This slice falls outside the causal ROC of the system.' }
     : null;
   spectra.set(spectrumX, spectrumY, transfer, omegaLimit, currentFrequency);
+}
+
+function drawSurface() {
+  if (surfacePlot.hidden) return;
+  const slice = mode.value === 'laplace' ? sigma.valueAsNumber : 0;
+  surface.update({ system, sigma: slice, omega: currentFrequency, omegaLimit });
+  const poles = !system.poles.length ? 'No poles' : (system.poles.length > 1 ? 'Poles ' : 'Pole ') + rootText(system.poles);
+  element(root, '#surface-roots').textContent = poles + (system.zeros.length ? ' · Zero ' + rootText(system.zeros) : '');
+  const value = decibels(system.transfer({ re: slice, im: currentFrequency }));
+  element(root, '#surface-value').textContent = inRoc(system.roc, slice)
+    ? displayNumber(value) + ' dB at ' + (slice ? 's = ' + displayNumber(slice) + (currentFrequency < 0 ? ' − ' : ' + ') + displayNumber(Math.abs(currentFrequency)) + 'j'
+      : displayNumber(currentFrequency) + ' rad/s') : 'Slice outside the ROC';
 }
 
 function drawBode() {
@@ -265,6 +288,7 @@ function drawBode() {
   const phasePadding = Math.max(7, (phaseTicks[2] - phaseTicks[0]) * 0.08);
   const axes = { x: logWindow, xLabel: 'ω (rad/s)', xTicks, guides };
   frequencyPanels.magnitude.update({ ...axes, y: [magnitudeFloor, 15], yLabel: 'Magnitude (dB)', yTicks: ticks(magnitudeTicks),
+    ...(guides.length ? { point: { x: selected, y: decibelsAt(selected), className: 'plot-violet' } } : {}),
     traces: [{ className: 'plot-violet', evaluate: decibelsAt }],
   });
   frequencyPanels.phase.update({ ...axes,

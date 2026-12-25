@@ -266,6 +266,22 @@
 #calculator-system-spectrum { --curve-color: var(--series); }
 .calculator-bode-plots { display: grid; gap: 0.45rem; }
 .calculator-bode-plots .lesson-plot { height: calc((var(--scene-height) - 0.45rem) / 2); }
+.magnitude-only { margin-top: 0.45rem; }
+.magnitude-only .lesson-plot { height: 6rem; }
+.magnitude-only #system-phase { display: none; }
+.surface-stage { position: relative; height: clamp(15rem, 33svh, 21rem); }
+/* The canvas reads its colors from these properties. */
+.surface-stage canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0.25rem;
+  color: var(--system); background-color: var(--plot-bg); outline: 0 solid var(--muted);
+}
+.surface-stage .scene { position: relative; height: 100%; background: none; }
+.surface-pole { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.surface-zero { fill: var(--plot-bg); stroke: var(--ink); stroke-width: 1.8; }
+.surface-probe { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.surface-point { fill: var(--system); stroke: var(--plot-bg); stroke-width: 1.6; }
+.surface-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; margin-top: 0.45rem; }
+.surface-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0.35rem 0 0; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .calculator-bode-plots .lesson-plot .series.plot-guide { stroke: var(--ink); stroke-width: 1.25; stroke-dasharray: 3 3; }
 .calculator-convolution {
   grid-area: convolution; min-width: 0; padding-top: 0.65rem;

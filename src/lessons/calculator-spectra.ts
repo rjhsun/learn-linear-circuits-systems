@@ -82,23 +82,24 @@ export function mountCalculatorSpectra(root: HTMLElement, onProbe: (omega: numbe
     if (prepared && 'reason' in prepared) renderMathText(view.unavailable, prepared.reason);
   }
 
-  for (const { svg } of views) {
-    svg.addEventListener('keydown', (event) => {
-      if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
-      const active = activeSpectrum();
-      if (!active) return;
-      event.preventDefault();
-      const frequencies = active.spectrum.kind === 'lines'
-        ? active.spectrum.lines.map((line) => line.omega)
-        : active.samples.flatMap((sample) => sample.value ? [sample.omega] : []);
-      const direction = event.key === 'PageUp' ? 1 : -1;
-      frequencies.sort((a, b) => direction * (a - b));
-      const next = frequencies.find((candidate) => direction * (candidate - omega) > 1e-9);
-      if (next !== undefined) selectFrequency(next, true);
-    });
+  function stepFrequency(event: KeyboardEvent) {
+    if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
+    const active = activeSpectrum();
+    if (!active) return;
+    event.preventDefault();
+    const frequencies = active.spectrum.kind === 'lines'
+      ? active.spectrum.lines.map((line) => line.omega)
+      : active.samples.flatMap((sample) => sample.value ? [sample.omega] : []);
+    const direction = event.key === 'PageUp' ? 1 : -1;
+    frequencies.sort((a, b) => direction * (a - b));
+    const next = frequencies.find((candidate) => direction * (candidate - omega) > 1e-9);
+    if (next !== undefined) selectFrequency(next, true);
   }
+  for (const { svg } of views) svg.addEventListener('keydown', stepFrequency);
 
   return {
+    stepFrequency,
+    select: (request: number) => selectFrequency(request, true),
     set(input: SpectrumData, output: SpectrumData, transfer: SpectrumData | null, limit: number, request: number) {
       const prepared = [prepareSpectrum(input, limit), prepareSpectrum(output, limit)];
       // Both plots use the same units per world-space length, even when the system attenuates every line.

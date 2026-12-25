@@ -24,6 +24,8 @@ export interface System {
   key: SystemKey;
   settings: SystemSettings;
   roc: Roc;
+  poles: readonly Complex[];
+  zeros: readonly Complex[];
   transfer: (s: Complex) => Complex;
   regular: (t: number) => number;
   atoms: readonly Atom[];
@@ -56,14 +58,14 @@ export function secondOrderKernel(t: number, omega: number, q: number) {
 export function makeSystem(key: SystemKey, settings: SystemSettings): System {
   const { omega, quality, delay } = settings;
   if (key === 'delay') {
-    return { key, settings, roc: entire, regular: () => 0, atoms: [{ t: delay, weight: 1 }],
+    return { key, settings, roc: entire, poles: [], zeros: [], regular: () => 0, atoms: [{ t: delay, weight: 1 }],
       transfer: (s) => exp(scale(s, -delay)), step: (t) => unitStep(t - delay),
       transferFunctionTex: String.raw`H(s)=e^{-s\tau^{\mathrm d}}`,
       frequencyResponseTex: String.raw`H(j\omega)=e^{-j\omega\tau^{\mathrm d}}` };
   }
   if (key === 'rcLow' || key === 'rcHigh') {
     const low = key === 'rcLow';
-    return { key, settings, roc: rightOf(-omega),
+    return { key, settings, roc: rightOf(-omega), poles: [real(-omega)], zeros: low ? [] : [real(0)],
       transfer: (s) => divide(low ? real(omega) : s, add(s, real(omega))),
       regular: (t) => t >= 0 ? (low ? 1 : -1) * omega * Math.exp(-omega * t) : 0,
       atoms: low ? [] : [{ t: 0, weight: 1 }],
@@ -74,9 +76,11 @@ export function makeSystem(key: SystemKey, settings: SystemSettings): System {
   const low = key === 'rlcLow';
   const a = omega / (2 * quality);
   const rightmost = a > omega ? -(omega ** 2) / (a + Math.sqrt(a ** 2 - omega ** 2)) : -a;
+  const offset = Math.sqrt(Math.abs(omega ** 2 - a ** 2));
+  const poles = a > omega ? [real(rightmost), real(-a - offset)] : [{ re: -a, im: offset }, { re: -a, im: -offset }];
   const kernel = (t: number) => secondOrderKernel(t, omega, quality);
   return {
-    key, settings, roc: rightOf(rightmost), atoms: [],
+    key, settings, roc: rightOf(rightmost), atoms: [], poles, zeros: low ? [] : [real(0)],
     transfer: (s) => divide(low ? real(omega ** 2) : scale(s, 2 * a),
       add(add(multiply(s, s), scale(s, 2 * a)), real(omega ** 2))),
     regular: (t) => low ? omega ** 2 * kernel(t).k : 2 * a * kernel(t).derivative,

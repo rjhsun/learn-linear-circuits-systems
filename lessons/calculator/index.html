@@ -168,7 +168,24 @@
           <select id="calculator-system-plot" aria-label="System plot">
             <option value="bode">Bode plot</option>
             <option value="transfer">Complex transfer function</option>
+            <option value="surface">Magnitude surface</option>
           </select>
+          <div id="calculator-surface" class="calculator-surface" hidden>
+            <div class="surface-stage">
+              <canvas aria-hidden="true"></canvas>
+              <svg class="scene" role="img" tabindex="0" aria-label="Magnitude surface of the transfer function" aria-describedby="surface-keys" aria-keyshortcuts="PageUp PageDown"></svg>
+            </div>
+            <span class="screen-reader" id="surface-keys">Use arrow keys to rotate, Home to reset and Page Up or Page Down to select a frequency.</span>
+            <div class="surface-actions">
+              <div class="control-row" role="group" aria-label="Surface view">
+                <button type="button" data-surface-view="oblique" aria-pressed="true">3D</button>
+                <button type="button" data-surface-view="above" aria-pressed="false">Above</button>
+                <button type="button" data-surface-view="along" aria-pressed="false">Along σ</button>
+              </div>
+              <label class="checkbox-label"><input type="checkbox" data-surface-whole> Whole surface</label>
+            </div>
+            <p class="surface-note"><span id="surface-roots"></span><span id="surface-value"></span></p>
+          </div>
           <div id="calculator-bode" class="calculator-bode-plots">
             <div id="system-magnitude"></div>
             <div id="system-phase"></div>
@@ -186,6 +203,7 @@
           <p class="plot-note" id="calculation-note" hidden></p>
           <p>On a valid Fourier or Laplace slice, <span id="system-product-formula"><span data-tex="Y(j\omega)=H(j\omega)X(j\omega)">Y(jω) = H(jω)X(jω)</span></span>. The spectral arrows for periodic signals represent impulse weights <span data-tex="2\pi c_k">2πcₖ</span>.</p>
           <p>The dashed gray trace in the output plot is the original input.</p>
+          <p>The magnitude surface shows <span data-tex="|H(s)|">|H(s)|</span> in decibels over the complex plane. The cut edge at <span data-tex="\sigma=0">σ = 0</span> holds the same values as the Bode magnitude plot, on a linear frequency axis. × marks a pole and ○ marks a zero. Contour lines are 10 dB apart. The surface fades outside the region of convergence.</p>
           <p id="system-impulse-note"></p>
           <p>In the convolution view, the shaded overlap gives the ordinary part of <span data-tex="\int x(\lambda)h(t-\lambda)\,d\lambda">∫ x(λ)h(t−λ) dλ</span>. Impulse contributions are added analytically.</p>
         </div>
