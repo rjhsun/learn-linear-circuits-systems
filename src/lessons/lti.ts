@@ -33,12 +33,13 @@ controls(shift, () => {
 const contrast = element<HTMLElement>(document, '#contrasts');
 const type = element<HTMLSelectElement>(contrast, '#contrast-case');
 const parameter = element<HTMLInputElement>(contrast, '#contrast-parameter');
-const prompt = element<HTMLElement>(contrast, '#contrast-prompt');
 const parameterLabel = element<HTMLElement>(contrast, '#contrast-parameter-label');
 const parameterValue = element<HTMLOutputElement>(contrast, '#contrast-parameter-value');
 const clockKey = element<HTMLElement>(contrast, '#contrast-clock-key');
 const changeBlocks = contrast.querySelectorAll('[data-change]');
 const systemBlocks = contrast.querySelectorAll('[data-system-name]');
+const changeFirst = element<HTMLElement>(contrast, '[data-order=change-first]');
+const systemFirst = element<HTMLElement>(contrast, '[data-order=system-first]');
 const classifications = contrast.querySelectorAll('[data-system-kind]');
 const sharedInput = mountPlot(element(contrast, '#contrast-input'), 'Shared triangular input');
 const changed = mountPlot(element(contrast, '#contrast-intermediate-a'), 'Intermediate waveform after the change');
@@ -66,13 +67,14 @@ function drawContrast() {
   const system = clockMode ? (waveform: Waveform) => (t: number) => waveform(t) * clock(t)
     : (waveform: Waveform) => (t: number) => waveform(t) ** 2;
 
-  prompt.textContent = (clockMode ? 'Change the delay.' : 'Move the scale away from 1.') + ' Swapping the order changes the result.';
   parameterLabel.textContent = clockMode ? 'Input delay' : 'Input scale';
   if (clockMode) showValue(parameter, parameterValue, formatted + ' ms');
   else showValue(parameter, parameterValue, '×' + formatted, formatted + ' times');
   for (const block of changeBlocks) block.textContent = clockMode ? 'Delay ' + formatted + ' ms' : 'Scale ×' + formatted;
   for (const block of systemBlocks) block.textContent = clockMode ? 'Multiply by clock' : 'Square';
   for (const label of classifications) label.textContent = clockMode ? 'Linear but time-varying' : 'Nonlinear';
+  changeFirst.textContent = clockMode ? 'Delayed, then multiplied' : 'Scaled, then squared';
+  systemFirst.textContent = clockMode ? 'Multiplied, then delayed' : 'Squared, then scaled';
   clockKey.hidden = !clockMode;
   for (const plot of [sharedInput, changed]) {
     if (clockMode) plot.svg.setAttribute('aria-describedby', clockKey.id);

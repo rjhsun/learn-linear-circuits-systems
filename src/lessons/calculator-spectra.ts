@@ -12,6 +12,8 @@ type PreparedSpectrum = Exclude<ReturnType<typeof prepareSpectrum>, { reason: st
 export function mountCalculatorSpectra(root: HTMLElement, onProbe: (omega: number) => void) {
   const presets = element<HTMLElement>(root, '#calculator-camera');
   const status = element<HTMLElement>(root, '#calculator-spectrum-status');
+  const stepper = element<HTMLElement>(root, '#calc-frequency');
+  const readout = element<HTMLOutputElement>(root, '#calc-frequency-value');
   let omega = 0;
   let sampledLimit = 0;
 
@@ -72,7 +74,8 @@ export function mountCalculatorSpectra(root: HTMLElement, onProbe: (omega: numbe
     }
     stage.invalidate();
     onProbe(omega);
-    if (announce) status.textContent = 'Selected frequency ' + displayNumber(omega) + ' rad/s';
+    readout.value = displayNumber(omega) + ' rad/s';
+    if (announce) status.textContent = 'Selected frequency ' + readout.value;
   }
 
   function setView(view: typeof views[number], prepared: ReturnType<typeof prepareSpectrum> | null) {
@@ -82,18 +85,25 @@ export function mountCalculatorSpectra(root: HTMLElement, onProbe: (omega: numbe
     if (prepared && 'reason' in prepared) renderMathText(view.unavailable, prepared.reason);
   }
 
-  function stepFrequency(event: KeyboardEvent) {
-    if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
+  function moveFrequency(direction: number) {
     const active = activeSpectrum();
     if (!active) return;
-    event.preventDefault();
     const frequencies = active.spectrum.kind === 'lines'
       ? active.spectrum.lines.map((line) => line.omega)
       : active.samples.flatMap((sample) => sample.value ? [sample.omega] : []);
-    const direction = event.key === 'PageUp' ? 1 : -1;
     frequencies.sort((a, b) => direction * (a - b));
     const next = frequencies.find((candidate) => direction * (candidate - omega) > 1e-9);
     if (next !== undefined) selectFrequency(next, true);
+  }
+
+  function stepFrequency(event: KeyboardEvent) {
+    if (event.key !== 'PageUp' && event.key !== 'PageDown') return;
+    if (!activeSpectrum()) return;
+    event.preventDefault();
+    moveFrequency(event.key === 'PageUp' ? 1 : -1);
+  }
+  for (const button of stepper.querySelectorAll('button')) {
+    button.addEventListener('click', () => moveFrequency(Number(button.dataset.step)));
   }
   for (const { svg } of views) svg.addEventListener('keydown', stepFrequency);
 
@@ -118,7 +128,7 @@ export function mountCalculatorSpectra(root: HTMLElement, onProbe: (omega: numbe
       });
       // H uses the same frequency axis, with its own scale for dimensionless gain.
       setView(transferView, transfer && prepareSpectrum(transfer, omegaLimit));
-      presets.hidden = !activeSpectrum();
+      presets.hidden = stepper.hidden = !activeSpectrum();
       selectFrequency(request);
     },
   };

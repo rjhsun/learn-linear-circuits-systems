@@ -98,9 +98,6 @@ function render() {
     : Number.isFinite(roc.upper)
       ? String.raw`ROC: \(${mathNumber(roc.lower)} < \sigma < ${mathNumber(roc.upper)}\).`
       : String.raw`ROC: \(\sigma > ${mathNumber(roc.lower)}\).`;
-  element(root, '#explorer-prompt').textContent = usesWidth.includes(key) && !laplace
-    ? 'Narrow the pulse. Its spectrum drops and spreads out.'
-    : 'Change the signal and compare it with its spectrum.';
   const formula = element<HTMLElement>(root, '#explorer-formula');
   const transform = laplace ? 'X(s)' : String.raw`X(j\omega)`;
   const expression = laplace ? laplaceExpressions[key]

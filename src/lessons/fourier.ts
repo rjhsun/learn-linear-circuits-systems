@@ -24,9 +24,6 @@ controls(harmonics, () => {
   showValue(focus, element(harmonics, '#series-focus-value'), focus.value);
   focus.disabled = !showFocus.checked;
   focusKey.hidden = !showFocus.checked;
-  element(harmonics, '#series-prompt').textContent = wave === 'triangle'
-    ? 'Raise N. The sum closes in on the triangle without any overshoot.'
-    : 'Raise N. The overshoot narrows but never disappears.';
   const terms = harmonicTerms(wave, tau, n);
   const traces = [
     { evaluate: (t: number) => periodicValue(wave, t), className: 'plot-reference',
@@ -90,9 +87,6 @@ controls(duration, () => {
   const burst = example.value === 'burst';
   for (const field of [length, carrier, allTime]) field.closest('label')!.hidden = !burst;
   length.disabled = burst && allTime.checked;
-  element(duration, '#band-prompt').textContent = burst
-    ? 'Lengthen the burst. Its spectrum narrows around the carrier frequency.'
-    : 'Widen the band. The time signal gets narrower and taller.';
   band.closest('label')!.hidden = burst;
   const omega = band.valueAsNumber;
   const width = length.valueAsNumber;

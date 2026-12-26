@@ -1,10 +1,9 @@
 import type { SystemKey } from '../math/systems';
-import { label } from '../visualization/scene-svg';
 
 export function schematic(key: SystemKey): string {
   const wire = 'circuit-wire';
   if (key === 'delay') return '<path class="' + wire + '" d="M5 18H31m57 0h27M31 6h57v24H31z"/>'
-    + label({ x: 59, y: 22 }, 'τd', 'circuit-label');
+    + '<text class="circuit-label" x="59" y="22" text-anchor="middle"><tspan class="variable">τ</tspan><tspan class="variable subscript" dy="2.5">d</tspan></text>';
   const top = key === 'rcLow'
     ? 'M5 9H24l4 -4 5 8 5 -8 5 8 5 -8 5 8 4 -4h58'
     : key === 'rcHigh' ? 'M5 9H37m0 -6v12m6 -12v12m0 -6h72'

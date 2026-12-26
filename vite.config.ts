@@ -17,17 +17,16 @@ function template(name: string): string {
   return readFileSync(new URL('./src/templates/' + name + '.html', import.meta.url), 'utf8');
 }
 
-function lessonFigure(markup: string, prompt: string): string {
-  return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"')
-    .replace('</header>', '</header>\n      <p class="figure-prompt">' + prompt + '</p>');
+function lessonFigure(markup: string): string {
+  return markup.replace(' class="renderer-figure"', ' class="renderer-figure lesson-figure"');
 }
 
 function rendererMarkup(kind: string, mode: string): string {
   const markup = template(kind).replace('<!-- helix-details -->', () => mode === 'laplace' ? template('laplace-helix-details') : '');
-  if (mode === 'rotation') return lessonFigure(markup, 'Switch between Real, Imaginary and End-on. One helix gives a cosine, a sine and a circle.')
+  if (mode === 'rotation') return lessonFigure(markup)
     .replace('>Complex helix</h2>', String.raw`>The complex exponential: <span data-tex="e^{j\omega t}">e^(jωt)</span></h2>`)
     .replace(/\s*<option value="laplace">[^<]+<\/option>/, '');
-  if (mode === 'laplace') return lessonFigure(markup, 'Change the growth rate. The rotation stays the same while the envelope grows or decays.')
+  if (mode === 'laplace') return lessonFigure(markup)
     .replace('>Complex helix</h2>',
       String.raw`>Complex exponential with growth/decay: <span data-tex="e^{st}=e^{\sigma t}e^{j\omega t}">e^(st) = e^(σt)e^(jωt)</span></h2>`)
     .replace(/<select id="helix-example">[\s\S]*?<\/select>/,
@@ -36,7 +35,7 @@ function rendererMarkup(kind: string, mode: string): string {
   if (kind === 'complex-spectrum') {
     if (mode === 'lesson') {
       const controls = template('spectrum-tone-controls');
-      return lessonFigure(markup, 'Switch to Sine. Its two lines are imaginary and point in opposite directions.')
+      return lessonFigure(markup)
         .replace('lesson-figure"', 'lesson-figure spectrum-lesson"')
         .replace(/<label class="example-control" for="spectrum-example">[\s\S]*?<\/label>/, spectrumSignalButtons)
         .replace('<!-- spectrum-tone-controls -->', controls)

@@ -19,10 +19,7 @@
     </header>
 
     <figure class="demo" id="superposition" aria-labelledby="figure-title">
-      <div class="figure-header">
-        <h2 id="figure-title">Superposition</h2>
-      <p class="figure-prompt">Change either weight. The response to the sum always equals the sum of the responses.</p>
-      </div>
+      <h2 id="figure-title">Superposition</h2>
       <noscript>
         <style>.experiment-grid { display: none }</style>
         <p class="no-script">Enable JavaScript to mix the pulses.</p>
@@ -39,14 +36,14 @@
               <h3 class="row-heading">First pulse</h3>
             </div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
-          <div class="plot" id="first-input" role="img" aria-label="First input. A rectangular pulse rises abruptly, stays level, then returns to zero.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+          <div class="plot unweighted" id="first-input" role="img" aria-label="First input. A rectangular pulse rises abruptly, stays level, then returns to zero.">
+            <svg viewBox="0 22 400 36" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace first" data-trace="main" />
             </svg>
           </div>
-          <div class="plot" id="first-output" role="img" aria-label="First output. A rounded rise and a decaying tail from the rectangular pulse.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+          <div class="plot unweighted" id="first-output" role="img" aria-label="First output. A rounded rise and a decaying tail from the rectangular pulse.">
+            <svg viewBox="0 22 400 36" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace reference" data-trace="reference" />
               <path class="trace first" data-trace="main" />
@@ -60,14 +57,14 @@
               <h3 class="row-heading">Second pulse</h3>
             </div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
-          <div class="plot" id="second-input" role="img" aria-label="Second input. A trapezoidal pulse rises and falls gradually.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+          <div class="plot unweighted" id="second-input" role="img" aria-label="Second input. A trapezoidal pulse rises and falls gradually.">
+            <svg viewBox="0 22 400 36" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace second" data-trace="main" />
             </svg>
           </div>
-          <div class="plot" id="second-output" role="img" aria-label="Second output. The response follows the trapezoidal pulse and decays after it ends.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+          <div class="plot unweighted" id="second-output" role="img" aria-label="Second output. The response follows the trapezoidal pulse and decays after it ends.">
+            <svg viewBox="0 22 400 36" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace reference" data-trace="reference" />
               <path class="trace second" data-trace="main" />
@@ -110,13 +107,13 @@
             </div>
             <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
           <div class="plot" id="combined-input" role="img" aria-label="Combined input. The first and second pulses are added with weights A and B.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+            <svg viewBox="0 4 400 92" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace input total" data-trace="main" />
             </svg>
           </div>
           <div class="plot" id="combined-output" role="img" aria-label="Combined output. A solid line shows the response to the combined input. Dashed lines show each weighted response.">
-            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+            <svg viewBox="0 4 400 92" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50H400" class="zero-line" />
               <path class="trace reference" data-trace="reference" />
             <path class="trace first weighted" data-trace="first" />
@@ -131,6 +128,7 @@
           <span><span>0</span><span data-tex="t \to">t →</span></span>
         </div>
         <ul class="trace-key" aria-label="Weighted output traces">
+          <li><span class="swatch reference"></span> Input</li>
           <li><span class="swatch first weighted"></span> <span><span data-tex="A\times">A ×</span> first response</span></li>
           <li><span class="swatch second weighted"></span> <span><span data-tex="B\times">B ×</span> second response</span></li>
           <li><span class="swatch output"></span> <span>Sum</span></li>
@@ -151,19 +149,16 @@
 
     <section class="lesson-figure" id="time-shift" aria-labelledby="time-shift-title">
       <h2 id="time-shift-title">Time invariance</h2>
-      <p class="figure-prompt">Slide the delay. The output moves by the same amount and keeps its shape.</p>
       <div class="figure-controls"><label class="field" for="shift-delay"><span class="field-title">Input delay <output id="shift-delay-value" for="shift-delay" aria-live="off">1.4 ms</output></span><input id="shift-delay" type="range" min="0" max="4" step="0.1" value="1.4"></label></div><div class="signal-flow">
         <div class="flow-input"><p class="mini-caption">Input</p><div id="shift-in"></div></div>
         <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>Linear system</strong></div><span class="connection" aria-hidden="true"></span></div>
         <div class="flow-output"><p class="mini-caption">Output</p><div id="shift-out"></div></div>
       </div>
       <div class="plot-key"><span><i class="plot-reference"></i>Original</span><span><i class="plot-blue"></i>Delayed input</span><span><i class="plot-orange"></i>Delayed output</span></div>
-      <p class="figure-link"><a href="lessons/calculator/?v=1&amp;input=rectangle&amp;system=rcLow">Send a pulse through a real circuit <span aria-hidden="true">→</span></a></p>
       <details class="math-details"><summary>Mathematical details</summary><div class="math-body"><p>Delaying the input by <span data-tex="d">d</span> gives the delayed response <span data-tex="y(t-d)">y(t − d)</span>. The RC low-pass starts at rest.</p></div></details>
     </section>
     <section class="lesson-figure" id="contrasts" aria-labelledby="contrasts-title">
       <h2 id="contrasts-title">Non-LTI example</h2>
-      <p class="figure-prompt" id="contrast-prompt">Move the scale away from 1. Swapping the order changes the result.</p>
       <div class="figure-controls">
         <label class="field">System
           <select id="contrast-case">
@@ -209,7 +204,7 @@
               <span class="connection" aria-hidden="true"></span>
             </div>
             <div class="contrast-stage">
-              <p class="mini-caption">Output A</p>
+              <p class="mini-caption" data-order="change-first">Scaled, then squared</p>
               <div id="contrast-a"></div>
             </div>
           </div>
@@ -232,7 +227,7 @@
               <span class="connection" aria-hidden="true"></span>
             </div>
             <div class="contrast-stage">
-              <p class="mini-caption">Output B</p>
+              <p class="mini-caption" data-order="system-first">Squared, then scaled</p>
               <div id="contrast-b"></div>
             </div>
           </div>

@@ -17,7 +17,6 @@
     <noscript><p class="reading-width">Enable JavaScript to change the waveforms.</p></noscript>
     <section class="lesson-figure" id="one-tone" aria-labelledby="one-tone-title">
       <h2 id="one-tone-title">One tone</h2>
-      <p class="figure-prompt">Drag the output phasor. Its length is the gain and its angle is the phase shift.</p>
       <div class="signal-flow one-tone-flow">
         <div class="flow-input"><p class="mini-caption">Input</p><div id="tone-input"></div></div>
         <div class="system-link"><span class="connection" aria-hidden="true"></span><div class="system-box"><strong>LTI system <span data-tex="H(j\omega)">H(jω)</span></strong><div class="tone-settings"><label class="field" for="tone-gain">
@@ -27,7 +26,7 @@
               <span class="field-title">Phase shift<output id="tone-phase-value" for="tone-phase" aria-live="off">−55°</output></span>
               <input id="tone-phase" aria-label="Phase shift" type="range" min="-180" max="180" step="1" value="-55">
             </label></div></div><span class="connection" aria-hidden="true"></span></div>
-        <div class="flow-output"><p class="mini-caption">Output</p><div id="tone-output"></div></div>
+        <div class="flow-output"><p class="mini-caption">Output <span class="plot-key"><span><i class="plot-reference" aria-hidden="true"></i>Input</span></span></p><div id="tone-output"></div></div>
       </div>
       <section class="tone-phasors" aria-labelledby="tone-phasors-title">
         <header class="tone-phasor-header">
@@ -45,7 +44,6 @@
           </div>
         </div>
       </section>
-      <p class="figure-link"><a href="../calculator/?v=1&amp;input=cosine&amp;system=rcLow">Send one tone through a real circuit <span aria-hidden="true">→</span></a></p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">
@@ -57,9 +55,8 @@
     </section>
     <section class="lesson-figure" id="three-tones" aria-labelledby="three-tones-title">
       <h2 id="three-tones-title">Three tones</h2>
-      <p class="figure-prompt">Press Phase only. Every gain is 1, yet the sum still changes shape.</p>
       <div class="mix-diagram">
-        <div class="mix-column-labels signal-flow"><span>Input</span><span></span><span>Output</span></div>
+        <div class="mix-column-labels signal-flow"><span>Input</span><span></span><span>Output <span class="plot-key"><span><i class="plot-reference" aria-hidden="true"></i>Input</span></span></span></div>
         <div class="mix-row signal-flow" data-tone>
           <div class="flow-input"><div id="mix-input-1"></div></div>
           <div class="system-link mix-system">
@@ -134,7 +131,6 @@
         <button type="button" id="phase-only">Phase only</button>
         <button type="button" id="mix-reset">Reset</button>
       </div>
-      <p class="figure-link"><a href="../calculator/?v=1&amp;input=mixture&amp;system=rcLow">Send three tones through a real circuit <span aria-hidden="true">→</span></a></p>
       <details class="math-details">
         <summary>Mathematical details</summary>
         <div class="math-body">

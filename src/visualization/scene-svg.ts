@@ -31,8 +31,11 @@ export function arrowHead(from: PlanePoint, to: PlanePoint, size: number, classN
   ]) + 'Z"/>';
 }
 
+const variables = /[ωλσ]|(?<![A-Za-z0-9])(?:[ckPTWXt](?![A-Za-z])|j(?=ω))/g;
+
 export function label(at: PlanePoint, text: string, className = 'axis-label', anchor = 'middle'): string {
-  const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replace(variables, '<tspan class="variable">$&</tspan>');
   return '<text class="' + className + '" x="' + pixel(at.x) + '" y="' + pixel(at.y)
     + '" text-anchor="' + anchor + '">' + escaped + '</text>';
 }

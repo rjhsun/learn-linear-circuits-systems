@@ -86,7 +86,7 @@ export function orthographicProjector(camera: Quaternion, { width, height }: Vie
   const vertical = rotateVector(camera, yAxis);
   const toward = rotateVector(camera, zAxis);
   // A fixed world-space radius keeps zoom independent of orientation.
-  const scale = Math.max(1, Math.min(width - 38, height - 48) / 3.1);
+  const scale = Math.max(1, Math.min(width - 38, height - 48) / 2.9);
   return (point) => ({
     x: width / 2 + scale * dot(point, horizontal),
     y: height / 2 - scale * dot(point, vertical),

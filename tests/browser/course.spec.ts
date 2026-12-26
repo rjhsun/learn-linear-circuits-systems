@@ -29,6 +29,8 @@ test('all seven chapters deep-link, initialize and fit without horizontal overfl
   for (const [index, chapter] of lessons.entries()) {
     expect((await page.goto(lesson(chapter)))?.status()).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
+    // Figures stand alone. Only the course navigation links to other pages.
+    await expect(page.locator('main a, .figure-prompt')).toHaveCount(0);
     const trace = chapter === 'complex-frequency' ? '#euler-helices .helix-track' : 'svg[role=img] path.series';
     await expect(page.locator(trace).first()).toHaveAttribute('d', /^M/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -62,19 +64,6 @@ test('the contents menu closes on Escape and on an outside press', async ({ page
   await expect(menu).toBeVisible();
   await page.locator('h1').click();
   await expect(menu).toBeHidden();
-});
-
-test('lesson links open the matching calculator setup', async ({ page }) => {
-  for (const [chapter, figure, signal] of [
-    ['lti-fundamentals', '#time-shift', 'rectangle'], ['frequency-response', '#one-tone', 'cosine'],
-    ['frequency-response', '#three-tones', 'mixture'], ['fourier-synthesis', '#harmonics', 'square'],
-  ]) {
-    await page.goto(lesson(chapter));
-    await page.locator(figure + ' .figure-link a').click();
-    await expect(page.getByRole('heading', { name: 'LTI calculator', level: 1 })).toBeVisible();
-    await expect(page.locator('#calc-input')).toHaveValue(signal);
-    await expect(page.locator('#calculator-system-name')).toHaveText('RC low-pass');
-  }
 });
 
 test('choosing an option leaves the other controls in place', async ({ page }) => {
@@ -131,7 +120,7 @@ test('system blocks show each stage of the Non-LTI examples', async ({ page, isM
   const superposition = page.locator('.demo');
   await expect(superposition.getByRole('heading', { name: 'Superposition', level: 2 })).toBeVisible();
   await expect(superposition.getByText('Linear system', { exact: true })).toHaveCount(3);
-  const [plotHeight, figureHeight] = await superposition.evaluate((node) => [node.querySelector('.plot')!.clientHeight, node.clientHeight]);
+  const [plotHeight, figureHeight] = await superposition.evaluate((node) => [node.querySelector('#combined-output')!.clientHeight, node.clientHeight]);
   expect(plotHeight).toBeGreaterThanOrEqual(80);
   if (!isMobile) expect(figureHeight).toBeLessThanOrEqual(page.viewportSize()!.height);
 
@@ -155,6 +144,8 @@ test('system blocks show each stage of the Non-LTI examples', async ({ page, isM
   await expect(systemFirst.locator('[data-system-name]')).toHaveText('Square');
   await expect(classification).toHaveText(['Nonlinear', 'Nonlinear']);
   await expect(contrast.getByText('Fixed clock', { exact: true })).toBeHidden();
+  await expect(changeFirst.getByText('Scaled, then squared', { exact: true })).toBeVisible();
+  await expect(systemFirst.getByText('Squared, then scaled', { exact: true })).toBeVisible();
 
   const traces = contrast.locator('path.series');
   await expect(traces).toHaveCount(5);
@@ -179,6 +170,8 @@ test('system blocks show each stage of the Non-LTI examples', async ({ page, isM
   await settings.selectOption('clock');
   const clockDelay = contrast.getByRole('slider', { name: 'Input delay' });
   await expect(clockDelay).toHaveValue('0.9');
+  await expect(changeFirst.getByText('Delayed, then multiplied', { exact: true })).toBeVisible();
+  await expect(systemFirst.getByText('Multiplied, then delayed', { exact: true })).toBeVisible();
   await expect(classification).toHaveText(['Linear but time-varying', 'Linear but time-varying']);
   await expect(changeFirst.locator('[data-change]')).toHaveText('Delay 0.9 ms');
   await expect(systemFirst.locator('[data-system-name]')).toHaveText('Multiply by clock');
@@ -690,7 +683,7 @@ test('explorer preserves signal identity on a view switch and reconstructs from 
   await expect(page.locator('#explorer-roc .katex-mathml annotation')).toHaveText(String.raw`-1 < \sigma < 1`);
   await page.locator('#explorer-signal').selectOption('rectangle');
   await expect(formula).toHaveText(String.raw`X(s)=W e^{-s t_0}\operatorname{sinhc}(sW/2)`);
-  await page.getByText('Reconstruct a selected band').click();
+  await page.getByText('Reconstruct a selected frequency band').click();
   await expect(page.locator('#reconstruction-spectrum .band')).toBeVisible();
   await expect(page.locator('#reconstruction-time .plot-blue')).toHaveAttribute('d', /^M/);
 });
@@ -795,7 +788,7 @@ test('calculator keeps the physical waveform, reveals impulses, and loads valida
   await expect(page.locator('#system-delay')).toHaveValue('0.38');
 });
 
-test('the fallback example link stays clear of the title and prompt', async ({ page, isMobile }) => {
+test('the fallback example link stays clear of the title', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The examples sit beside the title on wide screens only.');
   await page.setViewportSize({ width: 768, height: 800 });
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } }));
@@ -803,8 +796,9 @@ test('the fallback example link stays clear of the title and prompt', async ({ p
   await page.getByRole('button', { name: 'Copy example link' }).click();
   const link = page.getByRole('textbox', { name: 'Example link' });
   await expect(link).toHaveValue(/input=square&system=rcLow/);
-  const prompt = (await page.locator('#calculator .figure-prompt').boundingBox())!;
-  expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(prompt.y + prompt.height);
+  const title = (await page.locator('h1').boundingBox())!;
+  const example = (await page.locator('.calculator-example').boundingBox())!;
+  expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(Math.max(title.y + title.height, example.y + example.height));
 });
 
 test('calculator spectra share the actual camera, amplitude scale and signed frequency', async ({ page, isMobile }) => {
@@ -844,6 +838,14 @@ test('calculator spectra share the actual camera, amplitude scale and signed fre
   await expect(frequencyStatus).toHaveText('Selected frequency −6.3 rad/s');
   await expect(input.locator('.selected.negative')).toBeVisible();
   await expect(output.locator('.selected.negative')).toBeVisible();
+  const stepper = page.getByRole('group', { name: 'Selected frequency' });
+  await expect(stepper.locator('output')).toHaveText('−6.3 rad/s');
+  await stepper.getByRole('button', { name: 'Next frequency' }).click();
+  await expect(stepper.locator('output')).toHaveText('6.3 rad/s');
+  await expect(output.locator('.selected.positive')).toBeVisible();
+  await stepper.getByRole('button', { name: 'Previous frequency' }).click();
+  await expect(frequencyStatus).toHaveText('Selected frequency −6.3 rad/s');
+  await expect(input.locator('.selected.negative')).toBeVisible();
   const selected = await input.locator('.selected').getAttribute('data-spectral-line');
   await expect(output.locator('.selected')).toHaveAttribute('data-spectral-line', selected!);
   const positive = output.locator('.spectral-mark.positive').first();

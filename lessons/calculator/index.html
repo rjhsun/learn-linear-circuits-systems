@@ -16,7 +16,6 @@
     <header class="lesson-intro reading-width"><h1 id="calculator-title">LTI calculator</h1></header>
     <noscript><p class="reading-width">Enable JavaScript to manipulate the lesson figures.</p></noscript>
     <section class="lesson-figure" id="calculator" aria-labelledby="calculator-title">
-      <p class="figure-prompt">Click a spectrum to follow one frequency through the system.</p>
       <div class="figure-controls calculator-example">
         <label class="field"><span>Example</span>
           <select id="calc-preset">
@@ -93,7 +92,7 @@
           <div id="calc-time-in"></div>
         </div>
         <div class="calculator-time-plot calculator-impulse">
-          <div class="calculator-impulse-heading">
+          <div class="calculator-plot-heading">
             <h3>Impulse response <span data-tex="h(t)">h(t)</span></h3>
             <button id="convolution-toggle" type="button" aria-controls="convolution-panel" aria-expanded="false">Try pulse example</button>
             <span id="convolution-availability" class="screen-reader"></span>
@@ -101,7 +100,10 @@
           <div id="system-impulse"></div>
         </div>
         <div class="calculator-time-plot calculator-output-time">
-          <h3>Output waveform <span data-tex="y(t)">y(t)</span></h3>
+          <div class="calculator-plot-heading">
+            <h3>Output waveform <span data-tex="y(t)">y(t)</span></h3>
+            <span class="plot-key"><span><i class="plot-reference" aria-hidden="true"></i>Input</span></span>
+          </div>
           <div id="calc-time-out"></div>
         </div>
 
@@ -139,6 +141,12 @@
             <span class="field-title">Shared slice <span data-tex="\sigma">σ</span> <output id="calc-sigma-value" for="calc-sigma" aria-live="off">0.55 s⁻¹</output></span>
             <input id="calc-sigma" type="range" min="-5" max="3" step="0.05" value="0.55">
           </label>
+          <div class="frequency-stepper" id="calc-frequency" role="group" aria-label="Selected frequency">
+            <span aria-hidden="true">Selected frequency</span>
+            <button type="button" data-step="-1" aria-label="Previous frequency">←</button>
+            <output id="calc-frequency-value" aria-live="off">6.3 rad/s</output>
+            <button type="button" data-step="1" aria-label="Next frequency">→</button>
+          </div>
           <div class="calculator-spectrum-actions">
             <div class="control-row camera-presets" id="calculator-camera" role="group" aria-label="Shared spectrum camera">
               <button type="button" data-view="oblique" aria-pressed="true">3D</button>

@@ -29,10 +29,10 @@ export interface PlotSpec {
   areas?: readonly { points: readonly XY[]; className?: string }[];
 }
 
-export function plotCoordinates(svg: SVGSVGElement, x: Interval, y: Interval, left = 12) {
+export function plotCoordinates(svg: SVGSVGElement, x: Interval, y: Interval, left = 4) {
   const width = Math.max(svg.clientWidth, 100);
   const height = Math.max(svg.clientHeight, 74);
-  const inset = { left, right: width - 16, top: 19, bottom: height - 25 };
+  const inset = { left, right: width - 4, top: 19, bottom: height - 25 };
   return {
     ...inset,
     width, height,
@@ -84,7 +84,7 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
     frame = 0;
     if (!data) return;
     const spec = data;
-    const left = Math.max(12, ...(spec.yTicks ?? []).map((tick) => 7 * tick.label.length + 7));
+    const left = Math.max(4, ...(spec.yTicks ?? []).map((tick) => 7 * tick.label.length + 7));
     const c = plotCoordinates(svg, spec.x, spec.y, left);
     const zero = Math.min(c.bottom, Math.max(c.top, c.y(0)));
     svg.setAttribute('viewBox', '0 0 ' + c.width + ' ' + c.height);
@@ -142,7 +142,11 @@ export function mountPlot(host: HTMLElement, accessibleName: string) {
     }).join('');
     const point = spec.point ? circle(at([spec.point.x, spec.point.y]), 3.8, 'plot-point ' + spec.point.className) : '';
     const bottomLabels = spec.xTicks
-      ? spec.xTicks.map(({ value, label: name }) => label({ x: c.x(value), y: c.height - 8 }, name, 'axis-caption')).join('')
+      ? spec.xTicks.map(({ value, label: name }) => {
+        // Keep a number at the right edge inside the drawing.
+        const outside = c.x(value) + 3.5 * name.length > c.width;
+        return label({ x: outside ? c.width : c.x(value), y: c.height - 8 }, name, 'axis-caption', outside ? 'end' : 'middle');
+      }).join('')
       : spec.x[0] <= 0 && spec.x[1] >= 0
         ? label({ x: c.x(0), y: c.height - 8 }, '0', 'axis-caption')
         : '';

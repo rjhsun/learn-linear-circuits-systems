@@ -6,27 +6,28 @@
 .figure-controls .field { display: grid; gap: 0.18rem; width: min(100%, 17rem); flex: 1 1 11rem; }
 .field .field-title { display: flex; flex-wrap: wrap; gap: 0 0.35rem; align-items: baseline; }
 .field output { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
-.field input[type=range] { width: 100%; margin: 0; min-height: 2.45rem; accent-color: var(--trace-a); cursor: ew-resize; }
+.field input[type=range] { width: 100%; margin: 0; min-height: 2.45rem; cursor: ew-resize; }
+#shift-delay, .calculator-input-settings { --thumb: var(--trace-a); }
 .figure-controls select, :where(.lesson-figure) button {
-  color: var(--ink); background: var(--figure); border: 1px solid var(--stroke); border-radius: 0.3rem;
+  color: var(--ink); background: var(--figure); border: 1px solid var(--stroke);
   min-height: 2.6rem; padding: 0.3rem 0.6rem; font: inherit; font-size: 0.85rem;
 }
 .lesson-figure button { cursor: pointer; }
 .lesson-figure button:hover { border-color: var(--axis); }
 .lesson-figure button[aria-pressed=true] {
   position: relative; z-index: 1;
-  background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 600;
+  background: var(--ink); border-color: var(--ink); color: var(--page);
 }
 .figure-controls .check { display: inline-flex; gap: 0.38rem; align-items: center; min-height: 2.6rem; }
-.figure-controls .check input { accent-color: var(--trace-a); }
 .field:has(input:disabled) { opacity: 0.45; }
 .plot-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.7rem; }
 .plot-grid > div { min-width: 0; }
 .plot-grid .lesson-plot { height: clamp(11rem, 29svh, 17rem); }
 .mini-caption { margin: 0 0 0.28rem; color: var(--muted); font-size: 0.85rem; font-weight: 620; }
+:is(.mini-caption, .mix-column-labels, .calculator-plot-heading) .plot-key:not([hidden]) { display: inline-flex; margin: 0; font-weight: 400; }
+:is(.mini-caption, .mix-column-labels) .plot-key { padding-inline-start: 0.75rem; }
 .lesson-plot {
   display: block; width: 100%; height: clamp(8.8rem, 22svh, 13.5rem);
-  border: 1px solid var(--stroke); border-radius: 0.25rem; background: var(--plot-bg);
 }
 .lesson-plot .guide, .lesson-plot .zero, .lesson-plot .series, .lesson-plot .stem { fill: none; vector-effect: non-scaling-stroke; }
 .lesson-plot .guide { stroke: var(--grid); stroke-width: 1; }
@@ -36,7 +37,7 @@
 .lesson-plot .stem { stroke: var(--series, var(--trace-a)); stroke-width: 1.65; }
 .lesson-plot .stem-dot, .lesson-plot .plot-point { fill: var(--series, var(--trace-a)); }
 .lesson-plot .plot-point { stroke: var(--plot-bg); stroke-width: 1.25; }
-.lesson-plot .axis-caption { fill: var(--muted); font-size: 12px; font-family: KaTeX_Main, system-ui, sans-serif; }
+.lesson-plot .axis-caption { fill: var(--muted); font-size: 13px; font-family: KaTeX_Main, system-ui, sans-serif; }
 .lesson-plot .band { fill: var(--trace-a); fill-opacity: 0.14; }
 .lesson-plot .negative-area { fill: var(--trace-b); fill-opacity: 0.17; }
 .plot-blue { --series: var(--trace-a); }
@@ -50,8 +51,8 @@
 .plot-muted { --series: var(--muted); stroke-dasharray: 4 3; }
 .plot-component { stroke-dasharray: 6 4; }
 .plot-key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; margin-block: 0.6rem 0; color: var(--muted); font-size: 0.85rem; }
-.plot-key > span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.plot-key i { width: 1rem; border-top: 2px solid var(--series, var(--ink)); }
+.plot-key > span { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.plot-key i { width: 1rem; transform: translateY(-0.28em); border-top: 2px solid var(--series, var(--ink)); }
 .plot-key i:is(.plot-reference, .plot-muted, .plot-component) { border-top-style: dashed; }
 .visual-status { color: var(--muted); font-size: 0.88rem; }
 .equation-summary { font-size: 0.92rem; }
@@ -71,8 +72,8 @@
   align-items: center;
   gap: 0;
 }
-.euler-modes button { min-inline-size: 2.75rem; border-radius: 0.3rem 0 0 0.3rem; }
-.euler-modes button + button { margin-left: -1px; border-radius: 0 0.3rem 0.3rem 0; }
+.euler-modes button { min-inline-size: 2.75rem; }
+.euler-modes button + button { margin-left: -1px; }
 .euler-identity {
   margin-inline-start: 1rem;
   white-space: nowrap;
@@ -107,9 +108,6 @@
   display: block;
   width: 100%;
   height: clamp(15rem, 37svh, 18rem);
-  background: var(--plot-bg);
-  border: 1px solid var(--stroke);
-  border-radius: 0.3rem;
 }
 .quadrature-playback { align-items: center; }
 .quadrature-playback .field { flex-basis: 100%; }
@@ -148,7 +146,6 @@
 #explorer, #explorer .spectral-panel { --scene-height: clamp(15rem, 40svh, 24rem); }
 .explorer-views { display: grid; gap: 0.75rem 1.1rem; }
 .explorer-time .lesson-plot { height: var(--scene-height); }
-.explorer-time .plot-key:not([hidden]) { display: inline-flex; margin: 0 0 0 0.75rem; font-weight: 400; }
 #explorer > .equation-summary { margin: 0 0 0.6rem; }
 @media (min-width: 60rem) {
   .explorer-views { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
@@ -165,7 +162,7 @@
 .spectral-panel details summary { padding: 0.35rem 0; cursor: pointer; }
 .spectral-panel details p { margin: 0; }
 .spectral-panel .panel-unavailable {
-  margin: 0; padding: 1rem; border: 1px solid var(--stroke); border-radius: 0.3rem; background: var(--inset);
+  margin: 0; padding: 1rem; background: var(--inset);
 }
 
 #calculator {
@@ -185,36 +182,36 @@
 }
 .calculator-setup { display: grid; grid-template-columns: minmax(0, 1fr) 1.6rem minmax(0, 2.15fr); }
 .calculator-setup > .connection { align-self: center; }
-.calculator-panel { min-width: 0; padding: 0.6rem 0.75rem 0.7rem; border: 1px solid var(--stroke); border-radius: 0.3rem; background: var(--inset); }
-.calculator-panel h2 { font-size: 1rem; }
-.calculator-input-panel { display: grid; align-content: start; gap: 0.55rem; }
+.calculator-panel { min-width: 0; }
+#calculator .calculator-panel h2 { font-size: 1.15rem; }
+.calculator-input-panel { display: grid; grid-template-rows: 2.3rem auto; align-content: start; align-items: center; gap: 0.35rem; }
 .calculator-system-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; min-height: 2.3rem; margin-bottom: 0.35rem; }
 .calculator-block-name { color: var(--muted); font-size: 0.9rem; }
 #system-formula { margin-left: auto; color: var(--system); font-size: 0.94rem; }
 #calc-input, #calc-mode {
   min-width: 0; min-height: 2.6rem; padding: 0.15rem 0.35rem;
-  border: 1px solid var(--stroke); border-radius: 0.3rem; color: var(--ink); background: var(--figure);
+  border: 1px solid var(--stroke); color: var(--ink); background: var(--figure);
   font: inherit; font-size: 0.85rem;
 }
 #calc-input { width: 100%; }
 .calculator-systems { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .calculator-systems button {
   display: grid; justify-items: center; align-content: center; gap: 0.15rem; min-width: 0;
-  margin-left: -1px; padding: 0.3rem 0.2rem; border-radius: 0;
+  margin-left: -1px; padding: 0.3rem 0.2rem;
 }
-.calculator-systems button:first-child { margin-left: 0; border-radius: 0.3rem 0 0 0.3rem; }
-.calculator-systems button:last-child { border-radius: 0 0.3rem 0.3rem 0; }
+.calculator-systems button:first-child { margin-left: 0; }
 .lesson-figure .calculator-systems button[aria-pressed=true] { background: var(--system-tint); border-color: var(--system); color: var(--system); }
 .calculator-systems svg { display: block; width: min(100%, 7rem); }
 .circuit-wire { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.circuit-node, .circuit-label { fill: currentColor; font-size: 10px; }
+.circuit-node, .circuit-label { fill: currentColor; font-size: 13px; }
+.subscript { font-size: 0.7em; }
 .calculator-sliders { display: grid; grid-template-columns: var(--setup-columns); gap: 1.6rem; margin: 0.6rem 0 0.3rem; }
 .calculator-sliders .figure-controls { flex-wrap: nowrap; margin: 0; min-width: 0; }
 .calculator-sliders .field { width: auto; min-width: 0; flex: 1 1 0; }
 /* Hold the second slot so choosing an RLC circuit moves nothing. */
 .calculator-system-settings:has(#system-q)::after { content: ''; flex: 1 1 0; }
 .calculator-system-settings:has(label:not([hidden]) #system-q)::after { display: none; }
-.calculator-system-settings input[type=range] { accent-color: var(--system); }
+.calculator-system-settings { --thumb: var(--system); }
 .calculator-plots {
   --convolution-row: ;
   display: grid; grid-template-columns: var(--calculator-columns); gap: 0.85rem;
@@ -232,7 +229,7 @@
 .calculator-impulse { grid-area: ht; }
 .calculator-output-time { grid-area: yt; }
 .calculator-time-plot h3 { margin: 0; align-self: center; }
-.calculator-impulse-heading {
+.calculator-plot-heading {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.4rem;
 }
 #convolution-toggle { font-size: 0.8rem; min-height: 2.25rem; padding-inline: 0.45rem; margin-inline-start: auto; }
@@ -243,6 +240,9 @@
 }
 .calculator-transform { display: flex; align-items: center; gap: 0.5rem; }
 .calculator-spectrum-controls .field { flex: 0 1 13rem; min-width: min(100%, 11rem); }
+.frequency-stepper { display: flex; align-items: center; gap: 0.3rem; font-size: 0.875rem; }
+.frequency-stepper output { min-width: 5.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+.frequency-stepper button { min-width: 2.25rem; min-height: 2.25rem; padding: 0; }
 .calculator-spectrum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-left: auto; }
 .calculator-spectrum-actions :is(.camera-presets, .plot-key) { margin: 0; }
 .calculator-input-spectrum { grid-area: xf; --curve-color: var(--trace-a); }
@@ -250,7 +250,7 @@
 .calculator-spectrum .scene :is(.positive, .negative) { --mark: var(--curve-color); }
 .calculator-spectrum .panel-unavailable {
   display: grid; place-items: center; min-height: var(--scene-height); margin: 0; padding: 1rem;
-  border: 1px solid var(--stroke); border-radius: 0.25rem; background: var(--inset);
+  background: var(--inset);
 }
 .calculator-input-spectrum:has(#calc-spectrum-help:not([hidden])) .panel-unavailable { min-height: calc(var(--scene-height) - 3.2rem); }
 #calc-spectrum-help { margin-top: 0.6rem; }
@@ -260,7 +260,7 @@
 }
 #calculator-system-plot {
   width: 100%; min-width: 0; min-height: 2.25rem; margin-bottom: 0.35rem; padding: 0.2rem 0.35rem;
-  border: 1px solid var(--stroke); border-radius: 0.3rem; color: var(--ink); background: var(--figure);
+  border: 1px solid var(--stroke); color: var(--ink); background: var(--figure);
   font: inherit; font-size: 0.85rem;
 }
 #calculator-system-spectrum { --curve-color: var(--series); }
@@ -272,7 +272,7 @@
 .surface-stage { position: relative; height: clamp(15rem, 33svh, 21rem); }
 /* The canvas reads its colors from these properties. */
 .surface-stage canvas {
-  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0.25rem;
+  position: absolute; inset: 0; width: 100%; height: 100%;
   color: var(--system); background-color: var(--plot-bg); outline: 0 solid var(--muted);
 }
 .surface-stage .scene { position: relative; height: 100%; background: none; }
@@ -292,7 +292,7 @@
   margin-bottom: 0.5rem;
 }
 .convolution-heading .field { width: min(100%, 17rem); font-size: 0.86rem; }
-.convolution-heading .field input { accent-color: var(--series); }
+.convolution-heading .field { --thumb: var(--series); }
 .convolution-plots { display: grid; grid-template-columns: var(--calculator-columns); gap: 0.4rem 0.85rem; }
 .convolution-plots > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; min-width: 0; }
 .convolution-plots .mini-caption { align-self: end; margin-bottom: 0; }
@@ -323,13 +323,14 @@
   #system-formula { flex: 1 0 100%; margin-left: 0; }
   html:has(#calculator) { scroll-padding-top: 15rem; }
   .calculator-systems button { font-size: 0.72rem; line-height: 1.15; }
-  #calculator-system-plot, #calc-input, #calc-mode { min-height: 2.75rem; }
+  #calculator-system-plot, #calc-input, #calc-mode, .frequency-stepper button { min-height: 2.75rem; }
+  .frequency-stepper button { min-width: 2.75rem; }
   #convolution-toggle { min-height: 2.75rem; }
   /* Keep the sliders in view while the plots scroll. */
   .calculator-sliders {
     position: sticky; top: var(--header-height); z-index: 3;
     grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.8rem;
-    margin: 0.6rem -0.8rem 0.5rem; padding: 0.5rem 0.8rem 0;
+    margin: 0.6rem -0.75rem 0.5rem; padding: 0.5rem 0.75rem 0;
     border-block: 1px solid var(--stroke); background: var(--figure);
   }
   .calculator-sliders .figure-controls { display: grid; align-content: start; gap: 0; }
@@ -344,10 +345,9 @@
 }
 .figure-controls select, .example-control select, #calc-input, #calc-mode, #calculator-system-plot {
   appearance: none; padding-right: 1.7rem;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 0.8rem) 50%, calc(100% - 0.52rem) 50%;
-  background-size: 0.28rem 0.28rem; background-repeat: no-repeat;
+  background-image: conic-gradient(from -45deg at 50% 100%, var(--muted) 90deg, transparent 0);
+  background-position: right 0.6rem center;
+  background-size: 0.5rem 0.25rem; background-repeat: no-repeat;
 }
 
 .signal-flow {
@@ -363,15 +363,15 @@
 .system-link { display: flex; align-items: center; align-self: center; min-width: 0; padding-inline: 0.18rem; }
 .system-box {
   display: grid; align-items: center; min-width: 0; flex: 1 1 auto;
-  border: 1px solid var(--axis); border-radius: 0.25rem; color: var(--ink); background: var(--inset);
+  border: 1.25px solid var(--ink); color: var(--ink);
   text-align: center; line-height: 1.2;
 }
 .system-box strong { padding: 0.61rem 0.34rem; font-size: 0.83rem; font-weight: 650; }
 .connection { position: relative; flex: 1 0 0.75rem; min-width: 0.75rem; height: 0.65rem; }
 .connection::before, .connection::after { position: absolute; right: 0.13rem; top: 50%; content: ''; }
-.connection::before { left: 0.07rem; border-top: 1px solid var(--muted); }
+.connection::before { left: 0.07rem; border-top: 1px solid var(--ink); }
 .connection::after {
-  width: 0.32rem; height: 0.32rem; border-top: 1px solid var(--muted); border-right: 1px solid var(--muted);
+  width: 0.32rem; height: 0.32rem; border-top: 1px solid var(--ink); border-right: 1px solid var(--ink);
   transform: translateY(-43%) rotate(45deg);
 }
 
@@ -382,12 +382,12 @@
 .tone-settings label { display: grid; min-width: 0; font-size: 0.875rem; }
 .tone-settings input { width: 100%; margin: 0; min-height: 2.1rem; }
 
-.one-tone-flow .tone-settings input { accent-color: var(--system); }
+.one-tone-flow .tone-settings { --thumb: var(--system); }
 
 .tone-phasors { margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--stroke); }
 .tone-phasor-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; margin-bottom: 0.45rem; }
 .lesson-figure .tone-phasor-header h3 { margin: 0; }
-.tone-phasor-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(0.65rem, 3vw, 2rem); align-items: center; }
+.tone-phasor-layout { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(0.65rem, 3vw, 2rem); align-items: center; }
 .tone-phasor-plane { height: clamp(12rem, 28svh, 17rem); }
 .tone-phasor-plane .phasor-handle { cursor: grab; }
 .tone-phasor-plane .phasor-handle:active { cursor: grabbing; }
@@ -417,7 +417,7 @@
 .mix-diagram .system-box strong { font-size: 0.77rem; padding-block: 0.44rem; }
 .mix-system .field-title { flex-wrap: nowrap; column-gap: 0.25rem; }
 .mix-system .tone-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; padding-bottom: 0.1rem; }
-.mix-system .tone-settings input { min-height: 2rem; accent-color: var(--tone-color); }
+.mix-system .tone-settings input { min-height: 2rem; --thumb: var(--tone-color); }
 .mix-sum .system-box { flex: 0 0 auto; }
 .mix-row:nth-of-type(2) { --tone-color: var(--part-1); }
 .mix-row:nth-of-type(3) { --tone-color: var(--part-2); }
@@ -444,8 +444,8 @@
 
 .contrast-fork { position: relative; height: var(--connection-height); }
 .contrast-fork::before, .contrast-fork::after { content: ''; position: absolute; }
-.contrast-fork::before { inset: 0 auto 0 50%; border-left: 1px solid var(--muted); }
-.contrast-fork::after { inset: auto calc((100% - var(--branch-gap)) / 4) 0; border-top: 1px solid var(--muted); }
+.contrast-fork::before { inset: 0 auto 0 50%; border-left: 1px solid var(--ink); }
+.contrast-fork::after { inset: auto calc((100% - var(--branch-gap)) / 4) 0; border-top: 1px solid var(--ink); }
 
 .contrast-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--branch-gap); }
 .contrast-path { display: grid; align-content: start; min-width: 0; }
@@ -484,7 +484,7 @@
   .contrast-fork::before {
     inset: calc((100% - var(--branch-gap)) / 4) 0 calc((100% - var(--branch-gap)) / 4) auto;
     border-left: 0;
-    border-right: 1px solid var(--muted);
+    border-right: 1px solid var(--ink);
   }
   .contrast-fork::after { inset: 50% 0 auto 0; }
   .contrast-branches { grid-template-columns: minmax(0, 1fr); }
@@ -547,9 +547,7 @@
   container: step-integral / inline-size;
   min-width: 0;
   padding: clamp(0.65rem, 1.8vw, 1rem);
-  border: 1px solid var(--axis);
-  border-radius: 0.4rem;
-  background: var(--inset);
+  border: 1.25px solid var(--ink);
 }
 .step-integral-heading,
 .step-area-caption {

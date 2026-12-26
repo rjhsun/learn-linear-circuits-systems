@@ -1,19 +1,16 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#fff, #14171c);
-  --figure: light-dark(#fff, #1a1e25);
-  --inset: light-dark(#f5f7fa, #222731);
-  --ink: light-dark(#111318, #eceff4);
-  --muted: light-dark(#515760, #aab3c0);
-  --accent: light-dark(#0047d6, #92b7ff);
-  --accent-hover: light-dark(#003596, #c4d7ff);
-  --accent-tint: light-dark(#e8efff, #24324f);
-  --stroke: light-dark(#cfd4db, #3b4350);
-  --grid: light-dark(#dfe3e9, #303743);
-  --axis: light-dark(#737b88, #8592a3);
+  --page: light-dark(#fff, #131313);
+  --figure: var(--page);
+  --inset: light-dark(#f4f4f4, #202020);
+  --ink: light-dark(#111, #ededed);
+  --muted: light-dark(#555, #adadad);
+  --stroke: light-dark(#bbb, #4a4a4a);
+  --grid: light-dark(#e2e2e2, #303030);
+  --axis: light-dark(#777, #8c8c8c);
   --plot-bg: var(--figure);
 
-  /* Blue is input, orange is output, and violet is the system. */
+  /* Color marks a signal or a system, never the interface. Blue is input, orange is output, and violet is the system. */
   --trace-a: light-dark(#0066ff, #3d95f5);
   --trace-b: light-dark(#e65000, #ff9848);
   --system: light-dark(#8125bc, #e3c2ff);
@@ -27,6 +24,8 @@
 
   --content-width: 72rem;
   --header-height: 3.25rem;
+  /* The sans companion of the equation font. */
+  --heading-font: KaTeX_SansSerif, system-ui, sans-serif;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.55;
   color: var(--ink);
@@ -37,14 +36,27 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
-a { color: var(--accent); text-decoration-thickness: 0.07em; text-underline-offset: 0.19em; }
-a:hover { color: var(--accent-hover); }
-button, select, input { font: inherit; }
+a { color: inherit; text-decoration-thickness: 0.07em; text-underline-offset: 0.19em; }
+a:hover { text-decoration-thickness: 0.13em; }
+button, select, input { font: inherit; border-radius: 0; }
+.variable { font-family: KaTeX_Math, KaTeX_Main, serif; font-style: italic; }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
 input[type=range]:focus-visible { outline-offset: 0; }
+input[type=checkbox] { accent-color: var(--ink); }
+input[type=range] {
+  appearance: none;
+  background: linear-gradient(var(--axis), var(--axis)) center / 100% 1px no-repeat;
+}
+/* The clear border keeps the handle visible in forced colors. */
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 0.6rem; height: 1.15rem; border: 1px solid transparent; background: var(--thumb, var(--ink)) border-box;
+}
+input[type=range]::-moz-range-thumb {
+  box-sizing: border-box; width: 0.6rem; height: 1.15rem; border: 1px solid transparent; border-radius: 0; background: var(--thumb, var(--ink)) border-box;
+}
 
 .screen-reader,
 .skip-link:not(:focus) {
@@ -61,11 +73,9 @@ input[type=range]:focus-visible { outline-offset: 0; }
   z-index: 6;
   inset: 0.8rem auto auto 0.8rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.2rem;
   background: var(--figure);
 }
 
-.site-header { border-bottom: 1px solid var(--stroke); }
 .header-inner {
   display: flex;
   align-items: center;
@@ -80,14 +90,13 @@ input[type=range]:focus-visible { outline-offset: 0; }
   gap: 0.65rem;
   margin-right: auto;
   color: var(--ink);
-  font-size: 1.05rem;
-  font-weight: 680;
+  font-family: var(--heading-font);
+  font-size: 1.2rem;
   line-height: 1.2;
-  letter-spacing: -0.015em;
   text-decoration: none;
 }
 .brand:hover { text-decoration: underline; }
-.brand svg { width: 1.65rem; flex: none; color: var(--accent); }
+.brand svg { width: 1.65rem; flex: none; }
 .desktop-nav { display: flex; align-items: center; gap: 1.4rem; }
 .desktop-nav a, .mobile-nav a {
   color: var(--muted);
@@ -99,12 +108,10 @@ input[type=range]:focus-visible { outline-offset: 0; }
   content: "";
   position: absolute;
   right: 0.63rem;
-  top: calc(50% - 0.18rem);
-  width: 0.38rem;
-  height: 0.38rem;
-  border-right: 1px solid var(--muted);
-  border-bottom: 1px solid var(--muted);
-  transform: rotate(45deg);
+  top: calc(50% - 0.12rem);
+  border: 0.25rem solid transparent;
+  border-top-color: var(--muted);
+  border-bottom: 0;
   pointer-events: none;
 }
 .theme-control select {
@@ -114,8 +121,7 @@ input[type=range]:focus-visible { outline-offset: 0; }
   padding-inline: 0.5rem 1.25rem;
   background: var(--figure);
   color: var(--muted);
-  border: 1px solid var(--stroke);
-  border-radius: 0.28rem;
+  border: 0;
   font-size: 0.82rem;
 }
 .mobile-nav { display: none; position: relative; }
@@ -136,7 +142,6 @@ input[type=range]:focus-visible { outline-offset: 0; }
   overflow: auto;
   padding: 0.75rem;
   border: 1px solid var(--stroke);
-  border-radius: 0.25rem;
   background: var(--figure);
 }
 
@@ -150,10 +155,9 @@ input[type=range]:focus-visible { outline-offset: 0; }
 
 .course-nav-group p {
   margin: 0;
-  padding: 0 0 0.15rem 0.75rem;
+  padding: 0 0 0.15rem;
   color: var(--muted);
   font-size: 0.8125rem;
-  font-weight: 600;
 }
 .course-nav-group + .course-nav-group { margin-top: 0.65rem; }
 .course-nav-group ul { list-style: none; padding: 0; margin: 0; }
@@ -161,16 +165,13 @@ input[type=range]:focus-visible { outline-offset: 0; }
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  padding: 0.22rem 0.35rem 0.22rem 0.75rem;
-  border-left: 2px solid transparent;
+  padding: 0.22rem 0.35rem 0.22rem 0;
   color: var(--ink);
   font-size: 0.95rem;
   text-decoration: none;
 }
-.course-nav-group a:hover { color: var(--accent); text-decoration: underline; }
+.course-nav-group a:hover { text-decoration: underline; }
 .course-nav-group a[aria-current="page"] {
-  color: var(--accent);
-  border-left-color: currentColor;
   font-weight: 700;
 }
 
@@ -182,35 +183,32 @@ input[type=range]:focus-visible { outline-offset: 0; }
 h1, h2, h3 { line-height: 1.15; }
 h1 {
   margin: 0;
-  font-size: clamp(1.65rem, 2.4vw, 2.1rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-family: var(--heading-font);
+  font-size: clamp(1.8rem, 2.7vw, 2.35rem);
+  font-weight: 400;
 }
 
 .demo, .lesson-figure, .renderer-figure {
-  padding: 1rem 1.25rem 0.8rem;
-  border: 1px solid var(--stroke);
-  border-radius: 0.4rem;
-  background: var(--figure);
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ink);
   scroll-margin-top: 1rem;
 }
 .demo, .lesson-figure {
   width: min(100%, var(--content-width));
   min-width: 0;
-  margin: 0 0 1.75rem;
+  margin: 0 0 3rem;
 }
 :is(.demo, .lesson-figure, .renderer-figure) h2 {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 680;
-  letter-spacing: -0.02em;
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
+  font-weight: 700;
 }
-.figure-prompt { max-width: 46rem; margin: 0.2rem 0 0.8rem; color: var(--muted); font-size: 0.975rem; }
-.figure-link { margin: 0.75rem 0 0; font-size: 0.9rem; }
+:is(.demo, .lesson-figure, .renderer-figure) > :is(h2, .renderer-heading) { margin-bottom: 0.85rem; }
 
 .demo {
   --pair-gap: 9.5rem;
-  --trace-height: clamp(5.25rem, 11.5svh, 8rem);
+  --trace-height: clamp(7.5rem, 17svh, 10.5rem);
 }
 .pair {
   display: grid;
@@ -223,17 +221,16 @@ h1 {
   color: var(--muted);
   font-weight: 600;
 }
-.experiment + .experiment { margin-top: 0.55rem; }
+.experiment + .experiment { margin-top: 0.8rem; }
 .row-heading { margin: 0; font-size: 0.89rem; font-weight: 650; }
 .signal-label { grid-column: 1; grid-row: 1; padding-bottom: 0.2rem; }
 .pair > .system-link { grid-column: 2; grid-row: 2; }
 .plot {
   height: var(--trace-height);
   overflow: clip;
-  background: var(--plot-bg);
-  border: 1px solid var(--stroke);
-  border-radius: 0.25rem;
 }
+/* An unweighted pulse needs less range. The drawing scale matches the weighted sum. */
+.plot.unweighted { height: calc(var(--trace-height) * 36 / 92); }
 .pair > .plot { grid-row: 2; }
 .pair > .plot:nth-last-child(2) { grid-column: 1; }
 .pair > .plot:last-child { grid-column: 3; }
@@ -258,6 +255,7 @@ h1 {
   --trace-color: var(--part-2);
   --trace-label-color: var(--part-2);
 }
+.swatch.reference { --trace-color: var(--axis); }
 .input { --trace-color: var(--trace-a); }
 .output { --trace-color: var(--trace-b); }
 .trace.weighted { stroke-width: 1.55px; stroke-dasharray: 7 4; opacity: 0.93; }
@@ -271,11 +269,9 @@ h1 {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: clamp(0.7rem, 3vw, 1.8rem);
   min-width: 0;
-  margin: 0.7rem 0 0.5rem;
-  padding: 0.55rem 0.85rem 0.1rem;
-  border: 1px solid var(--stroke);
-  border-radius: 0.35rem;
-  background: var(--inset);
+  margin: 0.9rem 0 0.4rem;
+  padding: 0;
+  border: 0;
 }
 .weight-label {
   display: flex;
@@ -296,7 +292,7 @@ h1 {
   width: 100%;
   height: 2.6rem;
   margin: 0;
-  accent-color: var(--trace-color);
+  --thumb: var(--trace-color);
   cursor: ew-resize;
 }
 .reset {
@@ -305,7 +301,6 @@ h1 {
   padding: 0.35rem 0.65rem;
   background: var(--figure);
   border: 1px solid var(--stroke);
-  border-radius: 0.3rem;
   color: var(--ink);
   font-size: 0.85rem;
   cursor: pointer;
@@ -334,11 +329,10 @@ h1 {
   border-top: 1px solid var(--stroke);
 }
 
-.math-details { margin-top: 0.85rem; border-top: 1px solid var(--stroke); }
+.math-details { margin-top: 0.4rem; }
 .math-details summary {
   min-height: 2.35rem;
   padding-block: 0.7rem 0.25rem;
-  color: var(--accent);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -375,7 +369,7 @@ h1 {
     grid-template-columns: 12rem minmax(0, 1fr);
     column-gap: 2rem;
   }
-  .course-rail { border-right: 1px solid var(--stroke); padding: 0.2rem 0.75rem 0 0; }
+  .course-rail { padding: 0.2rem 0.75rem 0 0; }
   .course-nav { position: sticky; top: 1.4rem; max-height: calc(100svh - 2rem); overflow: auto; }
   .course-nav a { min-height: 2.25rem; }
   .course-nav-group + .course-nav-group { margin-top: 1.1rem; }
@@ -389,6 +383,7 @@ h1 {
     top: 0;
     z-index: 5;
     background: var(--page);
+    border-bottom: 1px solid var(--stroke);
     box-shadow: -50vw 0 0 var(--page), 50vw 0 0 var(--page);
   }
   .course-header .mobile-nav { display: block; }
@@ -399,9 +394,7 @@ h1 {
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }
   .reading-width { width: calc(100% - 1.5rem); }
-  .demo, .lesson-figure, .renderer-figure { padding: 0.85rem 0.8rem 0.6rem; }
   .demo { --pair-gap: 5.15rem; }
-  .weights { padding-inline: 0.47rem; }
   .weight-term { display: none; }
   .weight-label { flex-wrap: wrap; }
 }
